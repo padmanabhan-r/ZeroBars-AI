@@ -37,6 +37,7 @@ class ScreenShots {
         compose.onRoot().captureRoboImage("build/shots/$name.png")
     }
 
+    @Test fun onboarding() = shot("00-onboarding") { site.hammerlimbo.zerobars.feature.onboarding.OnboardingScreen(container) {} }
     @Test fun home() = shot("01-home") { HomeScreen(container, openTrail = {}, dialEmergency = {}) }
     @Test fun homeDark() = shot("01-home-dark", dark = true) { HomeScreen(container, openTrail = {}, dialEmergency = {}) }
     @Test fun trips() = shot("02-trips") { TrailShell(container, TrailTab.Trips, onExit = {}, dialEmergency = {}) }

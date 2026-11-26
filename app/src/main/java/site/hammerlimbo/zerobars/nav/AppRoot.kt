@@ -35,6 +35,7 @@ fun AppRoot(container: AppContainer, showIntro: Boolean) {
     val nav = rememberNavController()
     val ctx = LocalContext.current
     var intro by rememberSaveable { mutableStateOf(showIntro) }
+    var onboard by rememberSaveable { mutableStateOf(!container.prefs.onboarded) }
     val dial: () -> Unit = {
         ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${container.emergencyNumber}")))
     }
@@ -56,6 +57,9 @@ fun AppRoot(container: AppContainer, showIntro: Boolean) {
                     dialEmergency = dial,
                 )
             }
+        }
+        if (onboard) {
+            site.hammerlimbo.zerobars.feature.onboarding.OnboardingScreen(container) { container.prefs.onboarded = true; onboard = false }
         }
         AnimatedVisibility(visible = intro, exit = fadeOut(tween(220))) {
             Box(Modifier.fillMaxSize().background(LocalZb.current.paper)) { LogoIntro(onDone = { intro = false }) }

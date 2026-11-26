@@ -34,5 +34,9 @@ class Prefs(context: Context) {
 
     fun setActiveTrip(id: String) { sp.edit().putString("active_trip", id).apply(); _active.value = id }
 
+    var onboarded: Boolean
+        get() = sp.getBoolean("onboarded", false)
+        set(v) { sp.edit().putBoolean("onboarded", v).apply() }
+
     enum class Mode(val title: String) { Flight("Flight"), Disaster("Disaster"), RemoteWork("Remote work") }
 }

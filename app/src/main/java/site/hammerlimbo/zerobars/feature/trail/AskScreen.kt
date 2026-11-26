@@ -290,6 +290,7 @@ private fun Turn(e: Entry, trip: SavedTrip) {
             Spacer(Modifier.width(6.dp))
             Text(conf.words, style = MaterialTheme.typography.bodySmall, color = p.ink2)
         }
+        ReportLink(e)
         when (e.recheckState) {
             "queued" -> DashedNote(R.drawable.ic_history, "Will re-check online", " when you have signal. You'll get a notification with the updated answer.")
             "done" -> RecheckedCard(e, trip)
@@ -348,4 +349,22 @@ private fun Thinking() {
 private fun FailureNote(f: AiFailure) {
     val p = LocalZb.current
     Text(f.words, Modifier.fillMaxWidth().background(p.modTint, RoundedCornerShape(10.dp)).padding(12.dp), style = MaterialTheme.typography.bodyMedium, color = p.ink)
+}
+
+/** Report an AI answer: opens an email to the team with the question and answer filled in. Nothing is sent by itself. */
+@Composable
+private fun ReportLink(e: Entry) {
+    val p = LocalZb.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+        androidx.compose.material3.TextButton(
+            onClick = {
+                val body = "Question: ${e.question}\nAnswer: ${e.answer}\nWhere it was made: ${e.served}\nWhat was wrong:\n"
+                val i = android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:hello@hammerlimbo.site"))
+                    .putExtra(android.content.Intent.EXTRA_SUBJECT, "ZeroBars AI: reporting an answer").putExtra(android.content.Intent.EXTRA_TEXT, body)
+                runCatching { ctx.startActivity(i) }
+            },
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) { Text("Report this answer", style = MaterialTheme.typography.bodySmall, color = p.ink2) }
+    }
 }

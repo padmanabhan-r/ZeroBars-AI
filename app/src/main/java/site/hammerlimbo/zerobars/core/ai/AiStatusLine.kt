@@ -30,12 +30,12 @@ fun statusWords(s: DeviceStatus, bytes: Long): String = when (s) {
 }
 
 @Composable
-fun AiStatusLine(ai: AiRouter, trailing: String? = null, modifier: Modifier = Modifier) {
+fun AiStatusLine(ai: AiRouter, trailing: String? = null, modifier: Modifier = Modifier, inset: androidx.compose.ui.unit.Dp = 20.dp) {
     val p = LocalZb.current
     val s by ai.status.collectAsStateWithLifecycle()
     val bytes by ai.downloadedBytes.collectAsStateWithLifecycle()
     val ready = s == DeviceStatus.AVAILABLE
-    Row(modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = inset), verticalAlignment = Alignment.CenterVertically) {
         Sym(
             if (ready) R.drawable.ic_check_circle_fill else R.drawable.ic_schedule,
             size = 18.dp, tint = if (ready) p.moss else p.ink3,
