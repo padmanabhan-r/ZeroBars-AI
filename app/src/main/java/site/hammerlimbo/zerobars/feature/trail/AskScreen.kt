@@ -117,6 +117,9 @@ fun AskScreen(container: AppContainer, online: Boolean) {
     var draft by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val list = rememberLazyListState()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var notifAsked by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val notifLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
 
     DisposableEffect(Unit) { container.location.start(); onDispose { container.location.stop() } }
     LaunchedEffect(Unit) { container.ai.warmUp() }
@@ -136,6 +139,10 @@ fun AskScreen(container: AppContainer, online: Boolean) {
                     confidence = a.confidence.name, safety = a.safetyFlag, served = a.served.name, latencyMs = a.latencyMs,
                     prompt = if (a.needsRecheck) prompt else "", recheckState = if (a.needsRecheck) "queued" else "",
                 ))
+                if (a.needsRecheck) {
+                    site.hammerlimbo.zerobars.core.recheck.Recheck.schedule(ctx)
+                    if (android.os.Build.VERSION.SDK_INT >= 33 && !notifAsked) { notifAsked = true; notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+                }
             } catch (e: AiException) {
                 failure = e.failure; draft = question
             } finally { pending = null }

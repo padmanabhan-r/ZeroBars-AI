@@ -67,6 +67,7 @@ import site.hammerlimbo.zerobars.core.trip.LatLon
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 private val CONDITIONS = listOf("Can't walk", "Awake", "Bleeding", "Very cold")
 
@@ -85,6 +86,7 @@ fun SosScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, dial
     var edited by rememberSaveable { mutableStateOf(false) }
     var drafted by remember { mutableStateOf<String?>(null) }
     var number by rememberSaveable { mutableStateOf(container.prefs.sosNumber) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     DisposableEffect(Unit) { container.location.start(); onDispose { container.location.stop() } }
 
@@ -193,7 +195,10 @@ fun SosScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, dial
                 Hairline()
             }
             Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                ZbButton("Open in Messages", { openMessages(ctx, number, text) }, style = ZbButtonStyle.Primary, icon = R.drawable.ic_sms_fill, height = 64.dp, enabled = text.isNotBlank() && text.length <= SosText.MAX)
+                ZbButton("Open in Messages", {
+                    openMessages(ctx, number, text)
+                    scope.launch { container.journal.add(site.hammerlimbo.zerobars.core.journal.Entry(java.util.UUID.randomUUID().toString(), "sos", trip?.pack?.tripId.orEmpty(), System.currentTimeMillis(), question = "SOS opened in Messages", answer = text, served = "ON_DEVICE")) }
+                }, style = ZbButtonStyle.Primary, icon = R.drawable.ic_sms_fill, height = 64.dp, enabled = text.isNotBlank() && text.length <= SosText.MAX)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ZbButton("Copy", { copy(ctx, text) }, Modifier.weight(1f), ZbButtonStyle.Line, R.drawable.ic_content_copy)
                     ZbButton("Call ${container.emergencyNumber}", dialEmergency, Modifier.weight(1f), ZbButtonStyle.LineAlarm, R.drawable.ic_call)

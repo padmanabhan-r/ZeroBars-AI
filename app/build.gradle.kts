@@ -101,6 +101,8 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
     // Foreground location for the map dot, off-route and the SOS coordinates. Never sent anywhere by the app.
     implementation(libs.play.services.location)
+    // The re-check queue: runs when the phone has a network, even if the app is closed.
+    implementation(libs.androidx.work)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.ai)
     // On-device inference through Firebase AI Logic. Not in the Firebase BoM, so it carries its own version.

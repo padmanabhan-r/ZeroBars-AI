@@ -36,7 +36,13 @@ class AppContainer(private val context: Context) {
     val triageHandoff = kotlinx.coroutines.flow.MutableStateFlow<TriageHandoff?>(null)
 
     /** Load saved trip packs (the demo pack is copied in from the APK on first run). */
-    fun loadTrips() { scope.launch { trips.load(); journal.load() } }
+    fun loadTrips() {
+        scope.launch {
+            trips.load(); journal.load()
+            // Anything still waiting from a trip goes out as soon as there is a network.
+            if (journal.entries.value.any { it.recheckState == "queued" }) site.hammerlimbo.zerobars.core.recheck.Recheck.schedule(context)
+        }
+    }
 
     /** Check for the on-device model at start, download it if the phone can have it, and warm it up. */
     fun prepareAi() { scope.launch { ai.prepare() } }

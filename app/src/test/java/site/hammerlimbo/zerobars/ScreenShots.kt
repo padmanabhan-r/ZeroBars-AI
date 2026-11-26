@@ -61,6 +61,16 @@ class ScreenShots {
         container.location.inject(site.hammerlimbo.zerobars.core.geo.Fix(site.hammerlimbo.zerobars.core.trip.LatLon(49.381412, -122.942104), 8f, 345f, System.currentTimeMillis()))
         shot("04-map") { TrailShell(container, TrailTab.Map, onExit = {}, dialEmergency = {}) }
     }
+    @Test fun log() {
+        kotlinx.coroutines.runBlocking {
+            val now = System.currentTimeMillis()
+            container.journal.add(site.hammerlimbo.zerobars.core.journal.Entry("a", "ask", "mount-seymour", now - 900_000, "Water nearby?", "Sugar Bowl Pond is 0.3 km away; treat it.", "MEDIUM", false, "ON_DEVICE", 1400))
+            container.journal.add(site.hammerlimbo.zerobars.core.journal.Entry("b", "ask", "mount-seymour", now - 600_000, "Will the fog lift before dark?", "I can't tell from here.", "LOW", true, "ON_DEVICE", 1300,
+                recheckState = "done", recheckAnswer = "Low cloud is forecast to clear by early afternoon; plan for poor visibility near the summit until then.", recheckAtMillis = now))
+            container.journal.add(site.hammerlimbo.zerobars.core.journal.Entry("c", "triage", "mount-seymour", now - 300_000, "Twisted or injured arm, leg or ankle", "Access emergency services now.", "High", true, "ON_DEVICE"))
+        }
+        shot("07-log") { TrailShell(container, TrailTab.Log, onExit = {}, dialEmergency = {}) }
+    }
     @Test fun triage() = shot("05-triage") { TrailShell(container, TrailTab.Triage, onExit = {}, dialEmergency = {}) }
     @Test fun triageQuestion() {
         val tree = container.triageTree

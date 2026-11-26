@@ -1,0 +1,85 @@
+package site.hammerlimbo.zerobars.core.recheck
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import site.hammerlimbo.zerobars.MainActivity
+import site.hammerlimbo.zerobars.R
+import site.hammerlimbo.zerobars.ZeroBarsApp
+import site.hammerlimbo.zerobars.core.ai.AiException
+import site.hammerlimbo.zerobars.core.ai.AiFailure
+import site.hammerlimbo.zerobars.core.ai.AiUse
+import site.hammerlimbo.zerobars.core.ai.AnswerCheck
+import java.util.concurrent.TimeUnit
+
+/**
+ * Answers made on the phone that were unsure or touched safety are asked again online once there is a network. Runs
+ * in the background, so it is cloud only (on-device inference needs the app in the foreground). Triage and SOS are
+ * never queued: they never leave the phone.
+ */
+object Recheck {
+    private const val WORK = "recheck"
+    const val CHANNEL = "rechecks"
+
+    fun schedule(context: Context) {
+        val req = OneTimeWorkRequestBuilder<RecheckWorker>()
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(WORK, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
+    }
+
+    fun notify(context: Context, question: String) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val nm = context.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Re-checked answers", NotificationManager.IMPORTANCE_DEFAULT))
+        val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_history)
+            .setContentTitle("Updated answer for: $question")
+            .setContentText("Re-checked online. Open ZeroBars AI to compare.")
+            .setContentIntent(open).setAutoCancel(true).build()
+        nm.notify(question.hashCode(), n)
+    }
+}
+
+class RecheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val c = (applicationContext as ZeroBarsApp).container
+        if (c.journal.entries.value.isEmpty()) c.journal.load()
+        val queued = c.journal.entries.value.filter { it.kind == "ask" && it.recheckState == "queued" && it.prompt.isNotBlank() }
+        for (e in queued) {
+            try {
+                val r = c.ai.generate(AiUse.Recheck, e.prompt)
+                val text = AnswerCheck.parse(r.text)?.first ?: r.text.trim().take(400)
+                if (text.isBlank()) continue
+                c.journal.update(e.id) {
+                    it.copy(recheckState = "done", recheckAnswer = AnswerCheck.stripFalsePromises(text), recheckAtMillis = System.currentTimeMillis())
+                }
+                Recheck.notify(applicationContext, e.question)
+            } catch (ex: AiException) {
+                return when (ex.failure) {
+                    AiFailure.OFFLINE, AiFailure.BUSY, AiFailure.TIMEOUT, AiFailure.OTHER -> Result.retry()
+                    else -> Result.failure() // quota or App Check: leave queued, try on a later run
+                }
+            }
+        }
+        return Result.success()
+    }
+}
