@@ -11,6 +11,7 @@ import site.hammerlimbo.zerobars.core.ai.CloudBudget
 import site.hammerlimbo.zerobars.core.connectivity.Connectivity
 import site.hammerlimbo.zerobars.core.emergency.EmergencyNumbers
 import site.hammerlimbo.zerobars.core.prefs.Prefs
+import site.hammerlimbo.zerobars.core.trip.TripStore
 
 /** Manual dependency wiring: one instance of each shared service for the whole app. */
 class AppContainer(context: Context) {
@@ -19,6 +20,11 @@ class AppContainer(context: Context) {
     val prefs = Prefs(context)
     val budget = CloudBudget(context)
     val ai = AiRouter(context, budget).also { it.preview = prefs.previewModel }
+
+    val trips = TripStore(context)
+
+    /** Load saved trip packs (the demo pack is copied in from the APK on first run). */
+    fun loadTrips() { scope.launch { trips.load() } }
 
     /** Check for the on-device model at start, download it if the phone can have it, and warm it up. */
     fun prepareAi() { scope.launch { ai.prepare() } }

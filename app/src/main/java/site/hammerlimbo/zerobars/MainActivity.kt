@@ -15,6 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val container = (application as ZeroBarsApp).container
         container.prepareAi()
+        container.loadTrips()
         setContent { ZeroBarsTheme { AppRoot(container, showIntro = savedInstanceState == null) } }
     }
 }

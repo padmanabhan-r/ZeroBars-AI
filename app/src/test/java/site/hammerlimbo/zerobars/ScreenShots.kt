@@ -29,6 +29,7 @@ class ScreenShots {
     private val container get() = (ApplicationProvider.getApplicationContext<ZeroBarsApp>()).container
 
     private fun shot(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
+        kotlinx.coroutines.runBlocking { container.trips.load() }
         compose.setContent { ZeroBarsTheme(dark = dark) { content() } }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("build/shots/$name.png")

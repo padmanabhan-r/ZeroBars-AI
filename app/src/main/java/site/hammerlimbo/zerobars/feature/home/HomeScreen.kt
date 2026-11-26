@@ -49,6 +49,8 @@ import site.hammerlimbo.zerobars.core.design.Hairline
 import site.hammerlimbo.zerobars.core.design.HeavyRule
 import site.hammerlimbo.zerobars.core.design.LocalZb
 import site.hammerlimbo.zerobars.core.design.SignalChip
+import site.hammerlimbo.zerobars.core.design.Stamp
+import site.hammerlimbo.zerobars.feature.trail.TripCard
 import site.hammerlimbo.zerobars.core.design.Sym
 import site.hammerlimbo.zerobars.core.design.Wordmark
 import site.hammerlimbo.zerobars.core.design.ZbButton
@@ -61,6 +63,7 @@ fun HomeScreen(container: AppContainer, openTrail: (TrailTab) -> Unit, dialEmerg
     val p = LocalZb.current
     val online by container.connectivity.online.collectAsStateWithLifecycle()
     val notify by container.prefs.notifyModes.collectAsStateWithLifecycle()
+    val trips by container.trips.trips.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding()) {
         Row(
             Modifier.fillMaxWidth().height(60.dp).padding(start = 16.dp, end = 12.dp),
@@ -102,10 +105,14 @@ fun HomeScreen(container: AppContainer, openTrail: (TrailTab) -> Unit, dialEmerg
                 }
             }
             HeavyRule(Modifier.padding(top = 8.dp))
+            val trip = trips.firstOrNull()
             Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Trail mode", style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), color = p.ink)
+                Spacer(Modifier.weight(1f))
+                if (trip?.offlineReady == true) Stamp("Offline ready")
             }
-            TrailPanel(onOpen = { openTrail(TrailTab.Trips) })
+            if (trip != null) TripCard(trip, onOpen = { openTrail(TrailTab.Map) }, Modifier.padding(horizontal = 20.dp))
+            else TrailPanel(onOpen = { openTrail(TrailTab.Trips) })
             Text(
                 "Coming soon", Modifier.padding(start = 20.dp, top = 18.dp, bottom = 8.dp),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight(700)), color = p.ink2,

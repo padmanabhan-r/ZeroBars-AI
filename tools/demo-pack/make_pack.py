@@ -118,6 +118,9 @@ pack = {
     "region": "Mount Seymour Provincial Park, North Vancouver, BC",
     "countryIso": "CA",
     "timeZone": "America/Vancouver",
+    # The offset the forecast service reported at planning time (BC stays on UTC-7 from 1 Nov 2026). Used before
+    # the phone's own zone data, which may predate the change.
+    "utcOffsetMinutes": -420,
     "date": trip_date,
     "distanceKm": round(one_way * 2 / 1000, 1),
     "elevationGainM": int(round(round_trip_gain / 10) * 10),

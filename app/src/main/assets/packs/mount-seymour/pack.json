@@ -4,6 +4,7 @@
  "region": "Mount Seymour Provincial Park, North Vancouver, BC",
  "countryIso": "CA",
  "timeZone": "America/Vancouver",
+ "utcOffsetMinutes": -420,
  "date": "2026-11-28",
  "distanceKm": 8.0,
  "elevationGainM": 460,

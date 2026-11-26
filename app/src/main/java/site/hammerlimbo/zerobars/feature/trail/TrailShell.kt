@@ -110,7 +110,7 @@ fun TrailShell(container: AppContainer, startTab: TrailTab, onExit: () -> Unit, 
             label = "trail-tab",
         ) { t ->
             when (t) {
-                TrailTab.Trips -> TripsScreen(container, online)
+                TrailTab.Trips -> TripsScreen(container, online, openMap = { tab = TrailTab.Map })
                 TrailTab.Map -> MapScreen(container, online, openSos = { sos = true })
                 TrailTab.Ask -> AskScreen(container, online)
                 TrailTab.Triage -> TriageScreen(container, online, openSos = { sos = true }, dialEmergency = dialEmergency)
