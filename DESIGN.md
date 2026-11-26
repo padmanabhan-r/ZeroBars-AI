@@ -331,11 +331,11 @@ Urgency and stamp colours that M3 has no role for (`urgencyLow`, `urgencyModerat
 
 ### Hierarchy
 All sizes in sp; never fixed. The scale must survive the S25's large font scale.
-- **Display Small** (800, 36sp, 1.04, -0.025em): the Home question "Something wrong out here?", and the big measures on the map sheet ("2.6 km", at -0.03em, line-height 1, unit at 18sp).
+- **Display Small** (800, 36sp, 1.04, -0.025em): the Home question "Something wrong out here?", and the big measures on the map sheet ("2.2 km", at -0.03em, line-height 1, unit at 18sp).
 - **Headline Large** (800, 30sp, 1.05): the triage verdict ("Get help to get Ana down.").
 - **Headline Medium** (800, 28sp, 1.12): the one triage question per screen. Balanced wrap.
 - **Headline Small** (800, 24sp): the urgency level word beside "Urgency" (15sp/700 Ink 2).
-- **Title Large** (800, 22sp, -0.015em): trip name on the trip card; the trip fact numerals (8.8 km, 1,449 m, 17:17).
+- **Title Large** (800, 22sp, -0.015em): trip name on the trip card; the trip fact numerals (8.0 km, 1,449 m, 17:17).
 - **Title Medium** (700, 20sp, 1.15): top app bar title; section headers ("Trail mode") take it at 800.
 - **Title Small** (700, 19sp, 1.2): triage answer options and the 64dp alarm button label.
 - **Body Large** (400, 17sp, 1.45): Ask answers (max about 36ch), "Do this now" steps (1.35), hero supporting line. The SOS message text sits at 18sp/500.

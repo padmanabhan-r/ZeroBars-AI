@@ -1,0 +1,99 @@
+{
+ "tripId": "mount-seymour",
+ "name": "Mount Seymour Trail",
+ "region": "Mount Seymour Provincial Park, North Vancouver, BC",
+ "countryIso": "CA",
+ "timeZone": "America/Vancouver",
+ "date": "2026-11-28",
+ "distanceKm": 8.0,
+ "elevationGainM": 460,
+ "estHours": 4,
+ "trailhead": {
+  "lat": 49.36751,
+  "lon": -122.94921,
+  "elevationM": 1025
+ },
+ "summit": {
+  "name": "Mount Seymour",
+  "lat": 49.3932052,
+  "lon": -122.9444935,
+  "elevationM": 1449
+ },
+ "weatherSummary": "Forecast saved 26 Nov for 28 Nov: low cloud in the morning clearing by midday, -2 to 2 °C at 1,265 m, freezing level about 1,150 to 1,240 m, light wind, almost no rain or snow.",
+ "weatherSavedAt": "2026-11-26T23:00:00+05:30",
+ "hazards": [
+  {
+   "type": "exposure",
+   "note": "Narrow traverse above steep drops between Tim Jones Peak and the summit."
+  },
+  {
+   "type": "navigation",
+   "note": "In fog the rocky ground past Brockton Point is hard to follow; rough routes branch off toward bluffs."
+  },
+  {
+   "type": "weather",
+   "note": "Short November day. Freezing level near the trail: ice on rock is likely in shade."
+  },
+  {
+   "type": "water",
+   "note": "No sure water on the trail; ponds and tarns are standing water. Carry enough from the car park."
+  },
+  {
+   "type": "wildlife",
+   "note": "Black bears live in the park. Keep food packed and make noise in thick cover."
+  }
+ ],
+ "waterSources": [
+  {
+   "name": "Sugar Bowl Pond",
+   "lat": 49.37846,
+   "lon": -122.94333,
+   "reliability": "unknown"
+  },
+  {
+   "name": "DePencier Lake",
+   "lat": 49.38059,
+   "lon": -122.93369,
+   "reliability": "unknown"
+  },
+  {
+   "name": "Flower Lake",
+   "lat": 49.36657,
+   "lon": -122.94258,
+   "reliability": "unknown"
+  }
+ ],
+ "bailoutPoints": [
+  {
+   "name": "Upper car park (trailhead)",
+   "lat": 49.36751,
+   "lon": -122.94921,
+   "note": "Mount Seymour Road ends here; the way out."
+  },
+  {
+   "name": "Brockton Point",
+   "lat": 49.38138,
+   "lon": -122.94211,
+   "note": "Last good turnaround before the open, rockier ground."
+  },
+  {
+   "name": "Pump Peak",
+   "lat": 49.38725,
+   "lon": -122.94108,
+   "note": "Turn back here before the traverse if visibility or time is short."
+  }
+ ],
+ "emergency": {
+  "localNumber": "911",
+  "nearestRangerOrHospital": "Lions Gate Hospital, North Vancouver"
+ },
+ "gearChecklist": [
+  "Headlamp",
+  "Warm layer and shell",
+  "Microspikes",
+  "1.5 L water",
+  "Map on this phone",
+  "Charged phone and battery pack"
+ ],
+ "compactBrief": "Mount Seymour Trail, Mount Seymour Provincial Park, North Vancouver BC. Out and back from the upper car park (1,025 m) to Mount Seymour summit (1,449 m): 8.0 km return, about 460 m of climbing, about 4 h. In order: Brockton Point (1,265 m, 1.8 km), Pump Peak (1,407 m), Tim Jones Peak (1,425 m), summit. Hazards: narrow traverse above steep drops from Tim Jones Peak to the summit; fog makes the rocky ground past Brockton Point hard to follow; ice likely, freezing level near 1,200 m; black bears. Water: none sure on the trail; Sugar Bowl Pond and small tarns are standing water, treat it. Bail-out: back the way you came to the car park; turn back at Brockton Point or Pump Peak if late or in fog. Emergency 911; nearest hospital Lions Gate Hospital, North Vancouver."
+}
