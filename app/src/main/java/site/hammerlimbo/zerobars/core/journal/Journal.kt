@@ -27,6 +27,8 @@ data class Entry(
     val recheckState: String = "", // queued | done | ""
     val recheckAnswer: String = "",
     val recheckAtMillis: Long = 0,
+    /** A photo for "What's this?", in app storage; kept for its re-check. */
+    val imagePath: String = "",
 )
 
 /** An append-mostly log in one JSON file. Small by design: a trip is a few dozen entries. */

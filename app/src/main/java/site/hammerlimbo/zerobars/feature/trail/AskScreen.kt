@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -106,7 +107,7 @@ fun askPrompt(container: AppContainer, trip: SavedTrip, history: List<Entry>, qu
 }
 
 @Composable
-fun AskScreen(container: AppContainer, online: Boolean) {
+fun AskScreen(container: AppContainer, online: Boolean, openTriage: () -> Unit = {}) {
     val p = LocalZb.current
     val trips by container.trips.trips.collectAsStateWithLifecycle()
     val trip = trips.firstOrNull()
@@ -124,6 +125,39 @@ fun AskScreen(container: AppContainer, online: Boolean) {
     DisposableEffect(Unit) { container.location.start(); onDispose { container.location.stop() } }
     LaunchedEffect(Unit) { container.ai.warmUp() }
     LaunchedEffect(entries.size, pending) { if (entries.isNotEmpty() || pending != null) list.animateScrollToItem(0) }
+
+    var photoFile by remember { mutableStateOf<java.io.File?>(null) }
+    var woundSeen by remember { mutableStateOf(false) }
+    val camera = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicture()) { ok ->
+        val f = photoFile
+        if (!ok || f == null || trip == null) return@rememberLauncherForActivityResult
+        pending = "What's this? (photo)"; failure = null; woundSeen = false
+        scope.launch {
+            try {
+                val bmp = site.hammerlimbo.zerobars.core.ai.PhotoCheck.load(f) ?: throw AiException(AiFailure.OTHER)
+                val prompt = site.hammerlimbo.zerobars.core.ai.PhotoCheck.PROMPT + "\nTRAIL: " + trip.pack.name + ", " + trip.pack.region
+                val r = container.ai.generate(site.hammerlimbo.zerobars.core.ai.AiUse.Photo, prompt, bmp)
+                val res = site.hammerlimbo.zerobars.core.ai.PhotoCheck.parse(r.text, r.served, r.latencyMs)
+                    ?: site.hammerlimbo.zerobars.core.ai.PhotoCheck.finish("other", r.text.take(300), Confidence.LOW, r.served, r.latencyMs)
+                val a = res.answer
+                woundSeen = res.kind == "wound"
+                container.journal.add(Entry(
+                    id = UUID.randomUUID().toString(), kind = "ask", tripId = trip.pack.tripId, atMillis = System.currentTimeMillis(),
+                    question = "What's this? (photo)", answer = a.text, confidence = a.confidence.name, safety = a.safetyFlag,
+                    served = a.served.name, latencyMs = a.latencyMs, imagePath = f.path,
+                    prompt = if (a.needsRecheck) prompt else "", recheckState = if (a.needsRecheck) "queued" else "",
+                ))
+                if (a.needsRecheck) site.hammerlimbo.zerobars.core.recheck.Recheck.schedule(ctx)
+            } catch (e: AiException) { failure = e.failure } finally { pending = null }
+        }
+    }
+    fun takePhoto() {
+        val dir = java.io.File(ctx.filesDir, "photos").apply { mkdirs() }
+        val f = java.io.File(dir, "photo-${System.currentTimeMillis()}.jpg")
+        photoFile = f
+        val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+        runCatching { camera.launch(uri) }
+    }
 
     fun send(q: String) {
         val question = q.trim()
@@ -170,15 +204,22 @@ fun AskScreen(container: AppContainer, online: Boolean) {
                 verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.Bottom),
             ) {
                 if (failure != null) item("fail") { FailureNote(failure!!) }
+                if (woundSeen) item("wound") {
+                    Column(Modifier.fillMaxWidth().background(p.highTint, RoundedCornerShape(12.dp)).padding(14.dp)) {
+                        Text("That looks like a bite or wound. Triage will walk you through it.", style = MaterialTheme.typography.bodyLarge, color = p.ink)
+                        Spacer(Modifier.size(10.dp))
+                        site.hammerlimbo.zerobars.core.design.ZbButton("Start triage", { openTriage() }, style = site.hammerlimbo.zerobars.core.design.ZbButtonStyle.Alarm, icon = R.drawable.ic_medical_services_fill)
+                    }
+                }
                 if (pending != null) item("pending") { Column { Question(pending!!); Spacer(Modifier.size(12.dp)); Thinking() } }
                 items(entries.reversed(), key = { it.id }) { e -> Turn(e, trip) }
             }
         }
         Hairline()
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            QUICK.forEach { (icon, label) ->
+            (QUICK + (R.drawable.ic_photo_camera to "What's this?")).forEach { (icon, label) ->
                 Surface(
-                    onClick = { send(label) }, enabled = pending == null, shape = RoundedCornerShape(8.dp),
+                    onClick = { if (label == "What's this?") takePhoto() else send(label) }, enabled = pending == null, shape = RoundedCornerShape(8.dp),
                     border = BorderStroke(1.5.dp, p.ink3), color = p.paper, modifier = Modifier.heightIn(min = 56.dp),
                 ) {
                     Row(Modifier.padding(horizontal = 14.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -230,6 +271,13 @@ private fun Turn(e: Entry, trip: SavedTrip) {
     val time = HHMM.format(Instant.ofEpochMilli(e.atMillis).atZone(trip.zone()))
     Column(Modifier.animateContentSize()) {
         Question(e.question)
+        if (e.imagePath.isNotBlank()) {
+            val thumb = remember(e.imagePath) { site.hammerlimbo.zerobars.core.ai.PhotoCheck.load(java.io.File(e.imagePath), 480)?.asImageBitmap() }
+            if (thumb != null) Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.CenterEnd) {
+                androidx.compose.foundation.Image(thumb, "Your photo", Modifier.size(160.dp).background(p.paper2, RoundedCornerShape(12.dp)),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            }
+        }
         Spacer(Modifier.size(12.dp))
         Text(e.answer, style = MaterialTheme.typography.bodyLarge, color = p.ink)
         Spacer(Modifier.size(8.dp))

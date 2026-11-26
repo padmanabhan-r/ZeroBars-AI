@@ -66,8 +66,10 @@ class RecheckWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val queued = c.journal.entries.value.filter { it.kind == "ask" && it.recheckState == "queued" && it.prompt.isNotBlank() }
         for (e in queued) {
             try {
-                val r = c.ai.generate(AiUse.Recheck, e.prompt)
-                val text = AnswerCheck.parse(r.text)?.first ?: r.text.trim().take(400)
+                val image = e.imagePath.takeIf { it.isNotBlank() }?.let { site.hammerlimbo.zerobars.core.ai.PhotoCheck.load(java.io.File(it)) }
+                val r = c.ai.generate(AiUse.Recheck, e.prompt, image)
+                val text = (if (image != null) site.hammerlimbo.zerobars.core.ai.PhotoCheck.parse(r.text, r.served, r.latencyMs)?.answer?.text else null)
+                    ?: AnswerCheck.parse(r.text)?.first ?: r.text.trim().take(400)
                 if (text.isBlank()) continue
                 c.journal.update(e.id) {
                     it.copy(recheckState = "done", recheckAnswer = AnswerCheck.stripFalsePromises(text), recheckAtMillis = System.currentTimeMillis())
