@@ -97,6 +97,9 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
     private val _log = MutableStateFlow<List<CallRecord>>(emptyList())
     val log: StateFlow<List<CallRecord>> = _log
 
+    /** For JVM screen renders only: show the state a phone with the model would show. */
+    fun injectStatus(s: DeviceStatus) { _status.value = s }
+
     var cloudModelName: String = "gemini-3.5-flash-lite"
         private set
 

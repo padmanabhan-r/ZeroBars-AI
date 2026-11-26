@@ -122,7 +122,14 @@ fun MapScreen(container: AppContainer, online: Boolean, openSos: () -> Unit) {
     val now by produceState(Instant.now()) { while (true) { delay(30_000); value = Instant.now() } }
     val toSunset = sunset?.let { Duration.between(now, it) }
 
-    Box(Modifier.fillMaxSize()) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        // First zoom: the route fills about half the screen's height, whatever the screen.
+        val h = maxHeight.value
+        LaunchedEffect(h) {
+            val ys = trip.trail.map { view.my(it) }
+            view.mpp = ((ys.max() - ys.min()) / (h * 0.5f)).coerceIn(1.5f, 10f)
+            if (container.location.fix.value == null) view.cy = (ys.min() + ys.max()) / 2 + h * 0.12f * view.mpp
+        }
         TopoMap(trip, topo, view, fix, facts?.walkedM, Modifier.fillMaxSize())
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.background(p.paper.copy(alpha = 0.96f))) {
