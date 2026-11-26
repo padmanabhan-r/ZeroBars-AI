@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Atkinson Next"; src: url(AtkinsonNext.woff2) format("woff2"); font-weight: 200 800; }
+* { margin: 0; box-sizing: border-box; }
+html, body { width: 2000px; height: 800px; overflow: hidden; background: #fff; font-family: "Atkinson Next"; color: #0F1A14; }
+.wrap { display: grid; grid-template-columns: 1040px 1fr; height: 800px; border-bottom: 16px solid #1B4332; }
+.left { padding: 96px 0 0 110px; }
+.mark { display: flex; align-items: center; gap: 20px; }
+.mark b { font-size: 50px; font-weight: 800; letter-spacing: -0.02em; }
+.mark b em { font-style: normal; color: #2D6A4F; }
+h1 { font-size: 104px; line-height: 1.0; letter-spacing: -0.035em; font-weight: 800; margin-top: 58px; }
+p { font-size: 34px; line-height: 1.35; color: #46524B; margin-top: 26px; max-width: 840px; }
+.chips { display: flex; gap: 14px; margin-top: 34px; }
+.chip { font-size: 26px; font-weight: 700; padding: 12px 22px; border: 3px solid #0F1A14; border-radius: 12px; }
+.chip.g { background: #E3F1E8; border-color: #2D6A4F; color: #1B4332; }
+.right { position: relative; }
+.phone { position: absolute; width: 380px; border-radius: 34px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,26,20,.18), 0 30px 60px -18px rgba(15,26,20,.45); outline: 2px solid rgba(15,26,20,.15); }
+.phone img { display: block; width: 100%; }
+.p1 { left: 60px; top: 70px; transform: rotate(-4deg); }
+.p2 { left: 470px; top: 120px; transform: rotate(3deg); }
+</style></head>
+<body><div class="wrap">
+  <div class="left">
+    <div class="mark"><svg width="64" height="56" viewBox="0 0 30 26"><g fill="none" stroke="#1B4332" stroke-width="2.2"><rect x="1.5" y="17" width="5" height="7.5" rx="1"/><rect x="9" y="12" width="5" height="12.5" rx="1"/><rect x="16.5" y="7" width="5" height="17.5" rx="1"/><rect x="24" y="1.5" width="4.5" height="23" rx="1"/></g></svg><b>ZeroBars <em>AI</em></b></div>
+    <h1>Something wrong,<br>and no signal?</h1>
+    <p>First-aid triage and an SOS text with your exact spot, worked out on the phone. Re-checked online when you're back in range.</p>
+    <div class="chips"><span class="chip g">Gemini Nano on the phone</span><span class="chip">Firebase AI Logic</span></div>
+  </div>
+  <div class="right">
+    <div class="phone p1"><img src="../screens/3-triage-result.jpg"></div>
+    <div class="phone p2"><img src="../screens/5-map.jpg"></div>
+  </div>
+</div></body></html>
