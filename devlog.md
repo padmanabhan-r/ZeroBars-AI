@@ -43,3 +43,17 @@
   store icon, feature graphic, screenshots rendered from the real screens with Roborazzi, and listing text.
 - **Tests:** 51 JVM tests (Robolectric), none calling a model. No phone runs yet: on-device latency, the S25's
   model name and airplane-mode checks are all still open.
+
+## 2026-11-27 (after midnight) — Plan trip, the test set, README
+
+- **Plan trip:** find a place by name (Nominatim), pull its trails, peaks and water (Overpass), build an elevation
+  grid and contours on the phone, fetch the forecast and UTC offset (Open-Meteo), and let the cloud model write only
+  the hazards, gear and brief, which code checks for invented numbers and names. A live run planned Mount Seymour
+  Trail from scratch: 8.4 km return, 460 m, summit 1,449 m. That run found three bugs, all fixed: pieces of one
+  trail with different suffixes, gaps in the mapping, and a sunset in UTC when the forecast failed. The public
+  Overpass servers and Open-Meteo were both refusing requests at times, so the planner retries across four Overpass
+  mirrors and falls back to Open Topo Data for elevation.
+- **Measured test set:** 40 held-out cases with pass rules and a runner on the phone (debug builds). No results yet.
+- **Also:** onboarding, "Report this answer", store screenshots at Play's sizes, `phone.sh`, the README. CI is
+  green on GitHub.
+- **Play:** the app's Create form is filled on the HammerLimbo account and waits for Paddy's two declarations.
