@@ -89,7 +89,7 @@ class Planner(private val ai: AiRouter, private val packsDir: File) {
         c.requestMethod = "POST"; c.doOutput = true
         c.setRequestProperty("User-Agent", "ZeroBarsAI/0.1 (+https://zerobars-ai.web.app)")
         c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-        c.connectTimeout = 30_000; c.readTimeout = 90_000
+        c.connectTimeout = 15_000; c.readTimeout = 60_000
         try {
             c.outputStream.use { it.write(("data=" + URLEncoder.encode(body, "UTF-8")).toByteArray()) }
             if (c.responseCode !in 200..299) throw PlanException("The trail service is busy (${c.responseCode}). Try again in a minute.")
@@ -128,8 +128,8 @@ class Planner(private val ai: AiRouter, private val packsDir: File) {
             node["highway"="trailhead"]($b););out geom;""".trimIndent()
         // The public Overpass servers are often at capacity: try four mirrors in turn, backing off, for about two minutes.
         val hosts = listOf(
-            "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
-            "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+            "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter",
         )
         var text: String? = null
         for (round in 0 until 3) {
@@ -169,7 +169,8 @@ class Planner(private val ai: AiRouter, private val packsDir: File) {
                 }
             }
         }
-        val trails = ways.filter { it.first.isNotBlank() }.groupBy { it.first }.map { (name, parts) ->
+        // OSM splits a trail into many ways, some named with a suffix ("… (Winter Route)"): group by the base name.
+        val trails = ways.filter { it.first.isNotBlank() }.groupBy { it.first.substringBefore(" (").trim() }.map { (name, parts) ->
             val line = chain(parts.map { it.third })
             TrailChoice(name, line, Geo.length(line), parts.any { it.second })
         }.filter { it.lengthM > 300 }.sortedByDescending { it.lengthM }
@@ -181,7 +182,7 @@ class Planner(private val ai: AiRouter, private val packsDir: File) {
         val left = parts.sortedByDescending { Geo.length(it) }.toMutableList()
         val line = ArrayDeque(left.removeAt(0))
         while (left.isNotEmpty()) {
-            var best = -1; var bestD = 120.0; var atEnd = true; var flip = false
+            var best = -1; var bestD = 300.0; var atEnd = true; var flip = false // bridge mapping gaps up to 300 m
             left.forEachIndexed { i, p ->
                 listOf(
                     Triple(Geo.metres(line.last(), p.first()), true, false), Triple(Geo.metres(line.last(), p.last()), true, true),
@@ -202,9 +203,14 @@ class Planner(private val ai: AiRouter, private val packsDir: File) {
         pts.chunked(100).forEachIndexed { k, chunk ->
             val url = "https://api.open-meteo.com/v1/elevation?latitude=" + chunk.joinToString(",") { "%.4f".format(Locale.UK, it.first) } +
                 "&longitude=" + chunk.joinToString(",") { "%.4f".format(Locale.UK, it.second) }
+            // Open-Meteo first; Open Topo Data (SRTM 30 m) when it is rate-limited or down.
+            val alt = "https://api.opentopodata.org/v1/srtm30m?locations=" + chunk.joinToString("|") { "%.4f,%.4f".format(Locale.UK, it.first, it.second) }
             var got: List<Double>? = null
-            for (attempt in 0 until 5) {
+            for (attempt in 0 until 4) {
                 got = runCatching { json.parseToJsonElement(get(url)).jsonObject["elevation"]!!.jsonArray.map { it.jsonPrimitive.double } }.getOrNull()
+                    ?: runCatching {
+                        json.parseToJsonElement(get(alt)).jsonObject["results"]!!.jsonArray.map { it.jsonObject["elevation"]!!.jsonPrimitive.doubleOrNull ?: 0.0 }
+                    }.getOrNull()?.takeIf { it.size == chunk.size }
                 if (got != null) break
                 delay(2000L * (attempt + 1))
             }
@@ -266,7 +272,8 @@ class Planner(private val ai: AiRouter, private val packsDir: File) {
         val trailheadEle = eleAt(start).toInt()
         val wx = runCatching { weather(start, date, trailheadEle) }.getOrNull()
         val sunset = Sun.sunset(start.lat, start.lon, date)
-        val offset = wx?.utcOffsetMinutes
+        // The destination's offset from the forecast; if that failed, the phone's own zone on that date.
+        val offset = wx?.utcOffsetMinutes ?: (java.time.ZoneId.systemDefault().rules.getOffset(date.atStartOfDay()).totalSeconds / 60)
         val sunsetText = sunset?.let { s -> DateTimeFormatter.ofPattern("HH:mm", Locale.UK).format(s.atOffset(ZoneOffset.ofTotalSeconds((offset ?: 0) * 60))) }
         step(PlanStep.WEATHER, 1f)
 
@@ -302,7 +309,7 @@ class Planner(private val ai: AiRouter, private val packsDir: File) {
         val dir = File(packsDir, id).apply { mkdirs() }
         val pack = TripPack(
             tripId = id, name = trail.name, region = listOf(data.area.name, data.area.detail.substringBefore(",")).filter { it.isNotBlank() }.joinToString(", "),
-            countryIso = country, timeZone = wx?.timeZone.orEmpty(), utcOffsetMinutes = offset, date = date.toString(),
+            countryIso = country, timeZone = wx?.timeZone ?: java.time.ZoneId.systemDefault().id, utcOffsetMinutes = offset, date = date.toString(),
             distanceKm = Math.round(oneWay * 2 / 100) / 10.0, elevationGainM = (gain / 10).toInt() * 10, estHours = Math.round(oneWay * 2 / 1000 / 3.0 * 2) / 2.0 + 0.5,
             trailhead = Place(bail.first().name, start.lat, start.lon, trailheadEle),
             summit = summit?.let { Place(it.first, it.third.lat, it.third.lon, data.ele[it.first]?.toDoubleOrNull()?.toInt()) },
