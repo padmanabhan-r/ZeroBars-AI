@@ -17,7 +17,7 @@ import site.hammerlimbo.zerobars.core.geo.LocationSource
 import site.hammerlimbo.zerobars.core.journal.Journal
 
 /** Manual dependency wiring: one instance of each shared service for the whole app. */
-class AppContainer(context: Context) {
+class AppContainer(private val context: Context) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val connectivity = Connectivity(context, scope)
     val prefs = Prefs(context)
@@ -29,6 +29,8 @@ class AppContainer(context: Context) {
     val journal = Journal(context)
     val asker = AskEngine(ai)
     val sos = site.hammerlimbo.zerobars.core.sos.SosDrafter(ai)
+    val triageTree by lazy { site.hammerlimbo.zerobars.core.triage.TriageTreeLoader.load(context) }
+    val triageRouter by lazy { site.hammerlimbo.zerobars.core.triage.TriageRouter(ai, triageTree) }
 
     /** What the last triage found, handed to the SOS draft ("ankle, can't walk"). Kept in memory only. */
     val triageHandoff = kotlinx.coroutines.flow.MutableStateFlow<TriageHandoff?>(null)

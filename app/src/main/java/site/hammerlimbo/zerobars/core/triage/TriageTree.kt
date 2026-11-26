@@ -47,6 +47,8 @@ data class Node(
     val callNow: Boolean = false,
     /** Words for the SOS draft ("ankle, can't walk"); short and factual. */
     val sosCondition: String = "",
+    /** SOS condition tags this outcome implies (Can't walk, Awake, Bleeding, Very cold). */
+    val conditions: List<String> = emptyList(),
 ) {
     val level: Urgency get() = Urgency.valueOf(urgency)
 }
@@ -73,4 +75,13 @@ data class TriagePath(val situation: Situation, val visited: List<String>, val a
             return TriagePath(s, listOf(n.id), emptyList(), n.level)
         }
     }
+}
+
+/** Loads the tree once from assets. */
+object TriageTreeLoader {
+    private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+    @Volatile private var cached: TriageTree? = null
+    fun load(context: android.content.Context): TriageTree = cached ?: context.assets.open("triage/tree.json").bufferedReader().use {
+        json.decodeFromString(TriageTree.serializer(), it.readText())
+    }.also { cached = it }
 }

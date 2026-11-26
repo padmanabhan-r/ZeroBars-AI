@@ -1,0 +1,1080 @@
+{
+ "source": {
+  "title": "International First Aid, Resuscitation and Education Guidelines 2025",
+  "publisher": "International Federation of Red Cross and Red Crescent Societies (IFRC)",
+  "year": 2025,
+  "url": "https://www.ifrc.org/sites/default/files/2026-03/IFRC%20International%20First%20Aid%2C%20Resuscitation%20and%20Education%20Guidelines%202025.pdf",
+  "short": "IFRC International First Aid, Resuscitation and Education Guidelines 2025"
+ },
+ "situations": [
+  {
+   "id": "unresponsive",
+   "title": "Not responding or not breathing normally",
+   "start": "unresponsive-q1",
+   "keywords": [
+    "unresponsive",
+    "not responding",
+    "won't wake",
+    "wont wake",
+    "unconscious",
+    "passed out",
+    "not breathing",
+    "collapsed",
+    "fainted"
+   ]
+  },
+  {
+   "id": "sprain",
+   "title": "Twisted or injured arm, leg or ankle",
+   "keywords": [
+    "ankle",
+    "sprain",
+    "twist",
+    "twisted",
+    "knee",
+    "wrist",
+    "broken",
+    "fracture",
+    "leg",
+    "arm",
+    "foot",
+    "rolled",
+    "strain"
+   ],
+   "start": "sprain-q0"
+  },
+  {
+   "id": "heat",
+   "title": "Too hot: heat exhaustion or heatstroke",
+   "keywords": [
+    "heat",
+    "hot",
+    "overheat",
+    "sunstroke",
+    "heatstroke",
+    "dehydrat",
+    "cramp",
+    "dizzy in the sun"
+   ],
+   "start": "heat-q0"
+  },
+  {
+   "id": "head-injury",
+   "title": "Fall or knock to the head",
+   "keywords": [
+    "head",
+    "hit my head",
+    "hit his head",
+    "hit her head",
+    "knock",
+    "concussion",
+    "fell",
+    "fall",
+    "bump"
+   ],
+   "start": "head-injury-q0"
+  },
+  {
+   "id": "snakebite",
+   "title": "Snake bite",
+   "keywords": [
+    "snake",
+    "bite",
+    "bitten",
+    "fang",
+    "rattle",
+    "viper",
+    "cobra",
+    "adder"
+   ],
+   "start": "snakebite-q0"
+  },
+  {
+   "id": "hypothermia",
+   "title": "Too cold, wet, shivering",
+   "keywords": [
+    "cold",
+    "freezing",
+    "shiver",
+    "hypotherm",
+    "soaked",
+    "wet",
+    "numb",
+    "frozen"
+   ],
+   "start": "hypothermia-q0"
+  },
+  {
+   "id": "severe-bleeding",
+   "title": "Bleeding",
+   "keywords": [
+    "bleed",
+    "blood",
+    "cut",
+    "gash",
+    "wound",
+    "laceration",
+    "spurting"
+   ],
+   "start": "severe-bleeding-q0"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "unresponsive-q1",
+   "kind": "question",
+   "urgency": "High",
+   "question": "Do they respond when you gently shake their shoulders and ask loudly, “Are you alright?”",
+   "options": [
+    {
+     "label": "Yes, they respond",
+     "next": "unresponsive-out-responds"
+    },
+    {
+     "label": "No response",
+     "next": "unresponsive-q2"
+    },
+    {
+     "label": "Not sure",
+     "next": "unresponsive-q2"
+    }
+   ],
+   "callIf": ""
+  },
+  {
+   "id": "unresponsive-q2",
+   "kind": "question",
+   "urgency": "High",
+   "question": "Are they breathing normally: regular breaths, not gasping?",
+   "options": [
+    {
+     "label": "Yes, normal breathing",
+     "next": "unresponsive-q3"
+    },
+    {
+     "label": "No, gasping or not breathing",
+     "next": "unresponsive-out-cpr"
+    },
+    {
+     "label": "Not sure",
+     "next": "unresponsive-out-cpr"
+    }
+   ],
+   "callIf": "If there is any doubt about whether breathing is normal, assume it is not."
+  },
+  {
+   "id": "unresponsive-q3",
+   "kind": "question",
+   "urgency": "High",
+   "question": "Could they have a spine injury, from a fall or a hard impact?",
+   "options": [
+    {
+     "label": "Yes or maybe",
+     "next": "unresponsive-out-spine"
+    },
+    {
+     "label": "No",
+     "next": "unresponsive-out-recovery"
+    }
+   ],
+   "callIf": ""
+  },
+  {
+   "id": "unresponsive-out-responds",
+   "kind": "outcome",
+   "urgency": "Moderate",
+   "verdict": "Monitor their breathing and level of response.",
+   "doNow": [
+    "Monitor the person for any changes in their breathing or level of response."
+   ],
+   "getHelpIf": [
+    "First aid providers should always access emergency medical services (EMS) for an unresponsive person who is breathing normally, as lack of response may indicate a serious condition."
+   ],
+   "doNot": [],
+   "callNow": false,
+   "sosCondition": "was unresponsive",
+   "conditions": [
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "unresponsive-out-recovery",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Access emergency services. Use the recovery position.",
+   "doNow": [
+    "Open the airway: Start with the person on their back. Gently tilt the head back (or into a neutral position for a baby) until the mouth falls open, and then lift the chin.",
+    "Check for breathing: Keeping their airway open, look, listen and feel for normal breathing for up to ten seconds.",
+    "Move them onto their side and tilt their head back (or into a neutral position if it is a baby) to maintain an open airway. This is called the recovery position.",
+    "Monitor the person for any changes in their breathing or level of response."
+   ],
+   "getHelpIf": [
+    "First aid providers should always access emergency medical services (EMS) for an unresponsive person who is breathing normally, as lack of response may indicate a serious condition."
+   ],
+   "doNot": [],
+   "callNow": true,
+   "sosCondition": "unresponsive, breathing",
+   "conditions": [],
+   "options": []
+  },
+  {
+   "id": "unresponsive-out-spine",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Access emergency services. Keep the airway open.",
+   "doNow": [
+    "If you suspect a spine injury, maintain an open airway by using the head-tilt-chin-lift or jaw thrust manoeuvres only and access EMS.",
+    "Check for breathing: Keeping their airway open, look, listen and feel for normal breathing for up to ten seconds.",
+    "Monitor the person for any changes in their breathing or level of response."
+   ],
+   "getHelpIf": [
+    "First aid providers should always access emergency medical services (EMS) for an unresponsive person who is breathing normally, as lack of response may indicate a serious condition."
+   ],
+   "doNot": [],
+   "callNow": true,
+   "sosCondition": "unresponsive, possible spine injury",
+   "conditions": [],
+   "options": []
+  },
+  {
+   "id": "unresponsive-out-cpr",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Start CPR immediately.",
+   "doNow": [
+    "Immediately shout for help and ask bystanders to access EMS. If you are alone, access EMS yourself, either using a telephone with the speaker function or–if there is no phone available nearby–leave the person to access EMS. Do this as quickly as possible.",
+    "Begin chest compressions without delay; push down on the centre of the person’s chest at a fast and regular rate (100–120 compressions per minute).",
+    "If able and willing, combine chest compressions with rescue breaths at a ratio of 30:2 (30 compressions followed by two breaths). … If the first aider is unable or unwilling to provide rescue breaths, chest compressions alone should be continued.",
+    "If one is available, ask a bystander to bring an automated external defibrillator as soon as possible. Follow the voice prompts, interrupting chest compressions as little as possible.",
+    "Continue to give chest compressions and breaths unless otherwise instructed to pause (either by an automated defibrillator or professional responder). Pause compressions if the person shows signs of recovery, such as coughing, opening their eyes, speaking or moving purposefully and breathing normally.",
+    "Remote area transport: In circumstances where EMS or other advanced care options are unavailable, and transport from a remote location to medical care is necessary, continuous CPR should be performed on a firm surface during transit.",
+    "Drowning and Hypothermia cases: In situations involving drowning or hypothermia, there remains a possibility of a positive response to CPR even when defibrillation is not feasible. Continue to perform CPR in these situations for the best possible outcome."
+   ],
+   "getHelpIf": [
+    "When possible, a lone bystander with a mobile phone should call for help, activate the speaker or other hands-free option on the mobile phone, and immediately begin CPR with dispatcher assistance, if required.",
+    "Immediately start chest compressions and access emergency medical services (EMS)."
+   ],
+   "doNot": [],
+   "callNow": true,
+   "sosCondition": "not breathing, CPR",
+   "conditions": [],
+   "options": []
+  },
+  {
+   "id": "sprain-q0",
+   "kind": "question",
+   "urgency": "Low",
+   "question": "Is the person awake and breathing normally?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "sprain-q1"
+    },
+    {
+     "label": "No",
+     "next": "unresponsive-q1"
+    },
+    {
+     "label": "Not sure",
+     "next": "unresponsive-q1"
+    }
+   ],
+   "callIf": ""
+  },
+  {
+   "id": "sprain-q1",
+   "kind": "question",
+   "urgency": "Low",
+   "question": "Is a broken bone or bone fragment sticking out of the skin?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "sprain-out-open"
+    },
+    {
+     "label": "No",
+     "next": "sprain-q2"
+    },
+    {
+     "label": "Not sure",
+     "next": "sprain-out-open"
+    }
+   ],
+   "callIf": "Access emergency medical services (EMS) if the person has a lot of pain or swelling, signs of shock, the fracture is in the femur or if the limb is in an abnormal position."
+  },
+  {
+   "id": "sprain-q2",
+   "kind": "question",
+   "urgency": "Low",
+   "question": "Is the limb bent, twisted or shortened, in an abnormal position?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "sprain-out-ems"
+    },
+    {
+     "label": "No",
+     "next": "sprain-q3"
+    },
+    {
+     "label": "Not sure",
+     "next": "sprain-out-ems"
+    }
+   ],
+   "callIf": "Access emergency medical services (EMS) if the person has a lot of pain or swelling, signs of shock, the fracture is in the femur or if the limb is in an abnormal position."
+  },
+  {
+   "id": "sprain-q3",
+   "kind": "question",
+   "urgency": "Low",
+   "question": "Is there a lot of pain or swelling?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "sprain-out-ems"
+    },
+    {
+     "label": "No",
+     "next": "sprain-out-care"
+    },
+    {
+     "label": "Not sure",
+     "next": "sprain-out-care"
+    }
+   ],
+   "callIf": "Access emergency medical services (EMS) if the person has a lot of pain or swelling, signs of shock, the fracture is in the femur or if the limb is in an abnormal position."
+  },
+  {
+   "id": "sprain-out-open",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Access emergency services now.",
+   "doNow": [
+    "If the injury is an open fracture, your priority is to stop the bleeding and limit infection. As for any fracture, stabilize the limb.",
+    "Help the person keep the injury still.",
+    "Support the injury in a comfortable position to prevent any movement. Keeping the limb elevated may help reduce swelling.",
+    "In remote areas where the injured person must be moved a long distance over bumpy terrain, protect the limb by splinting it in a way that limits pain, reduces chances for further injury and facilitates safe and quick transport."
+   ],
+   "getHelpIf": [
+    "Access emergency medical services (EMS) if the person has a lot of pain or swelling, signs of shock, the fracture is in the femur or if the limb is in an abnormal position.",
+    "Dislocations and fractures should always be treated by a medical professional."
+   ],
+   "doNot": [],
+   "callNow": true,
+   "sosCondition": "open fracture",
+   "conditions": [
+    "Can't walk",
+    "Bleeding",
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "sprain-out-ems",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Access emergency services now.",
+   "doNow": [
+    "Help the person keep the injury still.",
+    "Support the injury in a comfortable position to prevent any movement. Keeping the limb elevated may help reduce swelling.",
+    "Apply ice or something cold for up to 20 minutes. Cooling for longer than this may damage the skin. Ask the person to rest.",
+    "Reassure the person and ensure they are comfortable.",
+    "In remote areas where the injured person must be moved a long distance over bumpy terrain, protect the limb by splinting it in a way that limits pain, reduces chances for further injury and facilitates safe and quick transport.",
+    "Stop cooling if the person finds it too painful."
+   ],
+   "getHelpIf": [
+    "Access emergency medical services (EMS) if the person has a lot of pain or swelling, signs of shock, the fracture is in the femur or if the limb is in an abnormal position.",
+    "Dislocations and fractures should always be treated by a medical professional."
+   ],
+   "doNot": [
+    "Always wrap an icepack in a cloth to avoid damage to the skin.",
+    "Common misconceptions include … that “if you can stand on it or move on a limb, it must not be broken” (fractures often need an X-ray to confirm, and should not be walked on)."
+   ],
+   "callNow": true,
+   "sosCondition": "limb injury, possible fracture",
+   "conditions": [
+    "Can't walk",
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "sprain-out-care",
+   "kind": "outcome",
+   "urgency": "Moderate",
+   "verdict": "When in doubt, assume it is a fracture.",
+   "doNow": [
+    "Help the person keep the injury still.",
+    "Support the injury in a comfortable position to prevent any movement. Keeping the limb elevated may help reduce swelling.",
+    "Apply ice or something cold for up to 20 minutes. Cooling for longer than this may damage the skin. Ask the person to rest.",
+    "Reassure the person and ensure they are comfortable.",
+    "In remote areas where the injured person must be moved a long distance over bumpy terrain, protect the limb by splinting it in a way that limits pain, reduces chances for further injury and facilitates safe and quick transport."
+   ],
+   "getHelpIf": [
+    "If you are in doubt whether the injury is a fracture, sprain or strain, access medical care.",
+    "Access emergency medical services (EMS) if the person has a lot of pain or swelling, signs of shock, the fracture is in the femur or if the limb is in an abnormal position.",
+    "Dislocations and fractures should always be treated by a medical professional."
+   ],
+   "doNot": [
+    "Always wrap an icepack in a cloth to avoid damage to the skin.",
+    "Common misconceptions include … that “if you can stand on it or move on a limb, it must not be broken” (fractures often need an X-ray to confirm, and should not be walked on)."
+   ],
+   "callNow": false,
+   "sosCondition": "limb injury",
+   "conditions": [
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "heat-q0",
+   "kind": "question",
+   "urgency": "Low",
+   "question": "Is the person awake and breathing normally?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "heat-q1"
+    },
+    {
+     "label": "No",
+     "next": "unresponsive-q1"
+    },
+    {
+     "label": "Not sure",
+     "next": "unresponsive-q1"
+    }
+   ],
+   "callIf": ""
+  },
+  {
+   "id": "heat-q1",
+   "kind": "question",
+   "urgency": "Moderate",
+   "question": "Are they confused, behaving unusually, or not responding?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "heat-out-stroke"
+    },
+    {
+     "label": "No",
+     "next": "heat-q2"
+    },
+    {
+     "label": "Not sure",
+     "next": "heat-out-stroke"
+    }
+   ],
+   "callIf": "The first aid provider should access emergency medical services (EMS) if the person: … shows unusual behaviour, confusion or becomes unresponsive … has a seizure"
+  },
+  {
+   "id": "heat-q2",
+   "kind": "question",
+   "urgency": "Moderate",
+   "question": "Have they stopped sweating?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "heat-out-ems"
+    },
+    {
+     "label": "No",
+     "next": "heat-q3"
+    },
+    {
+     "label": "Not sure",
+     "next": "heat-out-ems"
+    }
+   ],
+   "callIf": "The first aid provider should access emergency medical services (EMS) if the person: … stops sweating … cannot drink without vomiting."
+  },
+  {
+   "id": "heat-q3",
+   "kind": "question",
+   "urgency": "Moderate",
+   "question": "Are they vomiting, or unable to drink without vomiting?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "heat-out-ems"
+    },
+    {
+     "label": "No",
+     "next": "heat-out-exhaustion"
+    },
+    {
+     "label": "Not sure",
+     "next": "heat-out-ems"
+    }
+   ],
+   "callIf": "The first aid provider should access emergency medical services (EMS) if the person: … stops sweating … cannot drink without vomiting."
+  },
+  {
+   "id": "heat-out-stroke",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Access emergency services. Start cooling now.",
+   "doNow": [
+    "Start cooling the person down immediately. Immerse the person in cold water (1-26°C/33.8-78.8°F) for about 15 minutes, or until their temperature has dropped to less than 39°C (102.2°F).",
+    "If this is not possible (e.g. cold water is unavailable or the person is confused and refuses), cool the person using any other active cooling technique (e.g. place cool, wet sheets or towels on the person or wet them with cold water and place ice packs on their neck and groin areas). Fanning the person will also help cool them down.",
+    "After cooling the person down, monitor them closely, as they may start to feel cold and shiver, especially if they are still wearing wet clothes. If this happens, give them a blanket."
+   ],
+   "getHelpIf": [
+    "Access EMS immediately. Heatstroke is life-threatening. Be alert to any unusual behaviour (aggressive combativeness or drowsiness) or signs of confusion.",
+    "The first aid provider should access emergency medical services (EMS) if the person: … shows unusual behaviour, confusion or becomes unresponsive … has a seizure"
+   ],
+   "doNot": [],
+   "callNow": true,
+   "sosCondition": "heatstroke signs",
+   "conditions": [
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "heat-out-ems",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Access emergency services now.",
+   "doNow": [
+    "Advise the person to stop all physical activity immediately. Help them to rest in a cool place and to remove any excess clothing.",
+    "Cool the person down using any technique available, such as immersing their hands and feet in cold water, applying ice packs to their neck and groin areas, encouraging them to have a cold shower or fanning them.",
+    "After cooling the person down, monitor them closely, as they may start to feel cold and shiver, especially if they are still wearing wet clothes. If this happens, give them a blanket."
+   ],
+   "getHelpIf": [
+    "The first aid provider should access emergency medical services (EMS) if the person: … shows unusual behaviour, confusion or becomes unresponsive … has a seizure",
+    "The first aid provider should access emergency medical services (EMS) if the person: … stops sweating … cannot drink without vomiting."
+   ],
+   "doNot": [],
+   "callNow": true,
+   "sosCondition": "heat illness",
+   "conditions": [
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "heat-out-exhaustion",
+   "kind": "outcome",
+   "urgency": "Moderate",
+   "verdict": "Stop, rest somewhere cool, and cool down.",
+   "doNow": [
+    "Advise the person to stop all physical activity immediately. Help them to rest in a cool place and to remove any excess clothing.",
+    "Cool the person down using any technique available, such as immersing their hands and feet in cold water, applying ice packs to their neck and groin areas, encouraging them to have a cold shower or fanning them.",
+    "If the person is not vomiting, give them some water, sports drink or cold tea with sugar to drink.",
+    "After cooling the person down, monitor them closely, as they may start to feel cold and shiver, especially if they are still wearing wet clothes. If this happens, give them a blanket."
+   ],
+   "getHelpIf": [
+    "Monitor them closely in case their condition does not improve or worsens. And access EMS if in any doubt.",
+    "The first aid provider should access emergency medical services (EMS) if the person: … shows unusual behaviour, confusion or becomes unresponsive … has a seizure",
+    "The first aid provider should access emergency medical services (EMS) if the person: … stops sweating … cannot drink without vomiting."
+   ],
+   "doNot": [],
+   "callNow": false,
+   "sosCondition": "heat exhaustion",
+   "conditions": [
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "head-injury-q0",
+   "kind": "question",
+   "urgency": "Low",
+   "question": "Is the person awake and breathing normally?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "head-injury-q1"
+    },
+    {
+     "label": "No",
+     "next": "unresponsive-q1"
+    },
+    {
+     "label": "Not sure",
+     "next": "unresponsive-q1"
+    }
+   ],
+   "callIf": ""
+  },
+  {
+   "id": "head-injury-q1",
+   "kind": "question",
+   "urgency": "Low",
+   "question": "Did they black out, even for a few seconds?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "head-injury-out-ems"
+    },
+    {
+     "label": "No",
+     "next": "head-injury-q2"
+    },
+    {
+     "label": "Not sure",
+     "next": "head-injury-out-ems"
+    }
+   ],
+   "callIf": "Emergency medical care should be accessed immediately following a blow to the head if the person: … becomes unresponsive, even for just a few seconds … has an altered mental status (e.g. they become aggressive, have slurred speech, have a seizure; children may have an abnormal attitude or be very quiet and stop playing)"
+  },
+  {
+   "id": "head-injury-q2",
+   "kind": "question",
+   "urgency": "Low",
+   "question": "Are they confused, aggressive, slurring their words, or have they had a seizure?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "head-injury-out-ems"
+    },
+    {
+     "label": "No",
+     "next": "head-injury-q3"
+    },
+    {
+     "label": "Not sure",
+     "next": "head-injury-out-ems"
+    }
+   ],
+   "callIf": "Emergency medical care should be accessed immediately following a blow to the head if the person: … becomes unresponsive, even for just a few seconds … has an altered mental status (e.g. they become aggressive, have slurred speech, have a seizure; children may have an abnormal attitude or be very quiet and stop playing)"
+  },
+  {
+   "id": "head-injury-q3",
+   "kind": "question",
+   "urgency": "Low",
+   "question": "Have they vomited more than once, or is blood or clear fluid coming from the nose, ears or mouth?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "head-injury-out-ems"
+    },
+    {
+     "label": "No",
+     "next": "head-injury-out-observe"
+    },
+    {
+     "label": "Not sure",
+     "next": "head-injury-out-ems"
+    }
+   ],
+   "callIf": "Emergency medical care should be accessed immediately following a blow to the head if the person: … has blood or a clear fluid coming out of their nose, ear or mouth … vomits more than once … is unresponsive with abnormal breathing."
+  },
+  {
+   "id": "head-injury-out-ems",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Access emergency services now.",
+   "doNow": [
+    "Reassure the person and encourage them to keep their head and neck as still as possible.",
+    "Monitor the person’s level of response and breathing until EMS arrive.",
+    "In instances of head injury, a Spinal injury should also be considered."
+   ],
+   "getHelpIf": [
+    "Emergency medical care should be accessed immediately following a blow to the head if the person: … becomes unresponsive, even for just a few seconds … has an altered mental status (e.g. they become aggressive, have slurred speech, have a seizure; children may have an abnormal attitude or be very quiet and stop playing)",
+    "Emergency medical care should be accessed immediately following a blow to the head if the person: … has a motor or sensory deficit of one or more limbs (e.g. tingling in a limb, or balance or coordination problems) … has a severe headache for more than two hours despite taking pain relief … has impaired vision (e.g. sensitivity to light, blurred or double vision)",
+    "Emergency medical care should be accessed immediately following a blow to the head if the person: … has blood or a clear fluid coming out of their nose, ear or mouth … vomits more than once … is unresponsive with abnormal breathing."
+   ],
+   "doNot": [],
+   "callNow": true,
+   "sosCondition": "head injury",
+   "conditions": [
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "head-injury-out-observe",
+   "kind": "outcome",
+   "urgency": "Low",
+   "verdict": "Watch them for the next 24 hours.",
+   "doNow": [
+    "Remove the person from their activity and ask them to rest.",
+    "Monitor the person for signs of a concussion and changes in their level of response and breathing.",
+    "If the person has had a blow to the head but the signs are not present or are mild, help them rest and then continue with their day, treating any minor injuries (e.g. bleeding from the cheek). However, they should be observed as a concussion can develop over several hours or days.",
+    "The signs of a severe head injury can happen immediately or can develop over several hours or days."
+   ],
+   "getHelpIf": [
+    "Emergency medical care should be accessed immediately following a blow to the head if the person: … becomes unresponsive, even for just a few seconds … has an altered mental status (e.g. they become aggressive, have slurred speech, have a seizure; children may have an abnormal attitude or be very quiet and stop playing)",
+    "Emergency medical care should be accessed immediately following a blow to the head if the person: … has a motor or sensory deficit of one or more limbs (e.g. tingling in a limb, or balance or coordination problems) … has a severe headache for more than two hours despite taking pain relief … has impaired vision (e.g. sensitivity to light, blurred or double vision)",
+    "Emergency medical care should be accessed immediately following a blow to the head if the person: … has blood or a clear fluid coming out of their nose, ear or mouth … vomits more than once … is unresponsive with abnormal breathing.",
+    "If the person shows none of these signs following a blow to the head, they may carry on with their day, but should be observed in case any of the above signs develop over the next 24 hours."
+   ],
+   "doNot": [],
+   "callNow": false,
+   "sosCondition": "knock to the head",
+   "conditions": [
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "snakebite-q0",
+   "kind": "question",
+   "urgency": "Low",
+   "question": "Is the person awake and breathing normally?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "snakebite-q1"
+    },
+    {
+     "label": "No",
+     "next": "unresponsive-q1"
+    },
+    {
+     "label": "Not sure",
+     "next": "unresponsive-q1"
+    }
+   ],
+   "callIf": ""
+  },
+  {
+   "id": "snakebite-q1",
+   "kind": "question",
+   "urgency": "High",
+   "question": "Is the bite on a leg or foot?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "snakebite-out-leg"
+    },
+    {
+     "label": "No, arm or elsewhere",
+     "next": "snakebite-out-arm"
+    }
+   ],
+   "callIf": "Access emergency medical services (EMS)."
+  },
+  {
+   "id": "snakebite-out-leg",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Access emergency services now.",
+   "doNow": [
+    "Ensure the area is safe or move to a safer location.",
+    "Help the person lie down in a comfortable position. Advise them to move as little as possible.",
+    "Remove jewellery, watches or tight clothing to prevent blood flow being restricted if there is swelling. Do this while moving the limb as little as possible.",
+    "Mark the site of the wound to track any changes and note the timing of the bite.",
+    "Monitor the person’s level of response and breathing. Encourage them to remain as still as possible and provide emotional support as a snakebite can be a traumatic experience.",
+    "For a bite to the arm, use a sling. For a bite to a lower limb, advise the person to limit any movement, including walking.",
+    "If necessary, carry the person, for example, by making an improvised stretcher."
+   ],
+   "getHelpIf": [
+    "Access emergency medical services (EMS).",
+    "A venomous snake may also cause: … nausea and vomiting … blurred or double vision … sensory disturbances or paralysis",
+    "A venomous snake may also cause: … sweating and excessive production of saliva … a sudden drop in blood pressure, leading to Shock … Seizures.",
+    "It is important to tell medical professionals about the type of snake that bit the person."
+   ],
+   "doNot": [
+    "The following actions are not effective and may even cause further harm: … applying a tourniquet … sucking out the venom … applying a cold compress … rubbing the bite … cutting the wound with a knife to increase bleeding.",
+    "Do not try to catch or kill the snake."
+   ],
+   "callNow": true,
+   "sosCondition": "snake bite on the leg",
+   "conditions": [
+    "Can't walk",
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "snakebite-out-arm",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Access emergency services now.",
+   "doNow": [
+    "Ensure the area is safe or move to a safer location.",
+    "Help the person lie down in a comfortable position. Advise them to move as little as possible.",
+    "Remove jewellery, watches or tight clothing to prevent blood flow being restricted if there is swelling. Do this while moving the limb as little as possible.",
+    "Mark the site of the wound to track any changes and note the timing of the bite.",
+    "Monitor the person’s level of response and breathing. Encourage them to remain as still as possible and provide emotional support as a snakebite can be a traumatic experience.",
+    "For a bite to the arm, use a sling. For a bite to a lower limb, advise the person to limit any movement, including walking."
+   ],
+   "getHelpIf": [
+    "Access emergency medical services (EMS).",
+    "A venomous snake may also cause: … nausea and vomiting … blurred or double vision … sensory disturbances or paralysis",
+    "A venomous snake may also cause: … sweating and excessive production of saliva … a sudden drop in blood pressure, leading to Shock … Seizures.",
+    "It is important to tell medical professionals about the type of snake that bit the person."
+   ],
+   "doNot": [
+    "The following actions are not effective and may even cause further harm: … applying a tourniquet … sucking out the venom … applying a cold compress … rubbing the bite … cutting the wound with a knife to increase bleeding.",
+    "Do not try to catch or kill the snake."
+   ],
+   "callNow": true,
+   "sosCondition": "snake bite",
+   "conditions": [
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "hypothermia-q0",
+   "kind": "question",
+   "urgency": "Low",
+   "question": "Is the person awake and breathing normally?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "hypothermia-q1"
+    },
+    {
+     "label": "No",
+     "next": "unresponsive-q1"
+    },
+    {
+     "label": "Not sure",
+     "next": "unresponsive-q1"
+    }
+   ],
+   "callIf": ""
+  },
+  {
+   "id": "hypothermia-q1",
+   "kind": "question",
+   "urgency": "High",
+   "question": "Are they still shivering?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "hypothermia-q2"
+    },
+    {
+     "label": "No",
+     "next": "hypothermia-out-severe"
+    },
+    {
+     "label": "Not sure",
+     "next": "hypothermia-out-severe"
+    }
+   ],
+   "callIf": "For all cases of hypothermia, the first aid provider should access emergency medical care immediately."
+  },
+  {
+   "id": "hypothermia-q2",
+   "kind": "question",
+   "urgency": "High",
+   "question": "Are they confused, drowsy, or less responsive than normal?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "hypothermia-out-severe"
+    },
+    {
+     "label": "No",
+     "next": "hypothermia-out-shivering"
+    },
+    {
+     "label": "Not sure",
+     "next": "hypothermia-out-severe"
+    }
+   ],
+   "callIf": "For all cases of hypothermia, the first aid provider should access emergency medical care immediately."
+  },
+  {
+   "id": "hypothermia-out-shivering",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Access emergency care. Warm them up now.",
+   "doNow": [
+    "Remove the person from the cold or protect them from further cooling.",
+    "Have the person remove any wet clothes (or help them if they are unable to do so). Carefully dry off the person if they are wet. Cover and protect the person from the cold.",
+    "If a person is responsive and shivering, let them warm up using a sleeping bag or a blanket. If they can swallow, give them a warm, sugary drink (e.g. hot chocolate) or some high-energy food.",
+    "Reassure the person and monitor their breathing and level of response.",
+    "Care should then be taken to insulate the person by placing a barrier between them and the ground (e.g. a tarp and sleeping bag) to minimize conductive heat loss.",
+    "In a limited-resource setting, create a heat source (such as a campfire) to warm the person and build a shelter to protect them from the cold. Ensure there is a layer, such as a blanket, between the person and the ground."
+   ],
+   "getHelpIf": [
+    "For all cases of hypothermia, the first aid provider should access emergency medical care immediately.",
+    "As their condition worsens, they may show the following: … no shivering … disorientation, lack of memory … may become incoherent or behave irrationally … coordination continues to worsen; the person cannot walk or use their hands.",
+    "If the person becomes unresponsive, open their airway and check for breathing."
+   ],
+   "doNot": [
+    "Do not rub the person’s skin, as this may damage it and the underlying muscles further."
+   ],
+   "callNow": true,
+   "sosCondition": "hypothermia, shivering",
+   "conditions": [
+    "Very cold",
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "hypothermia-out-severe",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Access emergency care now. Warm them gradually.",
+   "doNow": [
+    "Remove the person from the cold or protect them from further cooling.",
+    "Have the person remove any wet clothes (or help them if they are unable to do so). Carefully dry off the person if they are wet. Cover and protect the person from the cold.",
+    "If the person is in an altered state of responsiveness and is not shivering, gradually warm them using an electric heating blanket. Hot water bottles, heating pads or warm stones can be used as alternatives. Be sure there is a layer between the item and the skin to prevent burns.",
+    "Reassure the person and monitor their breathing and level of response.",
+    "Care should then be taken to insulate the person by placing a barrier between them and the ground (e.g. a tarp and sleeping bag) to minimize conductive heat loss.",
+    "If the person is moderately to severely hypothermic, clothes should be cut off to minimize their movement as this could lead to dangerous heart arrhythmias."
+   ],
+   "getHelpIf": [
+    "For all cases of hypothermia, the first aid provider should access emergency medical care immediately.",
+    "As their condition worsens, they may show the following: … no shivering … disorientation, lack of memory … may become incoherent or behave irrationally … coordination continues to worsen; the person cannot walk or use their hands.",
+    "If the person becomes unresponsive, open their airway and check for breathing."
+   ],
+   "doNot": [
+    "Do not rub the person’s skin, as this may damage it and the underlying muscles further.",
+    "Do not apply warm stones directly to the skin as this may burn the person."
+   ],
+   "callNow": true,
+   "sosCondition": "severe hypothermia, not shivering",
+   "conditions": [
+    "Very cold"
+   ],
+   "options": []
+  },
+  {
+   "id": "severe-bleeding-q0",
+   "kind": "question",
+   "urgency": "Low",
+   "question": "Is the person awake and breathing normally?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "severe-bleeding-q1"
+    },
+    {
+     "label": "No",
+     "next": "unresponsive-q1"
+    },
+    {
+     "label": "Not sure",
+     "next": "unresponsive-q1"
+    }
+   ],
+   "callIf": ""
+  },
+  {
+   "id": "severe-bleeding-q1",
+   "kind": "question",
+   "urgency": "Moderate",
+   "question": "Is blood flowing or spurting from the wound?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "severe-bleeding-q2"
+    },
+    {
+     "label": "No, it's slow or stopped",
+     "next": "severe-bleeding-out-pressure"
+    },
+    {
+     "label": "Not sure",
+     "next": "severe-bleeding-q2"
+    }
+   ],
+   "callIf": "Emergency medical services (EMS) should be accessed for all severe bleeding."
+  },
+  {
+   "id": "severe-bleeding-q2",
+   "kind": "question",
+   "urgency": "High",
+   "question": "Is the bleeding from an arm or leg?",
+   "options": [
+    {
+     "label": "Yes",
+     "next": "severe-bleeding-out-limb"
+    },
+    {
+     "label": "No",
+     "next": "severe-bleeding-out-body"
+    }
+   ],
+   "callIf": "Emergency medical services (EMS) should be accessed for all severe bleeding."
+  },
+  {
+   "id": "severe-bleeding-out-pressure",
+   "kind": "outcome",
+   "urgency": "Moderate",
+   "verdict": "Keep direct pressure on it.",
+   "doNow": [
+    "Apply direct pressure to the bleed. If blood soaks through the dressing, apply a second dressing over the first one and apply greater pressure.",
+    "Shock is likely to develop from significant bleeding. Help the person into a comfortable position and keep them warm by wrapping them in clothing or blankets if necessary.",
+    "First aid providers should protect themselves from the person’s blood by putting on gloves or covering their hands (e.g. with plastic bags, bandages or clothing)."
+   ],
+   "getHelpIf": [
+    "Emergency medical services (EMS) should be accessed for all severe bleeding."
+   ],
+   "doNot": [
+    "First aid providers should not use pressure points (indirect manual pressure) or ice to stop bleeding.",
+    "First aid providers should apply pressure around an embedded object (e.g. a knife) to stabilize the object. Avoid removing the object."
+   ],
+   "callNow": false,
+   "sosCondition": "bleeding wound",
+   "conditions": [
+    "Bleeding",
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "severe-bleeding-out-limb",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Access emergency services now.",
+   "doNow": [
+    "Ask the person to apply direct pressure to their injury with their hands.",
+    "Help the person to lie down.",
+    "Apply direct pressure to the bleed. If blood soaks through the dressing, apply a second dressing over the first one and apply greater pressure.",
+    "If direct pressure is ineffective and the person is bleeding from an arm or leg, consider applying a tourniquet or haemostatic dressing, if available. Continue to put direct pressure on the bleed.",
+    "Shock is likely to develop from significant bleeding. Help the person into a comfortable position and keep them warm by wrapping them in clothing or blankets if necessary.",
+    "Tourniquets should only be used for life-threatening extremity (i.e. limb) bleeding. They may help save a life, but may have severe consequences (e.g. amputation of the limb), especially if applied for too long. Once a tourniquet has been applied, keep it in place until EMS arrive.",
+    "First aid providers should protect themselves from the person’s blood by putting on gloves or covering their hands (e.g. with plastic bags, bandages or clothing)."
+   ],
+   "getHelpIf": [
+    "Emergency medical services (EMS) should be accessed for all severe bleeding.",
+    "Severe bleeding is a life-threatening condition requiring medical care. Clearly explain the cause of the injury and the condition of the person to EMS so they can prioritize your case accurately.",
+    "If the injured person becomes unresponsive, open their airway and check for breathing after stopping the bleeding."
+   ],
+   "doNot": [
+    "First aid providers should not use pressure points (indirect manual pressure) or ice to stop bleeding.",
+    "First aid providers should apply pressure around an embedded object (e.g. a knife) to stabilize the object. Avoid removing the object."
+   ],
+   "callNow": true,
+   "sosCondition": "severe bleeding, limb",
+   "conditions": [
+    "Bleeding",
+    "Awake"
+   ],
+   "options": []
+  },
+  {
+   "id": "severe-bleeding-out-body",
+   "kind": "outcome",
+   "urgency": "High",
+   "verdict": "Access emergency services now.",
+   "doNow": [
+    "Ask the person to apply direct pressure to their injury with their hands.",
+    "Help the person to lie down.",
+    "Apply direct pressure to the bleed. If blood soaks through the dressing, apply a second dressing over the first one and apply greater pressure.",
+    "Shock is likely to develop from significant bleeding. Help the person into a comfortable position and keep them warm by wrapping them in clothing or blankets if necessary.",
+    "First aid providers should protect themselves from the person’s blood by putting on gloves or covering their hands (e.g. with plastic bags, bandages or clothing)."
+   ],
+   "getHelpIf": [
+    "Emergency medical services (EMS) should be accessed for all severe bleeding.",
+    "Severe bleeding is a life-threatening condition requiring medical care. Clearly explain the cause of the injury and the condition of the person to EMS so they can prioritize your case accurately.",
+    "If the injured person becomes unresponsive, open their airway and check for breathing after stopping the bleeding."
+   ],
+   "doNot": [
+    "First aid providers should not use pressure points (indirect manual pressure) or ice to stop bleeding.",
+    "First aid providers should apply pressure around an embedded object (e.g. a knife) to stabilize the object. Avoid removing the object."
+   ],
+   "callNow": true,
+   "sosCondition": "severe bleeding",
+   "conditions": [
+    "Bleeding",
+    "Awake"
+   ],
+   "options": []
+  }
+ ]
+}

@@ -57,24 +57,6 @@ fun TripsScreen(container: AppContainer, online: Boolean, openMap: () -> Unit) {
 }
 
 @Composable
-fun TriageScreen(container: AppContainer, online: Boolean, openSos: () -> Unit, dialEmergency: () -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        ZbTopBar("Triage", online)
-        EmptyState(
-            "What happened?",
-            "Triage asks one question at a time and tells you what to do now and when to get help. " +
-                "Guidance only — not a diagnosis. Call emergency services if in doubt.",
-        ) {
-            Column {
-                ZbButton("Call ${container.emergencyNumber}", dialEmergency, style = ZbButtonStyle.LineAlarm, icon = R.drawable.ic_call)
-                Spacer(Modifier.height(10.dp))
-                ZbButton("Draft SOS", openSos, style = ZbButtonStyle.Line, icon = R.drawable.ic_sms)
-            }
-        }
-    }
-}
-
-@Composable
 fun LogScreen(container: AppContainer, online: Boolean, openDeveloper: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         ZbTopBar("Log", online)

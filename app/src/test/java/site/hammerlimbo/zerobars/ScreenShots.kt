@@ -62,6 +62,24 @@ class ScreenShots {
         shot("04-map") { TrailShell(container, TrailTab.Map, onExit = {}, dialEmergency = {}) }
     }
     @Test fun triage() = shot("05-triage") { TrailShell(container, TrailTab.Triage, onExit = {}, dialEmergency = {}) }
+    @Test fun triageQuestion() {
+        val tree = container.triageTree
+        val s = tree.situation("sprain")!!
+        var path = site.hammerlimbo.zerobars.core.triage.TriagePath.start(tree, s)
+        path = path.choose(tree, path.current(tree).options.first { it.label == "Yes" })
+        path = path.choose(tree, path.current(tree).options.first { it.label == "No" })
+        shot("05b-triage-question") {
+            site.hammerlimbo.zerobars.feature.trail.TriageQuestion(container, false, tree, path, path.current(tree), "Ana slipped on wet rock, her ankle is swelling", true, {}) {}
+        }
+    }
+    @Test fun triageResult() {
+        val tree = container.triageTree
+        var path = site.hammerlimbo.zerobars.core.triage.TriagePath.start(tree, tree.situation("sprain")!!)
+        listOf("Yes", "No", "Yes").forEach { l -> path = path.choose(tree, path.current(tree).options.first { it.label == l }) }
+        shot("05c-triage-result") {
+            site.hammerlimbo.zerobars.feature.trail.TriageResult(container, false, tree, path, path.current(tree), "Ana slipped on wet rock, her ankle is swelling", {}, {}, {})
+        }
+    }
     @Test fun sos() {
         container.location.inject(site.hammerlimbo.zerobars.core.geo.Fix(site.hammerlimbo.zerobars.core.trip.LatLon(49.381412, -122.942104), 8f, null, System.currentTimeMillis()))
         container.triageHandoff.value = site.hammerlimbo.zerobars.TriageHandoff("ankle", listOf("Can't walk", "Awake"), System.currentTimeMillis())
