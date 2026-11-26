@@ -1,0 +1,12 @@
+<resources>
+    <style name="Theme.ZeroBars" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <style name="Theme.ZeroBars.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/night</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_bars</item>
+        <item name="postSplashScreenTheme">@style/Theme.ZeroBars</item>
+    </style>
+</resources>

@@ -1,0 +1,22 @@
+package site.hammerlimbo.zerobars.core.prefs
+
+import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+/** Small local settings. Nothing here leaves the phone. */
+class Prefs(context: Context) {
+    private val sp = context.getSharedPreferences("zerobars", Context.MODE_PRIVATE)
+
+    private val _notify = MutableStateFlow(Mode.entries.filter { sp.getBoolean("notify_${it.name}", false) }.toSet())
+    /** Coming-soon modes the person asked to hear about. Stored only on this phone. */
+    val notifyModes: StateFlow<Set<Mode>> = _notify
+
+    fun toggleNotify(mode: Mode) {
+        val on = mode !in _notify.value
+        sp.edit().putBoolean("notify_${mode.name}", on).apply()
+        _notify.value = if (on) _notify.value + mode else _notify.value - mode
+    }
+
+    enum class Mode(val title: String) { Flight("Flight"), Disaster("Disaster"), RemoteWork("Remote work") }
+}

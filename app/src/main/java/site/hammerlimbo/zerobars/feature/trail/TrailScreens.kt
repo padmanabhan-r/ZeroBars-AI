@@ -1,0 +1,91 @@
+package site.hammerlimbo.zerobars.feature.trail
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import site.hammerlimbo.zerobars.AppContainer
+import site.hammerlimbo.zerobars.R
+import site.hammerlimbo.zerobars.core.design.EmptyState
+import site.hammerlimbo.zerobars.core.design.ZbButton
+import site.hammerlimbo.zerobars.core.design.ZbButtonStyle
+import site.hammerlimbo.zerobars.core.design.ZbTopBar
+
+@Composable
+fun TripsScreen(container: AppContainer, online: Boolean) {
+    Column(Modifier.fillMaxSize()) {
+        ZbTopBar("Trips", online)
+        EmptyState(
+            "No trip packs yet",
+            "A trip pack is made while you have signal: the trail, an offline map, water, bail-out points and a short " +
+                "brief. Once it is saved, everything here works with no signal.",
+        )
+    }
+}
+
+@Composable
+fun MapScreen(container: AppContainer, online: Boolean, openSos: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        ZbTopBar("Map", online)
+        EmptyState(
+            "No offline map yet",
+            "The map comes with a trip pack. Save one while you have signal and it opens here in airplane mode.",
+        ) { ZbButton("Draft SOS", openSos, style = ZbButtonStyle.Line, icon = R.drawable.ic_sms) }
+    }
+}
+
+@Composable
+fun AskScreen(container: AppContainer, online: Boolean) {
+    Column(Modifier.fillMaxSize()) {
+        ZbTopBar("Ask", online)
+        EmptyState(
+            "Ask about your trail",
+            "Questions are answered on this phone from your trip pack, with no signal. Save a trip pack first so the " +
+                "answers know your trail.",
+        )
+    }
+}
+
+@Composable
+fun TriageScreen(container: AppContainer, online: Boolean, openSos: () -> Unit, dialEmergency: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        ZbTopBar("Triage", online)
+        EmptyState(
+            "What happened?",
+            "Triage asks one question at a time and tells you what to do now and when to get help. " +
+                "Guidance only — not a diagnosis. Call emergency services if in doubt.",
+        ) {
+            Column {
+                ZbButton("Call ${container.emergencyNumber}", dialEmergency, style = ZbButtonStyle.LineAlarm, icon = R.drawable.ic_call)
+                Spacer(Modifier.height(10.dp))
+                ZbButton("Draft SOS", openSos, style = ZbButtonStyle.Line, icon = R.drawable.ic_sms)
+            }
+        }
+    }
+}
+
+@Composable
+fun LogScreen(container: AppContainer, online: Boolean) {
+    Column(Modifier.fillMaxSize()) {
+        ZbTopBar("Log", online)
+        EmptyState(
+            "Nothing logged yet",
+            "Your questions, triage sessions and SOS drafts appear here, with where each answer was made.",
+        )
+    }
+}
+
+@Composable
+fun SosScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, dialEmergency: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        ZbTopBar("SOS message", online, onBack = onBack)
+        EmptyState(
+            "Draft an SOS text",
+            "A message of at most 160 characters with your exact coordinates, drafted on this phone and sent from " +
+                "your Messages app.",
+        ) { ZbButton("Call ${container.emergencyNumber}", dialEmergency, style = ZbButtonStyle.LineAlarm, icon = R.drawable.ic_call) }
+    }
+}
