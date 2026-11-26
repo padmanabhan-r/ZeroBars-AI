@@ -68,18 +68,6 @@ fun MapScreen(container: AppContainer, online: Boolean, openSos: () -> Unit) {
 }
 
 @Composable
-fun AskScreen(container: AppContainer, online: Boolean) {
-    Column(Modifier.fillMaxSize()) {
-        ZbTopBar("Ask", online)
-        EmptyState(
-            "Ask about your trail",
-            "Questions are answered on this phone from your trip pack, with no signal. Save a trip pack first so the " +
-                "answers know your trail.",
-        )
-    }
-}
-
-@Composable
 fun TriageScreen(container: AppContainer, online: Boolean, openSos: () -> Unit, dialEmergency: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         ZbTopBar("Triage", online)

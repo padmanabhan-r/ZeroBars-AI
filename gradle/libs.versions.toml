@@ -15,6 +15,7 @@ firebaseBom = "35.2.0"
 googleServices = "4.6.0"
 firebaseAiOndevice = "16.0.0-beta08"
 robolectric = "4.18.1"
+playServicesLocation = "21.4.0"
 roborazzi = "1.79.0"
 
 [libraries]
@@ -42,6 +43,7 @@ firebase-appcheck-debug = { module = "com.google.firebase:firebase-appcheck-debu
 firebase-appcheck-playintegrity = { module = "com.google.firebase:firebase-appcheck-playintegrity" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 junit = { module = "junit:junit", version.ref = "junit" }
+play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }

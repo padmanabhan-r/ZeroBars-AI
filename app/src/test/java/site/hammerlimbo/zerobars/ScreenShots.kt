@@ -38,6 +38,23 @@ class ScreenShots {
     @Test fun home() = shot("01-home") { HomeScreen(container, openTrail = {}, dialEmergency = {}) }
     @Test fun homeDark() = shot("01-home-dark", dark = true) { HomeScreen(container, openTrail = {}, dialEmergency = {}) }
     @Test fun trips() = shot("02-trips") { TrailShell(container, TrailTab.Trips, onExit = {}, dialEmergency = {}) }
+    @Test fun ask() {
+        kotlinx.coroutines.runBlocking {
+            container.trips.load()
+            val now = System.currentTimeMillis()
+            listOf(
+                site.hammerlimbo.zerobars.core.journal.Entry("1", "ask", "mount-seymour", now - 300_000, "Water nearby?",
+                    "Sugar Bowl Pond is 0.3 km away, but it is standing water: treat it before drinking. The car park, 1.8 km back, is the sure source.",
+                    "MEDIUM", false, "ON_DEVICE", 1400),
+                site.hammerlimbo.zerobars.core.journal.Entry("2", "ask", "mount-seymour", now - 200_000, "Time to turn back?",
+                    "Turn back by 16:25 to reach the car park before sunset at 17:17.", "HIGH", false, "ON_DEVICE", 1100),
+                site.hammerlimbo.zerobars.core.journal.Entry("3", "ask", "mount-seymour", now - 60_000, "Will the fog lift before dark?",
+                    "I can't tell from here. Your pack's forecast has low cloud clearing by midday.", "LOW", true, "ON_DEVICE", 1300,
+                    prompt = "x", recheckState = "queued"),
+            ).forEach { container.journal.add(it) }
+        }
+        shot("03-ask") { TrailShell(container, TrailTab.Ask, onExit = {}, dialEmergency = {}) }
+    }
     @Test fun triage() = shot("05-triage") { TrailShell(container, TrailTab.Triage, onExit = {}, dialEmergency = {}) }
     @Test fun sos() = shot("06-sos") { TrailShell(container, TrailTab.Sos, onExit = {}, dialEmergency = {}) }
 }

@@ -99,6 +99,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.profileinstaller)
+    // Foreground location for the map dot, off-route and the SOS coordinates. Never sent anywhere by the app.
+    implementation(libs.play.services.location)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.ai)
     // On-device inference through Firebase AI Logic. Not in the Firebase BoM, so it carries its own version.
@@ -116,4 +118,11 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     debugImplementation(libs.compose.ui.test.manifest)
+}
+
+kotlin {
+    compilerOptions {
+        // Firebase AI Logic's hybrid inference is a public preview; the whole app opts in once, here.
+        optIn.add("com.google.firebase.ai.type.PublicPreviewAPI")
+    }
 }
