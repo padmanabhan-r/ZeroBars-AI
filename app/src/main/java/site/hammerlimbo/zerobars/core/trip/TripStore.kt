@@ -17,7 +17,7 @@ import java.io.File
 
 /**
  * Trip packs live as plain files in app storage: `packs/<id>/pack.json`, `trail.geojson`, `pois.geojson` (and the
- * map extract once Plan trip saves one). The demo pack ships in the APK's assets and is copied in on first run, so it
+ * offline map data, topo.json: contours, water and nearby trails). The demo pack ships in the APK's assets and is copied in on first run, so it
  * works with no network.
  */
 class TripStore(private val context: Context) {
@@ -50,7 +50,7 @@ class TripStore(private val context: Context) {
         }
     }
 
-    companion object { val PACK_FILES = listOf("pack.json", "trail.geojson", "pois.geojson", "map.pmtiles") }
+    companion object { val PACK_FILES = listOf("pack.json", "trail.geojson", "pois.geojson", "topo.json") }
 
     private fun read(dir: File): SavedTrip? = try {
         val pack = json.decodeFromString(TripPack.serializer(), File(dir, "pack.json").readText())
@@ -60,8 +60,9 @@ class TripStore(private val context: Context) {
             trail = trail,
             hazardStretch = hazard,
             pois = parsePois(File(dir, "pois.geojson")),
-            hasMap = File(dir, "map.pmtiles").exists(),
+            hasMap = File(dir, "topo.json").exists(),
             bytesOnDisk = dir.walkTopDown().filter { it.isFile }.sumOf { it.length() },
+            dir = dir,
         )
     } catch (e: Exception) {
         android.util.Log.w("ZeroBarsTrips", "could not read ${dir.name}: ${e.message}")

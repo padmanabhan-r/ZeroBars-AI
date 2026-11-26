@@ -32,6 +32,8 @@ class ScreenShots {
         kotlinx.coroutines.runBlocking { container.trips.load() }
         compose.setContent { ZeroBarsTheme(dark = dark) { content() } }
         compose.waitForIdle()
+        Thread.sleep(700) // let file loads on Dispatchers.IO land
+        compose.waitForIdle()
         compose.onRoot().captureRoboImage("build/shots/$name.png")
     }
 
@@ -54,6 +56,10 @@ class ScreenShots {
             ).forEach { container.journal.add(it) }
         }
         shot("03-ask") { TrailShell(container, TrailTab.Ask, onExit = {}, dialEmergency = {}) }
+    }
+    @Test fun map() {
+        container.location.inject(site.hammerlimbo.zerobars.core.geo.Fix(site.hammerlimbo.zerobars.core.trip.LatLon(49.381412, -122.942104), 8f, 345f, System.currentTimeMillis()))
+        shot("04-map") { TrailShell(container, TrailTab.Map, onExit = {}, dialEmergency = {}) }
     }
     @Test fun triage() = shot("05-triage") { TrailShell(container, TrailTab.Triage, onExit = {}, dialEmergency = {}) }
     @Test fun sos() {

@@ -41,9 +41,10 @@ data class SavedTrip(
     val pois: List<Poi>,
     val hasMap: Boolean,
     val bytesOnDisk: Long,
+    val dir: java.io.File? = null,
 ) {
     /** Offline ready only when every part is saved (the map tiles count once the map exists). */
-    val offlineReady: Boolean get() = trail.size > 1 && pois.isNotEmpty() && pack.compactBrief.isNotBlank()
+    val offlineReady: Boolean get() = trail.size > 1 && pois.isNotEmpty() && hasMap && pack.compactBrief.isNotBlank()
 }
 
 @Serializable data class LatLon(val lat: Double, val lon: Double)

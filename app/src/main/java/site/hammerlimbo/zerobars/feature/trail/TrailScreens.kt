@@ -57,17 +57,6 @@ fun TripsScreen(container: AppContainer, online: Boolean, openMap: () -> Unit) {
 }
 
 @Composable
-fun MapScreen(container: AppContainer, online: Boolean, openSos: () -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        ZbTopBar("Map", online)
-        EmptyState(
-            "No offline map yet",
-            "The map comes with a trip pack. Save one while you have signal and it opens here in airplane mode.",
-        ) { ZbButton("Draft SOS", openSos, style = ZbButtonStyle.Line, icon = R.drawable.ic_sms) }
-    }
-}
-
-@Composable
 fun TriageScreen(container: AppContainer, online: Boolean, openSos: () -> Unit, dialEmergency: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         ZbTopBar("Triage", online)
