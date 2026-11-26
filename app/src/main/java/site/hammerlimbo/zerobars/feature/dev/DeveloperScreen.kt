@@ -1,0 +1,156 @@
+@file:OptIn(com.google.firebase.ai.type.PublicPreviewAPI::class)
+
+package site.hammerlimbo.zerobars.feature.dev
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.google.firebase.ai.InferenceMode
+import kotlinx.coroutines.launch
+import site.hammerlimbo.zerobars.AppContainer
+import site.hammerlimbo.zerobars.BuildConfig
+import site.hammerlimbo.zerobars.core.ai.AiException
+import site.hammerlimbo.zerobars.core.ai.AiUse
+import site.hammerlimbo.zerobars.core.ai.statusWords
+import site.hammerlimbo.zerobars.core.design.Hairline
+import site.hammerlimbo.zerobars.core.design.HeavyRule
+import site.hammerlimbo.zerobars.core.design.LocalZb
+import site.hammerlimbo.zerobars.core.design.Stamp
+import site.hammerlimbo.zerobars.core.design.ZbButton
+import site.hammerlimbo.zerobars.core.design.ZbTopBar
+
+/**
+ * Settings > Developer details: the plumbing the main UI keeps out of sight (model names, modes, latency), for the
+ * field notes, the video and judges. The prompt playground exists in debug builds only.
+ */
+@Composable
+fun DeveloperScreen(container: AppContainer, online: Boolean, onBack: () -> Unit) {
+    val p = LocalZb.current
+    val ai = container.ai
+    val status by ai.status.collectAsStateWithLifecycle()
+    val bytes by ai.downloadedBytes.collectAsStateWithLifecycle()
+    val log by ai.log.collectAsStateWithLifecycle()
+    var modelName by remember { mutableStateOf<String?>(null) }
+    var preview by remember { mutableStateOf(container.prefs.previewModel) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(preview) { ai.refreshStatus(); modelName = ai.deviceModelName() }
+
+    Column(Modifier.fillMaxSize()) {
+        ZbTopBar("Developer details", online, onBack = onBack)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+            HeavyRule()
+            Fact("On-device model", statusWords(status, bytes))
+            Fact("On-device model name", modelName ?: "not reported")
+            Fact("Cloud model", ai.cloudModelName)
+            Fact("Online answers used today", "${container.budget.usedToday()} of 40")
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Use the preview on-device model", style = MaterialTheme.typography.bodyLarge, color = p.ink)
+                    Text("PREVIEW is the newer Nano; STABLE is the default.", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                }
+                Switch(checked = preview, onCheckedChange = {
+                    preview = it; container.prefs.previewModel = it; ai.preview = it
+                })
+            }
+            Hairline()
+            if (BuildConfig.DEBUG) Playground(container)
+            Spacer(Modifier.height(16.dp))
+            Text("Calls this session", style = MaterialTheme.typography.titleSmall, color = p.ink)
+            val done = log.filter { it.served != null }
+            val avg = if (done.isEmpty()) 0 else done.map { it.latencyMs }.average().toInt()
+            Text(
+                "${done.count { it.served?.name == "ON_DEVICE" }} on this phone · ${done.count { it.served?.name == "CLOUD" }} online · " +
+                    "${log.count { it.failure != null }} failed · average ${avg} ms",
+                style = MaterialTheme.typography.bodyMedium, color = p.ink2,
+            )
+            log.takeLast(20).reversed().forEach {
+                Text(
+                    "${it.use.key}: ${it.served?.words ?: it.failure?.name} · ${it.latencyMs} ms",
+                    style = MaterialTheme.typography.bodySmall, color = p.ink2,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            Spacer(Modifier.height(32.dp))
+        }
+    }
+}
+
+@Composable
+private fun Fact(label: String, value: String) {
+    val p = LocalZb.current
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = p.ink2)
+        Text(value, style = MaterialTheme.typography.bodyLarge, color = p.ink)
+    }
+    Hairline()
+}
+
+/** Debug only: send one prompt down a chosen path and see the answer, where it was made and how long it took. */
+@Composable
+private fun Playground(container: AppContainer) {
+    val p = LocalZb.current
+    var prompt by remember { mutableStateOf("In one sentence: what should a hiker do if fog rolls in near a summit?") }
+    var mode by remember { mutableStateOf(InferenceMode.PREFER_ON_DEVICE) }
+    var answer by remember { mutableStateOf<String?>(null) }
+    var stamp by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    Spacer(Modifier.height(16.dp))
+    Text("Prompt playground", style = MaterialTheme.typography.titleSmall, color = p.ink)
+    Spacer(Modifier.height(8.dp))
+    OutlinedTextField(prompt, { prompt = it }, Modifier.fillMaxWidth(), minLines = 3, shape = RoundedCornerShape(12.dp))
+    Spacer(Modifier.height(8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+            InferenceMode.PREFER_ON_DEVICE to "Prefer phone",
+            InferenceMode.ONLY_ON_DEVICE to "Phone only",
+            InferenceMode.ONLY_IN_CLOUD to "Online only",
+        ).forEach { (m, label) ->
+            FilterChip(selected = mode == m, onClick = { mode = m }, label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp))
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    ZbButton(if (busy) "Asking…" else "Ask", enabled = !busy, onClick = {
+        busy = true; answer = null; stamp = null
+        scope.launch {
+            try {
+                val r = container.ai.generate(AiUse.Ask, prompt, mode = mode)
+                answer = r.text; stamp = "${r.served.words} · ${r.latencyMs} ms"
+            } catch (e: AiException) {
+                answer = e.failure.words; stamp = e.failure.name
+            } finally { busy = false }
+        }
+    })
+    if (answer != null) {
+        Spacer(Modifier.height(12.dp))
+        Text(answer!!, style = MaterialTheme.typography.bodyLarge, color = p.ink)
+        if (stamp != null) Stamp(stamp!!, Modifier.padding(top = 6.dp))
+    }
+    Spacer(Modifier.height(16.dp))
+    Hairline()
+}

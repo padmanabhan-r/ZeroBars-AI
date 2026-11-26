@@ -18,5 +18,10 @@ class Prefs(context: Context) {
         _notify.value = if (on) _notify.value + mode else _notify.value - mode
     }
 
+    /** Use the PREVIEW on-device model option (the newer Nano) instead of STABLE. Developer details only. */
+    var previewModel: Boolean
+        get() = sp.getBoolean("preview_model", false)
+        set(v) { sp.edit().putBoolean("preview_model", v).apply() }
+
     enum class Mode(val title: String) { Flight("Flight"), Disaster("Disaster"), RemoteWork("Remote work") }
 }

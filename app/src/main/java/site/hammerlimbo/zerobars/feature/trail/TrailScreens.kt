@@ -68,13 +68,13 @@ fun TriageScreen(container: AppContainer, online: Boolean, openSos: () -> Unit, 
 }
 
 @Composable
-fun LogScreen(container: AppContainer, online: Boolean) {
+fun LogScreen(container: AppContainer, online: Boolean, openDeveloper: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         ZbTopBar("Log", online)
         EmptyState(
             "Nothing logged yet",
             "Your questions, triage sessions and SOS drafts appear here, with where each answer was made.",
-        )
+        ) { ZbButton("Developer details", openDeveloper, style = ZbButtonStyle.Line) }
     }
 }
 

@@ -50,9 +50,21 @@ fun TrailShell(container: AppContainer, startTab: TrailTab, onExit: () -> Unit, 
     val online by container.connectivity.online.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(if (startTab == TrailTab.Sos) TrailTab.Triage else startTab) }
     var sos by rememberSaveable { mutableStateOf(startTab == TrailTab.Sos) }
+    var dev by rememberSaveable { mutableStateOf(false) }
 
     BackHandler {
-        if (sos) sos = false else onExit()
+        when {
+            dev -> dev = false
+            sos -> sos = false
+            else -> onExit()
+        }
+    }
+
+    if (dev) {
+        Box(Modifier.fillMaxSize().background(p.paper).statusBarsPadding()) {
+            site.hammerlimbo.zerobars.feature.dev.DeveloperScreen(container, online, onBack = { dev = false })
+        }
+        return
     }
 
     if (sos) {
@@ -102,7 +114,7 @@ fun TrailShell(container: AppContainer, startTab: TrailTab, onExit: () -> Unit, 
                 TrailTab.Map -> MapScreen(container, online, openSos = { sos = true })
                 TrailTab.Ask -> AskScreen(container, online)
                 TrailTab.Triage -> TriageScreen(container, online, openSos = { sos = true }, dialEmergency = dialEmergency)
-                TrailTab.Log -> LogScreen(container, online)
+                TrailTab.Log -> LogScreen(container, online, openDeveloper = { dev = true })
                 TrailTab.Sos -> Unit
             }
         }

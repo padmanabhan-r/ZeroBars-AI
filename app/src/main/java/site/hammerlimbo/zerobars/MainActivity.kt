@@ -14,6 +14,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as ZeroBarsApp).container
+        container.prepareAi()
         setContent { ZeroBarsTheme { AppRoot(container, showIntro = savedInstanceState == null) } }
     }
 }

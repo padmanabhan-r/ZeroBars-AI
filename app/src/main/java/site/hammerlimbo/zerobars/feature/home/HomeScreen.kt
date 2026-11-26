@@ -43,6 +43,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import site.hammerlimbo.zerobars.AppContainer
 import site.hammerlimbo.zerobars.R
+import site.hammerlimbo.zerobars.core.ai.AiStatusLine
 import site.hammerlimbo.zerobars.core.design.BarsMark
 import site.hammerlimbo.zerobars.core.design.Hairline
 import site.hammerlimbo.zerobars.core.design.HeavyRule
@@ -72,6 +73,8 @@ fun HomeScreen(container: AppContainer, openTrail: (TrailTab) -> Unit, dialEmerg
             SignalChip(online)
         }
         HeavyRule()
+        AiStatusLine(container.ai)
+        Hairline()
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) {
                 Text("Something wrong out here?", style = MaterialTheme.typography.displaySmall, color = p.ink)

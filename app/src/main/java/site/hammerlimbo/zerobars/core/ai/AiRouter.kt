@@ -1,0 +1,261 @@
+@file:OptIn(com.google.firebase.ai.type.PublicPreviewAPI::class)
+
+package site.hammerlimbo.zerobars.core.ai
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.os.SystemClock
+import android.util.Log
+import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
+import com.google.firebase.ai.DownloadStatus
+import com.google.firebase.ai.GenerativeModel
+import com.google.firebase.ai.InferenceMode
+import com.google.firebase.ai.InferenceSource
+import com.google.firebase.ai.OnDeviceConfig
+import com.google.firebase.ai.OnDeviceModelOption
+import com.google.firebase.ai.OnDeviceModelStatus
+import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.GenerativeBackend
+import com.google.firebase.ai.type.PublicPreviewAPI
+import com.google.firebase.ai.type.content
+import com.google.firebase.ai.type.generationConfig
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Every model call in the app goes through here, and only through Firebase AI Logic. One [GenerativeModel] per use,
+ * because a model's config is fixed for its life.
+ */
+enum class AiUse(val key: String, val mode: InferenceMode?, val cloudMax: Int, val deviceMax: Int) {
+    /** Trail questions: on the phone first, online when there is no on-device model. */
+    Ask("ask", InferenceMode.PREFER_ON_DEVICE, 400, 256),
+    /** Routing a person's words onto the triage tree. Never leaves the phone. */
+    Triage("triage", InferenceMode.ONLY_ON_DEVICE, 0, 128),
+    /** One photo plus a question. */
+    Photo("photo", InferenceMode.PREFER_ON_DEVICE, 400, 256),
+    /** The SOS draft. Exact coordinates and injuries never go to the cloud. */
+    Sos("sos", InferenceMode.ONLY_ON_DEVICE, 0, 128),
+    /** Trip pack planning: online only, longer output. */
+    TripPack("pack", InferenceMode.ONLY_IN_CLOUD, 1200, 0),
+    /** Re-checking an unsure on-device answer once signal is back. Runs in the background, so cloud only. */
+    Recheck("recheck", null, 400, 0),
+}
+
+enum class Served(val words: String) { ON_DEVICE("On this phone"), CLOUD("Checked online") }
+
+enum class DeviceStatus { NO_FIREBASE, CHECKING, AVAILABLE, DOWNLOADABLE, DOWNLOADING, UNAVAILABLE }
+
+/** Why a call failed, so each failure gets its own plain sentence and never a stack trace. */
+enum class AiFailure(val words: String) {
+    OFFLINE("No signal, and this phone has no on-device model for this."),
+    NO_DEVICE_MODEL("This phone has no on-device AI, so this can't run here."),
+    QUOTA("Today's online answers are used up. Answers on this phone still work."),
+    APP_CHECK("This copy of the app couldn't be verified for online answers."),
+    TIMEOUT("The model took too long. Try once more."),
+    BUSY("The on-device model is busy. Try again in a moment."),
+    NO_FIREBASE("Online AI isn't set up in this build."),
+    OTHER("Something went wrong getting an answer."),
+}
+
+data class AiResult(val text: String, val served: Served, val latencyMs: Long)
+
+class AiException(val failure: AiFailure, cause: Throwable? = null) : Exception(failure.words, cause)
+
+/** One logged call, for Log & stats and the field notes. Text is kept out on purpose. */
+data class CallRecord(
+    val use: AiUse,
+    val served: Served?,
+    val latencyMs: Long,
+    val failure: AiFailure?,
+    val atMillis: Long,
+)
+
+@OptIn(PublicPreviewAPI::class)
+class AiRouter(private val context: Context, private val budget: CloudBudget) {
+    private val firebaseReady get() = FirebaseApp.getApps(context).isNotEmpty()
+    private val models = ConcurrentHashMap<String, GenerativeModel>()
+    /** The on-device model answers one request at a time; bursts return BUSY. */
+    private val lane = Mutex()
+
+    /** STABLE by default; PREVIEW (the newer Nano) can be switched on under Developer details. */
+    @Volatile var preview: Boolean = false
+        set(value) { field = value; models.clear() }
+
+    private val _status = MutableStateFlow(if (firebaseReady) DeviceStatus.CHECKING else DeviceStatus.NO_FIREBASE)
+    val status: StateFlow<DeviceStatus> = _status
+
+    private val _downloaded = MutableStateFlow(0L)
+    val downloadedBytes: StateFlow<Long> = _downloaded
+
+    private val _log = MutableStateFlow<List<CallRecord>>(emptyList())
+    val log: StateFlow<List<CallRecord>> = _log
+
+    var cloudModelName: String = "gemini-3.5-flash-lite"
+        private set
+
+    private fun model(use: AiUse, mode: InferenceMode? = use.mode): GenerativeModel? {
+        if (!firebaseReady) return null
+        val key = "${use.key}|$mode|$preview|$cloudModelName"
+        return models.getOrPut(key) {
+            val ai = Firebase.ai(backend = GenerativeBackend.googleAI())
+            if (mode == null || mode == InferenceMode.ONLY_IN_CLOUD) {
+                ai.generativeModel(
+                    modelName = cloudModelName,
+                    generationConfig = generationConfig { maxOutputTokens = use.cloudMax },
+                )
+            } else {
+                ai.generativeModel(
+                    modelName = cloudModelName,
+                    generationConfig = generationConfig { maxOutputTokens = use.cloudMax.coerceAtLeast(64) },
+                    onDeviceConfig = OnDeviceConfig(
+                        mode = mode,
+                        maxOutputTokens = use.deviceMax,
+                        modelOption = if (preview) OnDeviceModelOption.PREVIEW else OnDeviceModelOption.STABLE,
+                    ),
+                )
+            }
+        }
+    }
+
+    private val statusModel get() = model(AiUse.Ask)
+
+    /** Checks whether this phone has the on-device model. Never throws. */
+    suspend fun refreshStatus(): DeviceStatus {
+        val ext = statusModel?.onDeviceExtension
+        val s = when {
+            !firebaseReady -> DeviceStatus.NO_FIREBASE
+            ext == null -> DeviceStatus.UNAVAILABLE
+            else -> try {
+                when (ext.checkStatus()) {
+                    OnDeviceModelStatus.AVAILABLE -> DeviceStatus.AVAILABLE
+                    OnDeviceModelStatus.DOWNLOADABLE -> DeviceStatus.DOWNLOADABLE
+                    OnDeviceModelStatus.DOWNLOADING -> DeviceStatus.DOWNLOADING
+                    else -> DeviceStatus.UNAVAILABLE
+                }
+            } catch (e: Exception) {
+                Log.i(TAG, "on-device status: ${e.javaClass.simpleName}")
+                DeviceStatus.UNAVAILABLE
+            }
+        }
+        _status.value = s
+        return s
+    }
+
+    /** Downloads the model when the phone can have it, then warms it up. Progress shows only during a real download. */
+    suspend fun prepare() {
+        val ext = statusModel?.onDeviceExtension ?: return
+        if (refreshStatus() == DeviceStatus.DOWNLOADABLE) {
+            _status.value = DeviceStatus.DOWNLOADING
+            try {
+                ext.download().collect { s ->
+                    when (s) {
+                        is DownloadStatus.DownloadInProgress -> _downloaded.value = s.totalBytesDownloaded
+                        is DownloadStatus.DownloadFailed -> throw s.exception
+                        else -> Unit
+                    }
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.w(TAG, "download failed: ${e.message}")
+            }
+        }
+        warmUp()
+    }
+
+    /** Loads the model into memory ahead of the first question (cold start is several seconds). */
+    suspend fun warmUp() {
+        if (refreshStatus() == DeviceStatus.AVAILABLE) runCatching { statusModel?.onDeviceExtension?.warmUp() }
+    }
+
+    suspend fun deviceModelName(): String? = try { statusModel?.onDeviceExtension?.getModelName() } catch (_: Exception) { null }
+
+    /**
+     * Asks one single-turn question. [mode] overrides the use's default (the developer playground uses this).
+     * Throws [AiException] with a plain reason on failure.
+     */
+    suspend fun generate(use: AiUse, prompt: String, image: Bitmap? = null, mode: InferenceMode? = use.mode): AiResult {
+        val m = model(use, mode) ?: throw AiException(AiFailure.NO_FIREBASE)
+        val mayRunOnDevice = mode != null && mode != InferenceMode.ONLY_IN_CLOUD
+        val cloudOnly = !mayRunOnDevice
+        if (cloudOnly && !budget.tryTake()) throw record(use, AiFailure.QUOTA)
+        val req = content {
+            if (image != null) image(image)
+            text(prompt)
+        }
+        val start = SystemClock.elapsedRealtime()
+        try {
+            val r = if (mayRunOnDevice) lane.withLock { withBusyRetry { timed { m.generateContent(req) } } }
+            else withCloudRetry { timed { m.generateContent(req) } }
+            val served = if (r.inferenceSource == InferenceSource.ON_DEVICE) Served.ON_DEVICE else Served.CLOUD
+            if (served == Served.CLOUD && mayRunOnDevice) budget.tryTake() // a fallback still spends the day's share
+            val ms = SystemClock.elapsedRealtime() - start
+            _log.value = _log.value + CallRecord(use, served, ms, null, System.currentTimeMillis())
+            Log.i(TAG, "${use.key} served=$served ${ms}ms")
+            return AiResult(r.text.orEmpty(), served, ms)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            val f = if (e is AiException) e.failure else classify(e, mode)
+            Log.w(TAG, "${use.key} failed: $f (${e.javaClass.simpleName}: ${e.message})")
+            throw record(use, f, e)
+        }
+    }
+
+    private fun record(use: AiUse, f: AiFailure, cause: Throwable? = null): AiException {
+        _log.value = _log.value + CallRecord(use, null, 0, f, System.currentTimeMillis())
+        return AiException(f, cause)
+    }
+
+    private suspend fun <T> timed(block: suspend () -> T): T =
+        withTimeoutOrNull(TIMEOUT_MS) { block() } ?: throw AiException(AiFailure.TIMEOUT)
+
+    /** AICore answers BUSY under bursts: back off 0.5 s, 1 s, 2 s. */
+    private suspend fun <T> withBusyRetry(block: suspend () -> T): T {
+        var wait = 500L
+        repeat(3) {
+            try { return block() } catch (e: Exception) {
+                if (e is CancellationException || !isDeviceBusy(e)) throw e
+                delay(wait); wait *= 2
+            }
+        }
+        return block()
+    }
+
+    /** A cloud 500/503 ("high demand") usually clears in seconds: ask once more. Never retry quota or App Check. */
+    private suspend fun <T> withCloudRetry(block: suspend () -> T): T = try { block() } catch (e: Exception) {
+        if (e is CancellationException || !isCloudBusy(e)) throw e
+        delay(2_000); block()
+    }
+
+    companion object {
+        private const val TAG = "ZeroBarsAI"
+        const val TIMEOUT_MS = 20_000L
+        // Whole words only: every Firebase AI error contains ":generateContent", so a bare "rate" matches everything.
+        private val QUOTA = Regex("""quota|\b429\b|resource.?exhausted|rate.?limit|too many requests""", RegexOption.IGNORE_CASE)
+        private val CLOUD_BUSY = Regex("""high demand|overloaded|\b50[03]\b|unavailable""", RegexOption.IGNORE_CASE)
+        private val APP_CHECK = Regex("""app.?check|\b401\b|\b403\b|unauthenticated|permission.?denied""", RegexOption.IGNORE_CASE)
+        private val NETWORK = Regex("""unknownhost|unable to resolve|failed to connect|network|timeout|socket""", RegexOption.IGNORE_CASE)
+
+        fun isDeviceBusy(e: Throwable) = e.toString().contains("BUSY")
+        fun isCloudBusy(e: Throwable) = e.toString().let { !QUOTA.containsMatchIn(it) && CLOUD_BUSY.containsMatchIn(it) }
+
+        fun classify(e: Throwable, mode: InferenceMode?): AiFailure {
+            val s = generateSequence(e) { it.cause }.joinToString(" | ") { "${it.javaClass.simpleName}: ${it.message}" }
+            return when {
+                s.contains("OnDeviceNotAvailable", ignoreCase = true) || s.contains("FEATURE_NOT_FOUND") ->
+                    if (mode == InferenceMode.ONLY_ON_DEVICE) AiFailure.NO_DEVICE_MODEL else AiFailure.OFFLINE
+                isDeviceBusy(e) -> AiFailure.BUSY
+                QUOTA.containsMatchIn(s) -> AiFailure.QUOTA
+                APP_CHECK.containsMatchIn(s) -> AiFailure.APP_CHECK
+                NETWORK.containsMatchIn(s) -> AiFailure.OFFLINE
+                else -> AiFailure.OTHER
+            }
+        }
+    }
+}
