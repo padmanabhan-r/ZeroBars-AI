@@ -55,6 +55,9 @@ class LocationSource(private val context: Context) {
         if (--users == 0) client.removeLocationUpdates(callback)
     }
 
+    /** For JVM screen renders and tests only. */
+    fun inject(f: Fix) { _fix.value = f }
+
     /** A fix younger than [maxAgeMs], or null. */
     fun recent(maxAgeMs: Long = 10 * 60_000L): Fix? = _fix.value?.takeIf { System.currentTimeMillis() - it.atMillis < maxAgeMs }
 }

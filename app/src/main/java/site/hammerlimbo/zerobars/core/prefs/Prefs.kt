@@ -23,5 +23,10 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("preview_model", false)
         set(v) { sp.edit().putBoolean("preview_model", v).apply() }
 
+    /** The number an SOS text goes to. Stored only on this phone. */
+    var sosNumber: String
+        get() = sp.getString("sos_number", "").orEmpty()
+        set(v) { sp.edit().putString("sos_number", v).apply() }
+
     enum class Mode(val title: String) { Flight("Flight"), Disaster("Disaster"), RemoteWork("Remote work") }
 }

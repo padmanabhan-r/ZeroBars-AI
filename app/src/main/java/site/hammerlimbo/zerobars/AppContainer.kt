@@ -28,6 +28,10 @@ class AppContainer(context: Context) {
     val location = LocationSource(context)
     val journal = Journal(context)
     val asker = AskEngine(ai)
+    val sos = site.hammerlimbo.zerobars.core.sos.SosDrafter(ai)
+
+    /** What the last triage found, handed to the SOS draft ("ankle, can't walk"). Kept in memory only. */
+    val triageHandoff = kotlinx.coroutines.flow.MutableStateFlow<TriageHandoff?>(null)
 
     /** Load saved trip packs (the demo pack is copied in from the APK on first run). */
     fun loadTrips() { scope.launch { trips.load(); journal.load() } }
@@ -44,3 +48,5 @@ class AppContainer(context: Context) {
         EmergencyNumbers.forCountry(iso)
     }
 }
+
+data class TriageHandoff(val what: String, val conditions: List<String>, val atMillis: Long)

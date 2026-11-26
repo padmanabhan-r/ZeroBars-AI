@@ -96,14 +96,3 @@ fun LogScreen(container: AppContainer, online: Boolean, openDeveloper: () -> Uni
     }
 }
 
-@Composable
-fun SosScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, dialEmergency: () -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        ZbTopBar("SOS message", online, onBack = onBack)
-        EmptyState(
-            "Draft an SOS text",
-            "A message of at most 160 characters with your exact coordinates, drafted on this phone and sent from " +
-                "your Messages app.",
-        ) { ZbButton("Call ${container.emergencyNumber}", dialEmergency, style = ZbButtonStyle.LineAlarm, icon = R.drawable.ic_call) }
-    }
-}

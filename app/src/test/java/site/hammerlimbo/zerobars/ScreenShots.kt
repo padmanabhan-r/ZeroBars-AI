@@ -56,5 +56,9 @@ class ScreenShots {
         shot("03-ask") { TrailShell(container, TrailTab.Ask, onExit = {}, dialEmergency = {}) }
     }
     @Test fun triage() = shot("05-triage") { TrailShell(container, TrailTab.Triage, onExit = {}, dialEmergency = {}) }
-    @Test fun sos() = shot("06-sos") { TrailShell(container, TrailTab.Sos, onExit = {}, dialEmergency = {}) }
+    @Test fun sos() {
+        container.location.inject(site.hammerlimbo.zerobars.core.geo.Fix(site.hammerlimbo.zerobars.core.trip.LatLon(49.381412, -122.942104), 8f, null, System.currentTimeMillis()))
+        container.triageHandoff.value = site.hammerlimbo.zerobars.TriageHandoff("ankle", listOf("Can't walk", "Awake"), System.currentTimeMillis())
+        shot("06-sos") { TrailShell(container, TrailTab.Sos, onExit = {}, dialEmergency = {}) }
+    }
 }
