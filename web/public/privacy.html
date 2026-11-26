@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy — ZeroBars AI</title>
+<link rel="stylesheet" href="/style.css"></head>
+<body><main>
+<header><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><g fill="none" stroke="#1B4332" stroke-width="2.2"><rect x="1.5" y="17" width="5" height="7.5" rx="1"/><rect x="9" y="12" width="5" height="12.5" rx="1"/><rect x="16.5" y="7" width="5" height="17.5" rx="1"/><rect x="24" y="1.5" width="4.5" height="23" rx="1"/></g></svg><a href="/">ZeroBars <em>AI</em></a></header>
+<h1>Privacy policy</h1>
+<p class="meta">Last updated 27 November 2026. Applies to the ZeroBars AI app for Android (package site.hammerlimbo.zerobars), published by HammerLimbo.</p>
+
+<p class="note">Short version: there is no account, no ads and no tracking. Most of what you do stays on your phone. A question goes online only when your phone cannot answer it itself, or to re-check an answer the phone was unsure about. Your exact location leaves the phone only inside an SOS text that you send yourself.</p>
+
+<h2>What stays on your phone</h2>
+<ul>
+<li><b>Your location.</b> GPS is used only while the app is open, to show where you are on the map, to tell you if you are off the trail, and to put your coordinates in an SOS draft. It is never sent anywhere by the app.</li>
+<li><b>Triage.</b> What you type about an injury, and every triage answer, are read and decided on the phone. They are never sent online.</li>
+<li><b>SOS drafts.</b> Written on the phone. The app never sends a message: it opens your own Messages app, and you choose whether to press send.</li>
+<li><b>Your trip packs, questions, answers and log</b>, and the emergency contact number you enter, are saved in the app's private storage on your phone. Uninstalling the app deletes them.</li>
+</ul>
+
+<h2>What goes online, and why</h2>
+<table>
+<tr><th>When</th><th>What is sent</th><th>To</th></tr>
+<tr><td>You ask a question and your phone has no on-device AI model</td><td>The question, your trip's short written brief, and distances and times worked out on the phone (not your coordinates)</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
+<tr><td>An answer the phone was unsure about, or one about safety, is re-checked once you have signal</td><td>The same question and context as above</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
+<tr><td>You plan a trip while online</td><td>The area of the trip, rounded to about 1 km, and public map and weather data for it</td><td>Google's Gemini models through Firebase AI Logic; OpenStreetMap (Overpass API); Open-Meteo</td></tr>
+<tr><td>Any of the online requests above</td><td>A token proving the request comes from a genuine copy of the app on a genuine device</td><td>Firebase App Check and Google Play Integrity</td></tr>
+</table>
+<p>Online answers use Google's free tier of the Gemini API. Under Google's terms for that tier, what is sent may be used by Google to provide and improve its products, and may be read by human reviewers. Do not put names, health details or other personal information in a question you expect to go online. Triage questions never go online.</p>
+<p>On-device answers are produced by Gemini Nano through Android AICore. Google may collect usage and performance information about the on-device model under Google's own policies.</p>
+
+<h2>What we do not do</h2>
+<ul>
+<li>No accounts or sign-in. No advertising and no advertising ID. No analytics or tracking SDKs.</li>
+<li>We do not sell or share your data. We do not have a server that stores your data: we cannot see your trips, questions or location.</li>
+</ul>
+
+<h2>Permissions</h2>
+<ul>
+<li><b>Location (precise)</b>: only while the app is open, for the map, the off-trail warning and the SOS coordinates.</li>
+<li><b>Notifications</b>: to tell you when a re-checked answer is ready.</li>
+<li><b>Internet and network state</b>: to know whether you have signal, and for the online requests above.</li>
+<li>The app never asks for permission to send SMS messages.</li>
+</ul>
+
+<h2>First aid and health</h2>
+<p>Triage gives first-aid guidance only. It is not a diagnosis and not medical advice. The first-aid steps are quoted from the IFRC International First Aid, Resuscitation and Education Guidelines 2025. Always call emergency services if in doubt.</p>
+
+<h2>Who can use it</h2>
+<p>ZeroBars AI is meant for adults (18 and over).</p>
+
+<h2>Changes and contact</h2>
+<p>If this policy changes, the date at the top changes too. Questions, or a request about your data: <a href="mailto:hello@hammerlimbo.site">hello@hammerlimbo.site</a>.</p>
+<footer>ZeroBars AI for Android. Coming soon to iOS. <a href="/">Home</a></footer>
+</main></body></html>

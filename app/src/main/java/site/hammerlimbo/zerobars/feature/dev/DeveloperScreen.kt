@@ -67,6 +67,7 @@ fun DeveloperScreen(container: AppContainer, online: Boolean, onBack: () -> Unit
             Fact("On-device model", statusWords(status, bytes))
             Fact("On-device model name", modelName ?: "not reported")
             Fact("Cloud model", ai.cloudModelName)
+            Fact("Privacy policy", "zerobars-ai.web.app/privacy")
             Fact("Online answers used today", "${container.budget.usedToday()} of 40")
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

@@ -2,6 +2,7 @@ package site.hammerlimbo.zerobars.feature.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -122,6 +123,17 @@ fun HomeScreen(container: AppContainer, openTrail: (TrailTab) -> Unit, dialEmerg
                 ComingSoon(Prefs.Mode.Disaster, R.drawable.ic_flood, Prefs.Mode.Disaster in notify, Modifier.weight(1f)) { container.prefs.toggleNotify(it) }
                 ComingSoon(Prefs.Mode.RemoteWork, R.drawable.ic_engineering, Prefs.Mode.RemoteWork in notify, Modifier.weight(1f)) { container.prefs.toggleNotify(it) }
             }
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            Text(
+                "Privacy policy", Modifier.padding(start = 20.dp, top = 22.dp).heightIn(min = 48.dp)
+                    .clickable { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://zerobars-ai.web.app/privacy"))) }
+                    .padding(vertical = 12.dp),
+                style = MaterialTheme.typography.bodyMedium.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline), color = p.moss,
+            )
+            Text(
+                "Guidance only — not a diagnosis. Call emergency services if in doubt. Map data © OpenStreetMap contributors.",
+                Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.bodySmall, color = p.ink3,
+            )
             Spacer(Modifier.height(24.dp))
         }
     }
