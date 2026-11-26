@@ -34,6 +34,9 @@ class TripStore(private val context: Context) {
 
     fun get(id: String): SavedTrip? = _trips.value.firstOrNull { it.pack.tripId == id }
 
+    /** Where planned packs are written. */
+    val packsDir: File get() = root.apply { mkdirs() }
+
     /** Packs bundled in the APK are listed in assets/packs/index.txt (folder listing is unreliable across builds). */
     private fun seedFromAssets() {
         val am = context.assets

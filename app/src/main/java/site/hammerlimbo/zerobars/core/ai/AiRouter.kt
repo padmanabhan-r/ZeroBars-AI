@@ -183,11 +183,11 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
      * Asks one single-turn question. [mode] overrides the use's default (the developer playground uses this).
      * Throws [AiException] with a plain reason on failure.
      */
-    suspend fun generate(use: AiUse, prompt: String, image: Bitmap? = null, mode: InferenceMode? = use.mode): AiResult {
+    suspend fun generate(use: AiUse, prompt: String, image: Bitmap? = null, mode: InferenceMode? = use.mode, countBudget: Boolean = true): AiResult {
         val m = model(use, mode) ?: throw AiException(AiFailure.NO_FIREBASE)
         val mayRunOnDevice = mode != null && mode != InferenceMode.ONLY_IN_CLOUD
         val cloudOnly = !mayRunOnDevice
-        if (cloudOnly && !budget.tryTake()) throw record(use, AiFailure.QUOTA)
+        if (cloudOnly && countBudget && !budget.tryTake()) throw record(use, AiFailure.QUOTA)
         val req = content {
             if (image != null) image(image)
             text(prompt)
@@ -197,7 +197,7 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
             val r = if (mayRunOnDevice) lane.withLock { withBusyRetry { timed { m.generateContent(req) } } }
             else withCloudRetry { timed { m.generateContent(req) } }
             val served = if (r.inferenceSource == InferenceSource.ON_DEVICE) Served.ON_DEVICE else Served.CLOUD
-            if (served == Served.CLOUD && mayRunOnDevice) budget.tryTake() // a fallback still spends the day's share
+            if (served == Served.CLOUD && mayRunOnDevice && countBudget) budget.tryTake() // a fallback still spends the day's share
             val ms = SystemClock.elapsedRealtime() - start
             _log.value = _log.value + CallRecord(use, served, ms, null, System.currentTimeMillis())
             Log.i(TAG, "${use.key} served=$served ${ms}ms")

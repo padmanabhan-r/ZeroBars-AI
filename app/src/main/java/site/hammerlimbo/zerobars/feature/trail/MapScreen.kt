@@ -75,7 +75,7 @@ fun MapScreen(container: AppContainer, online: Boolean, openSos: () -> Unit) {
     val p = LocalZb.current
     val ctx = LocalContext.current
     val trips by container.trips.trips.collectAsStateWithLifecycle()
-    val trip = trips.firstOrNull()
+    val trip = container.activeTrip.collectAsStateWithLifecycle().value
     val fix by container.location.fix.collectAsStateWithLifecycle()
     if (trip == null) {
         Column(Modifier.fillMaxSize()) {

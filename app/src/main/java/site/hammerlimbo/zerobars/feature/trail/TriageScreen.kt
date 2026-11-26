@@ -231,14 +231,14 @@ internal fun TriageResult(
     openSos: () -> Unit, dialEmergency: () -> Unit, onRestart: () -> Unit,
 ) {
     val p = LocalZb.current
-    val trips = container.trips.trips.value
-    val zone = trips.firstOrNull()?.zone() ?: ZoneId.systemDefault()
+    val active = container.activeTrip.value
+    val zone = active?.zone() ?: ZoneId.systemDefault()
     val decidedAt = remember(node.id) { Instant.now() }
     // Hand what was found to the SOS draft, and log the session (on this phone only; never re-checked online).
     LaunchedEffect(node.id) {
         container.triageHandoff.value = TriageHandoff(node.sosCondition, node.conditions, System.currentTimeMillis())
         container.journal.add(Entry(
-            id = UUID.randomUUID().toString(), kind = "triage", tripId = trips.firstOrNull()?.pack?.tripId.orEmpty(),
+            id = UUID.randomUUID().toString(), kind = "triage", tripId = active?.pack?.tripId.orEmpty(),
             atMillis = decidedAt.toEpochMilli(), question = path.situation.title, answer = node.verdict,
             confidence = path.urgency.name, safety = true, served = "ON_DEVICE",
         ))

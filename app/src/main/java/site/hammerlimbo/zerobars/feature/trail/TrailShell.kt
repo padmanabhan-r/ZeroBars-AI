@@ -51,13 +51,22 @@ fun TrailShell(container: AppContainer, startTab: TrailTab, onExit: () -> Unit, 
     var tab by rememberSaveable { mutableStateOf(if (startTab == TrailTab.Sos) TrailTab.Triage else startTab) }
     var sos by rememberSaveable { mutableStateOf(startTab == TrailTab.Sos) }
     var dev by rememberSaveable { mutableStateOf(false) }
+    var plan by rememberSaveable { mutableStateOf(false) }
 
     BackHandler {
         when {
+            plan -> plan = false
             dev -> dev = false
             sos -> sos = false
             else -> onExit()
         }
+    }
+
+    if (plan) {
+        Box(Modifier.fillMaxSize().background(p.paper).statusBarsPadding()) {
+            PlanTripScreen(container, online, onBack = { plan = false }, onDone = { plan = false; tab = TrailTab.Map })
+        }
+        return
     }
 
     if (dev) {
@@ -110,7 +119,7 @@ fun TrailShell(container: AppContainer, startTab: TrailTab, onExit: () -> Unit, 
             label = "trail-tab",
         ) { t ->
             when (t) {
-                TrailTab.Trips -> TripsScreen(container, online, openMap = { tab = TrailTab.Map })
+                TrailTab.Trips -> TripsScreen(container, online, openMap = { id -> container.prefs.setActiveTrip(id); tab = TrailTab.Map }, openPlan = { plan = true })
                 TrailTab.Map -> MapScreen(container, online, openSos = { sos = true })
                 TrailTab.Ask -> AskScreen(container, online, openTriage = { tab = TrailTab.Triage })
                 TrailTab.Triage -> TriageScreen(container, online, openSos = { sos = true }, dialEmergency = dialEmergency)

@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.stateIn
 import site.hammerlimbo.zerobars.core.ai.AiRouter
 import site.hammerlimbo.zerobars.core.ai.CloudBudget
 import site.hammerlimbo.zerobars.core.connectivity.Connectivity
@@ -26,6 +27,12 @@ class AppContainer(private val context: Context) {
 
     val trips = TripStore(context)
     val location = LocationSource(context)
+
+    /** The trip in use: the one picked last, else the first saved. */
+    val activeTrip: kotlinx.coroutines.flow.StateFlow<site.hammerlimbo.zerobars.core.trip.SavedTrip?> =
+        kotlinx.coroutines.flow.combine(trips.trips, prefs.activeTrip) { list, id -> list.firstOrNull { it.pack.tripId == id } ?: list.firstOrNull() }
+            .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, null)
+    val planner by lazy { site.hammerlimbo.zerobars.core.plan.Planner(ai, trips.packsDir) }
     val journal = Journal(context)
     val asker = AskEngine(ai)
     val sos = site.hammerlimbo.zerobars.core.sos.SosDrafter(ai)

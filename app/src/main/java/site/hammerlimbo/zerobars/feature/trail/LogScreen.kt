@@ -47,7 +47,7 @@ fun LogScreen(container: AppContainer, online: Boolean, openDeveloper: () -> Uni
     val p = LocalZb.current
     val entries by container.journal.entries.collectAsStateWithLifecycle()
     val trips by container.trips.trips.collectAsStateWithLifecycle()
-    val zone = trips.firstOrNull()?.zone() ?: ZoneId.systemDefault()
+    val zone = container.activeTrip.collectAsStateWithLifecycle().value?.zone() ?: ZoneId.systemDefault()
     val asks = entries.filter { it.kind == "ask" }
     val onPhone = asks.count { it.served == Served.ON_DEVICE.name }
     val onlineN = asks.count { it.served == Served.CLOUD.name }

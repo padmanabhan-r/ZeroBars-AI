@@ -77,7 +77,7 @@ fun SosScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, dial
     val p = LocalZb.current
     val ctx = LocalContext.current
     val trips by container.trips.trips.collectAsStateWithLifecycle()
-    val trip = trips.firstOrNull()
+    val trip = container.activeTrip.collectAsStateWithLifecycle().value
     val fix by container.location.fix.collectAsStateWithLifecycle()
     val handoff by container.triageHandoff.collectAsStateWithLifecycle()
     var people by rememberSaveable { mutableIntStateOf(2) }

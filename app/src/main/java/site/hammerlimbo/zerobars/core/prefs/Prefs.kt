@@ -28,5 +28,11 @@ class Prefs(context: Context) {
         get() = sp.getString("sos_number", "").orEmpty()
         set(v) { sp.edit().putString("sos_number", v).apply() }
 
+    private val _active = MutableStateFlow(sp.getString("active_trip", null))
+    /** The trip in use. Null means the first saved trip. */
+    val activeTrip: StateFlow<String?> = _active
+
+    fun setActiveTrip(id: String) { sp.edit().putString("active_trip", id).apply(); _active.value = id }
+
     enum class Mode(val title: String) { Flight("Flight"), Disaster("Disaster"), RemoteWork("Remote work") }
 }

@@ -80,6 +80,7 @@ fun DeveloperScreen(container: AppContainer, online: Boolean, onBack: () -> Unit
             }
             Hairline()
             if (BuildConfig.DEBUG) Playground(container)
+            if (BuildConfig.DEBUG) TestSet(container)
             Spacer(Modifier.height(16.dp))
             Text("Calls this session", style = MaterialTheme.typography.titleSmall, color = p.ink)
             val done = log.filter { it.served != null }
@@ -151,6 +152,42 @@ private fun Playground(container: AppContainer) {
         Spacer(Modifier.height(12.dp))
         Text(answer!!, style = MaterialTheme.typography.bodyLarge, color = p.ink)
         if (stamp != null) Stamp(stamp!!, Modifier.padding(top = 6.dp))
+    }
+    Spacer(Modifier.height(16.dp))
+    Hairline()
+}
+
+/** Debug only: the measured test set (eval/cases.json), on the phone and online, with a CSV to share. */
+@Composable
+private fun TestSet(container: AppContainer) {
+    val p = LocalZb.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var status by remember { mutableStateOf<String?>(null) }
+    var summary by remember { mutableStateOf<String?>(null) }
+    var file by remember { mutableStateOf<java.io.File?>(null) }
+    val scope = rememberCoroutineScope()
+    Spacer(Modifier.height(16.dp))
+    Text("Measured test set", style = MaterialTheme.typography.titleSmall, color = p.ink)
+    Text("20 trail questions on the phone and online, 20 triage openings on the phone and by keywords. Keep the app open; about 6 minutes.",
+        style = MaterialTheme.typography.bodySmall, color = p.ink2)
+    Spacer(Modifier.height(8.dp))
+    ZbButton(status ?: "Run the test set", enabled = status == null, onClick = {
+        status = "Starting…"; summary = null
+        scope.launch {
+            val runner = site.hammerlimbo.zerobars.core.eval.EvalRunner(ctx, container)
+            try {
+                val rows = runner.run { status = it }
+                summary = runner.summary(rows); file = runner.export(rows)
+            } catch (e: Exception) { summary = "Stopped: ${e.message}" } finally { status = null }
+        }
+    })
+    summary?.let { Text(it, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium, color = p.ink) }
+    file?.let { f ->
+        Spacer(Modifier.height(8.dp))
+        ZbButton("Share results (CSV)", style = site.hammerlimbo.zerobars.core.design.ZbButtonStyle.Line, onClick = {
+            val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, f.readText())
+            ctx.startActivity(android.content.Intent.createChooser(send, "Share test results"))
+        })
     }
     Spacer(Modifier.height(16.dp))
     Hairline()

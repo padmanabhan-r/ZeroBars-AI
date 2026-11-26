@@ -110,7 +110,7 @@ fun askPrompt(container: AppContainer, trip: SavedTrip, history: List<Entry>, qu
 fun AskScreen(container: AppContainer, online: Boolean, openTriage: () -> Unit = {}) {
     val p = LocalZb.current
     val trips by container.trips.trips.collectAsStateWithLifecycle()
-    val trip = trips.firstOrNull()
+    val trip = container.activeTrip.collectAsStateWithLifecycle().value
     val all by container.journal.entries.collectAsStateWithLifecycle()
     val entries = all.filter { it.kind == "ask" && it.tripId == trip?.pack?.tripId }
     var pending by remember { mutableStateOf<String?>(null) }

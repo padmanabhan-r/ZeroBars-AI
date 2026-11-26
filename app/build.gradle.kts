@@ -64,6 +64,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // The measured test set ships in debug builds only, for the on-phone runner.
+    sourceSets.getByName("debug").assets.directories.add("../eval")
+
     buildFeatures {
         compose = true
         buildConfig = true

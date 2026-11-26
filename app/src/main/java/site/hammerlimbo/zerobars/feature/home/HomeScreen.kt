@@ -106,7 +106,7 @@ fun HomeScreen(container: AppContainer, openTrail: (TrailTab) -> Unit, dialEmerg
                 }
             }
             HeavyRule(Modifier.padding(top = 8.dp))
-            val trip = trips.firstOrNull()
+            val trip = container.activeTrip.collectAsStateWithLifecycle().value
             Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Trail mode", style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), color = p.ink)
                 Spacer(Modifier.weight(1f))
