@@ -56,27 +56,39 @@ class StoreShots {
         compose.onRoot().captureRoboImage("build/store/$dir/$name.png")
     }
 
-    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone1() = shot("phone", "1-home") { HomeScreen(c, {}, {}) }
-    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone2() { val t = c.triageTree; shot("phone", "2-triage-question") {
-        var p = TriagePath.start(t, t.situation("sprain")!!); listOf("Yes", "No").forEach { l -> p = p.choose(t, p.current(t).options.first { it.label == l }) }
-        TriageQuestion(c, false, t, p, p.current(t), "Ana slipped on wet rock, her ankle is swelling", true, {}) {} } }
-    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone3() { val t = c.triageTree; shot("phone", "3-triage-result") {
+    @Composable private fun chat() = site.hammerlimbo.zerobars.feature.assistant.ChatScreen(c, "camp", {}, {}, {}, {}, {})
+
+    /** A mode's home screen, as picked from the side menu. */
+    private fun mode(dir: String, name: String, key: String) {
+        if (key == "flight") kotlinx.coroutines.runBlocking {
+            val s = c.assistant.store
+            if (s.tasks.value.isEmpty()) {
+                s.setPack("flight", site.hammerlimbo.zerobars.feature.assistant.ModePack("Flight to London",
+                    "Time zone: Europe/London (UTC+0)\nMoney: pound sterling; cards almost everywhere\nPower: type G plugs, 230 V"))
+                s.addTask(site.hammerlimbo.zerobars.feature.assistant.LandingTask(kind = "email", to = "team",
+                    text = "Hi all, I land at 9 and will join the call late. Start without me; I'll catch up from the notes."))
+                s.addTask(site.hammerlimbo.zerobars.feature.assistant.LandingTask(kind = "search", text = "Heathrow Express timetable from Terminal 5 tonight"))
+            }
+        }
+        c.prefs.homeTab = key
+        try { shot(dir, name) { HomeScreen(c, {}, {}) } } finally { c.prefs.homeTab = "assistant" }
+    }
+
+    // Phone, in listing order: Assistant first, then Trail's safety loop, then the other three modes (Paddy, 27 Nov).
+    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone1() = shot("phone", "1-assistant-chat") { chat() }
+    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone2() { val t = c.triageTree; shot("phone", "2-triage-result") {
         var p = TriagePath.start(t, t.situation("sprain")!!); listOf("Yes", "No", "Yes").forEach { l -> p = p.choose(t, p.current(t).options.first { it.label == l }) }
         TriageResult(c, false, t, p, p.current(t), "Ana slipped on wet rock, her ankle is swelling", {}, {}, {}) } }
-    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone4() = shot("phone", "4-sos") { TrailShell(c, TrailTab.Sos, {}, {}) }
-    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone5() = shot("phone", "5-map") { TrailShell(c, TrailTab.Map, {}, {}) }
-    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone6() = shot("phone", "6-ask") { TrailShell(c, TrailTab.Ask, {}, {}) }
-    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone7() = shot("phone", "7-assistant-chat") {
-        site.hammerlimbo.zerobars.feature.assistant.ChatScreen(c, "camp", {}, {}, {}, {}, {})
-    }
-    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone8() {
-        c.prefs.homeTab = "assistant"
-        try { shot("phone", "8-assistant-home") { HomeScreen(c, {}, {}) } } finally { c.prefs.homeTab = "trail" }
-    }
-    @Test @Config(qualifiers = "w612dp-h1088dp-xhdpi") fun tab7a() = shot("tablet7", "1-home") { HomeScreen(c, {}, {}) }
+    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone3() = shot("phone", "3-sos") { TrailShell(c, TrailTab.Sos, {}, {}) }
+    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone4() = shot("phone", "4-map") { TrailShell(c, TrailTab.Map, {}, {}) }
+    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone5() = shot("phone", "5-ask") { TrailShell(c, TrailTab.Ask, {}, {}) }
+    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone6() = mode("phone", "6-flight", "flight")
+    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone7() = mode("phone", "7-disaster", "disaster")
+    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone8() = mode("phone", "8-field", "field")
+    @Test @Config(qualifiers = "w612dp-h1088dp-xhdpi") fun tab7a() = shot("tablet7", "1-assistant-chat") { chat() }
     @Test @Config(qualifiers = "w612dp-h1088dp-xhdpi") fun tab7b() = shot("tablet7", "2-map") { TrailShell(c, TrailTab.Map, {}, {}) }
-    @Test @Config(qualifiers = "w612dp-h1088dp-xhdpi") fun tab7c() = shot("tablet7", "3-sos") { TrailShell(c, TrailTab.Sos, {}, {}) }
-    @Test @Config(qualifiers = "w801dp-h1424dp-xhdpi") fun tab10a() = shot("tablet10", "1-home") { HomeScreen(c, {}, {}) }
+    @Test @Config(qualifiers = "w612dp-h1088dp-xhdpi") fun tab7c() = mode("tablet7", "3-disaster", "disaster")
+    @Test @Config(qualifiers = "w801dp-h1424dp-xhdpi") fun tab10a() = shot("tablet10", "1-assistant-chat") { chat() }
     @Test @Config(qualifiers = "w801dp-h1424dp-xhdpi") fun tab10b() = shot("tablet10", "2-map") { TrailShell(c, TrailTab.Map, {}, {}) }
-    @Test @Config(qualifiers = "w801dp-h1424dp-xhdpi") fun tab10c() = shot("tablet10", "3-sos") { TrailShell(c, TrailTab.Sos, {}, {}) }
+    @Test @Config(qualifiers = "w801dp-h1424dp-xhdpi") fun tab10c() = mode("tablet10", "3-disaster", "disaster")
 }
