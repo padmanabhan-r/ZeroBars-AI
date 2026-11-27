@@ -11,7 +11,7 @@ ZeroBars AI
 The AI you'll need when you have zero bars: it answers with no signal.
 
 (Not "The only AI…": Play warns that ranking words in the short description can keep an app from being promoted.
-Sent for review 27 Nov 2026, 17:10 IST.)
+Sent for review 27 Nov 2026, 17:04 IST.)
 
 ## Full description
 
