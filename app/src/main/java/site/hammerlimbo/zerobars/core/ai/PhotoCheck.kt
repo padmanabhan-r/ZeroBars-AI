@@ -16,8 +16,19 @@ Rules:
 - If it shows a bite, sting, wound or injury, set k to "wound" and say only what it looks like.
 Reply with JSON only: {"k":"plant|animal|terrain|wound|other","a":"<answer>","c":"h|m|l"}"""
 
+    /** For a photo sent in any chat: the person's own question about it, anywhere (a trail, a boat, a job site). */
+    fun chatPrompt(question: String, context: String): String = """You are looking at one photo the user just took, often with no signal. Answer their question about it.
+Rules:
+- At most 3 short sentences. Say how sure you are.
+- Never say a plant, berry, mushroom, fish or shellfish is safe to eat or touch.
+- If it shows a bite, sting, wound or injury, set k to "wound" and say only what it looks like.
+Reply with JSON only: {"k":"plant|animal|fish|terrain|wound|object|other","a":"<answer>","c":"h|m|l"}
+${if (context.isNotBlank()) "CONTEXT: $context\n" else ""}QUESTION: ${question.take(300)}"""
+
     /** Added in code to every plant answer, whatever the model said. */
     const val PLANT_LINE = "Never eat or touch a wild plant, berry or mushroom because of a photo."
+    /** Added in code to every fish answer: some fish and shellfish are poisonous, and a photo can't tell. */
+    const val FISH_LINE = "Some fish and shellfish are poisonous; don't eat one because of a photo."
 
     data class Result(val kind: String, val answer: Answer)
 
@@ -31,10 +42,15 @@ Reply with JSON only: {"k":"plant|animal|terrain|wound|other","a":"<answer>","c"
 
     fun finish(kind: String, raw: String, c: Confidence, served: Served, ms: Long): Result {
         val clean = AnswerCheck.stripFalsePromises(raw)
-        val text = if (kind == "plant" && !clean.contains(PLANT_LINE)) "$clean $PLANT_LINE" else clean
-        // A plant photo is always a safety answer, so an on-device one is always re-checked online.
-        val safety = kind == "plant" || kind == "wound" || kind == "animal"
-        return Result(kind, Answer(text, if (kind == "plant" && c == Confidence.HIGH) Confidence.MEDIUM else c, safety, served, ms))
+        val text = when {
+            kind == "plant" && !clean.contains(PLANT_LINE) -> "$clean $PLANT_LINE"
+            kind == "fish" && !clean.contains(FISH_LINE) -> "$clean $FISH_LINE"
+            else -> clean
+        }
+        // A plant or fish photo is always a safety answer, so an on-device one is always re-checked online.
+        val safety = kind == "plant" || kind == "fish" || kind == "wound" || kind == "animal"
+        val capped = if ((kind == "plant" || kind == "fish") && c == Confidence.HIGH) Confidence.MEDIUM else c
+        return Result(kind, Answer(text, capped, safety, served, ms))
     }
 
     /** Decodes and scales to at most [maxSide] px, keeping memory and on-device tokens low. */

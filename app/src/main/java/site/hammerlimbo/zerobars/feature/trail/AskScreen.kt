@@ -84,7 +84,7 @@ private val QUICK = listOf(
 private val HHMM = DateTimeFormatter.ofPattern("HH:mm", Locale.UK)
 
 /** Builds the Ask prompt from the pack and facts computed in code. */
-fun askPrompt(container: AppContainer, trip: SavedTrip, history: List<Entry>, question: String): String {
+fun askPrompt(container: AppContainer, trip: SavedTrip, history: List<Entry>, question: String, liveWeather: String = ""): String {
     val zone = trip.zone()
     val now = Instant.now()
     val sunset = Sun.sunset(trip.pack.trailhead.lat, trip.pack.trailhead.lon, LocalDate.now(zone))
@@ -101,7 +101,9 @@ fun askPrompt(container: AppContainer, trip: SavedTrip, history: List<Entry>, qu
         position = position,
         now = HHMM.format(now.atZone(zone)),
         sunset = sunset?.let { HHMM.format(it.atZone(zone)) } ?: "unknown",
-        extra = (facts?.contextLines(zone, trip.pack.summit?.name).orEmpty() + " " + "Weather in the pack: " + trip.pack.weatherSummary).trim(),
+        extra = (facts?.contextLines(zone, trip.pack.summit?.name).orEmpty() + " " +
+            "Weather in the pack: " + trip.pack.weatherSummary.ifBlank { "none (no forecast could be saved when this trip was planned)." } +
+            (if (liveWeather.isNotBlank()) " Live forecast fetched just now: $liveWeather" else "")).trim(),
         question = question,
     )
 }
@@ -165,7 +167,17 @@ fun AskScreen(container: AppContainer, online: Boolean, openTriage: () -> Unit =
         pending = question; failure = null; draft = ""
         scope.launch {
             try {
-                val prompt = askPrompt(container, trip, entries, question)
+                // With signal, today's forecast is fetched fresh (a few seconds at most), so weather questions don't
+                // depend on what was saved at planning time.
+                val live = if (online) kotlinx.coroutines.withTimeoutOrNull(6_000) {
+                    runCatching {
+                        container.planner.weather(
+                            site.hammerlimbo.zerobars.core.trip.LatLon(trip.pack.trailhead.lat, trip.pack.trailhead.lon),
+                            LocalDate.now(trip.zone()), trip.pack.trailhead.elevationM ?: 0,
+                        ).summary
+                    }.getOrNull()
+                }.orEmpty() else ""
+                val prompt = askPrompt(container, trip, entries, question, live)
                 val a = container.asker.ask(question, prompt, online)
                 container.journal.add(Entry(
                     id = UUID.randomUUID().toString(), kind = "ask", tripId = trip.pack.tripId,

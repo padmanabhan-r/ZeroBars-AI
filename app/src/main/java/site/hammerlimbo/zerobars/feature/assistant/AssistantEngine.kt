@@ -81,6 +81,42 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
         if (a.memo.isNotBlank()) store.setMemo(chatId, a.memo)
     }
 
+    /**
+     * A photo with a question ("What's this?") in any chat: one image plus the question, on the phone with no signal
+     * or online with it, routed like a message. Plant and fish answers always carry their warning, and a wound photo
+     * offers triage instead of an answer.
+     */
+    suspend fun sendPhoto(chatId: String, photo: java.io.File, question: String, mode: ChatMode = ChatMode.Assistant) {
+        val q = question.trim().ifBlank { "What's this?" }
+        store.append(chatId, ChatMessage(role = "user", text = q, imagePath = photo.path), mode.key)
+        val bmp = site.hammerlimbo.zerobars.core.ai.PhotoCheck.load(photo) ?: throw Unanswerable("That photo couldn't be read. Try taking it again.")
+        val choice = c.prefs.assistantModel.value
+        var route = route(choice)
+        if (route is Route.Unavailable) throw Unanswerable(route.words)
+        if (route == Route.Cloud && !budget.tryTake()) {
+            route = if (choice == ModelChoice.Auto && c.ai.status.value == DeviceStatus.AVAILABLE) Route.Device else throw Unanswerable(Routing.QUOTA)
+        }
+        val context = listOfNotNull(
+            mode.title.takeIf { mode != ChatMode.Assistant }?.let { "$it mode" },
+            c.activeTrip.value?.pack?.let { "${it.name}, ${it.region}" },
+        ).joinToString("; ")
+        val prompt = site.hammerlimbo.zerobars.core.ai.PhotoCheck.chatPrompt(q, context)
+        suspend fun ask(onDevice: Boolean) = c.ai.generate(
+            site.hammerlimbo.zerobars.core.ai.AiUse.Photo, prompt, bmp,
+            mode = if (onDevice) InferenceMode.ONLY_ON_DEVICE else InferenceMode.ONLY_IN_CLOUD,
+            countBudget = false,
+        )
+        val r = try { ask(route == Route.Device) } catch (e: AiException) {
+            if (route == Route.Cloud && choice == ModelChoice.Auto && c.ai.status.value == DeviceStatus.AVAILABLE) {
+                try { ask(true) } catch (e2: AiException) { throw Unanswerable(e2.failure.words) }
+            } else throw Unanswerable(e.failure.words)
+        }
+        val res = site.hammerlimbo.zerobars.core.ai.PhotoCheck.parse(r.text, r.served, r.latencyMs)
+            ?: site.hammerlimbo.zerobars.core.ai.PhotoCheck.finish("other", AssistantPrompt.clean(r.text).take(400), site.hammerlimbo.zerobars.core.ai.Confidence.LOW, r.served, r.latencyMs)
+        val tools = if (res.kind == "wound") listOf(ToolUse(Tool.Triage.id, "Looks like an injury", link = "triage")) else emptyList()
+        store.append(chatId, ChatMessage(role = "assistant", text = res.answer.text, served = r.served.name, latencyMs = r.latencyMs, tools = tools), mode.key)
+    }
+
     /** The tool loop: at most two tool calls, then an answer in words. */
     suspend fun answer(
         history: List<ChatMessage>,

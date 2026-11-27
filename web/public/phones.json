@@ -1,0 +1,212 @@
+{
+  "source": "https://developers.google.com/ml-kit/genai",
+  "checked": "2026-11-27",
+  "devices": 110,
+  "brands": [
+    {
+      "brand": "Google",
+      "models": [
+        "Pixel 9",
+        "Pixel 9 Pro",
+        "Pixel 9 Pro XL",
+        "Pixel 9 Pro Fold",
+        "Pixel 11",
+        "Pixel 11 Pro",
+        "Pixel 11 Pro XL",
+        "Pixel 11 Pro Fold",
+        "Pixel 10",
+        "Pixel 10 Pro",
+        "Pixel 10 Pro XL",
+        "Pixel 10 Pro Fold"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "models": [
+        "Galaxy S25",
+        "Galaxy S25+",
+        "Galaxy S25 Edge",
+        "Galaxy S25 Ultra",
+        "Galaxy S26",
+        "Galaxy S26+",
+        "Galaxy S26 FE",
+        "Galaxy S26 Ultra",
+        "Galaxy Tab S12+",
+        "Galaxy Tab S12 Ultra",
+        "Galaxy Z Flip7",
+        "Galaxy Z Flip8",
+        "Galaxy Z Fold7",
+        "Galaxy Z Fold8",
+        "Galaxy Z Fold8 Ultra",
+        "Galaxy Z TriFold"
+      ]
+    },
+    {
+      "brand": "OnePlus",
+      "models": [
+        "OnePlus 13",
+        "OnePlus 13s",
+        "OnePlus 15",
+        "OnePlus 15R",
+        "Pad 3"
+      ]
+    },
+    {
+      "brand": "Xiaomi",
+      "models": [
+        "Leitzphone powered by Xiaomi",
+        "Xiaomi 15",
+        "Xiaomi 15T",
+        "Xiaomi 15 Ultra",
+        "Xiaomi 17",
+        "Xiaomi 17T",
+        "Xiaomi 17 Ultra",
+        "Xiaomi 15T Pro",
+        "Xiaomi 17T Pro",
+        "Pad Mini"
+      ]
+    },
+    {
+      "brand": "Acer",
+      "models": [
+        "Googlebook 14"
+      ]
+    },
+    {
+      "brand": "ASUS",
+      "models": [
+        "Googlebook 14"
+      ]
+    },
+    {
+      "brand": "Dell",
+      "models": [
+        "XPS Googlebook"
+      ]
+    },
+    {
+      "brand": "Honor",
+      "models": [
+        "Honor 600 Pro",
+        "Magic 7",
+        "Magic 7 Pro",
+        "Porsche Design Magic 7 RSR",
+        "Magic 8 Pro",
+        "Magic V5",
+        "Magic V6",
+        "MagicPad 4"
+      ]
+    },
+    {
+      "brand": "HP",
+      "models": [
+        "Googlebook 14"
+      ]
+    },
+    {
+      "brand": "iQOO",
+      "models": [
+        "iQOO 13",
+        "iQOO 15"
+      ]
+    },
+    {
+      "brand": "Lenovo",
+      "models": [
+        "Googlebook 15",
+        "Idea Tab Pro Gen 2",
+        "Legion Tab Gen 5(8.8\")",
+        "Yoga Tab Plus Gen 2"
+      ]
+    },
+    {
+      "brand": "Motorola",
+      "models": [
+        "Edge 70 Pro",
+        "Edge 70 Pro+",
+        "Razr 60 Ultra",
+        "Razr Ultra 2025",
+        "Razr Fold",
+        "Signature"
+      ]
+    },
+    {
+      "brand": "OPPO",
+      "models": [
+        "Reno 14 Pro 5G",
+        "Reno 15 Pro 5G",
+        "Reno 15 Pro Mini 5G",
+        "Reno 15 Pro Max 5G",
+        "Reno 16 Pro 5G",
+        "Find N5",
+        "Find N6",
+        "Find X8",
+        "Find X8 Pro",
+        "Find X9",
+        "Find X9 Pro",
+        "Find X9s",
+        "Find X9 Ultra",
+        "Find X10",
+        "Find X10 Pro Max"
+      ]
+    },
+    {
+      "brand": "POCO",
+      "models": [
+        "F7 Ultra",
+        "F8 Pro",
+        "F8 Ultra",
+        "X7 Pro",
+        "X8 Pro",
+        "F9 Pro",
+        "X8 Pro Max"
+      ]
+    },
+    {
+      "brand": "realme",
+      "models": [
+        "GT 7",
+        "GT 7T",
+        "GT 7 Pro",
+        "GT 8 Pro"
+      ]
+    },
+    {
+      "brand": "Redmi",
+      "models": [
+        "Turbo 5"
+      ]
+    },
+    {
+      "brand": "Sharp",
+      "models": [
+        "AQUOS R11"
+      ]
+    },
+    {
+      "brand": "Sony",
+      "models": [
+        "Xperia 1 VIII"
+      ]
+    },
+    {
+      "brand": "vivo",
+      "models": [
+        "T4 Ultra",
+        "X200 FE",
+        "X200",
+        "X200 Pro",
+        "X200T",
+        "X300",
+        "X300 FE",
+        "X300 Pro",
+        "X300 Ultra",
+        "X500 Pro",
+        "X500 Pro Max",
+        "X Fold3 Pro",
+        "X Fold5",
+        "X Fold6"
+      ]
+    }
+  ]
+}

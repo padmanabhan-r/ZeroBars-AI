@@ -28,6 +28,8 @@ data class ChatMessage(
     val recheckState: String = "",
     val recheckPrompt: String = "",
     val recheckAnswer: String = "",
+    /** A photo the person sent with this message (app storage), shown as a thumbnail. */
+    val imagePath: String = "",
 )
 
 @Serializable

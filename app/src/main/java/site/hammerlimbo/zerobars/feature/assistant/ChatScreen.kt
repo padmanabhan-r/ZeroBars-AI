@@ -47,6 +47,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -109,6 +111,27 @@ fun ChatScreen(
     LaunchedEffect(Unit) { container.ai.warmUp() }
     LaunchedEffect(messages.size, progress) { if (messages.isNotEmpty() || progress != null) list.animateScrollToItem(0) }
 
+    // "What's this?": a photo plus whatever is typed, answered on the phone or online like any message.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var photoFile by remember { mutableStateOf<java.io.File?>(null) }
+    val camera = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicture()) { ok ->
+        val f = photoFile
+        if (!ok || f == null || progress != null) return@rememberLauncherForActivityResult
+        val q = draft; draft = ""; problem = null
+        progress = Progress.Thinking(route == Route.Device)
+        scope.launch {
+            try { engine.sendPhoto(id, f, q, chat?.mode?.let { ChatMode.of(it) } ?: mode) }
+            catch (e: Unanswerable) { problem = e.words }
+            finally { progress = null }
+        }
+    }
+    fun takePhoto() {
+        val dir = java.io.File(ctx.filesDir, "photos").apply { mkdirs() }
+        val f = java.io.File(dir, "chat-${System.currentTimeMillis()}.jpg")
+        photoFile = f
+        runCatching { camera.launch(androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)) }
+    }
+
     fun send(text: String) {
         val t = text.trim()
         if (t.isEmpty() || progress != null) return
@@ -161,7 +184,12 @@ fun ChatScreen(
             }
         }
         Hairline()
-        Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp).navigationBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 12.dp, end = 20.dp, top = 10.dp, bottom = 10.dp).navigationBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
+            Surface(
+                onClick = { takePhoto() }, enabled = progress == null, shape = RoundedCornerShape(16.dp), color = p.paper,
+                modifier = Modifier.size(56.dp).semantics { contentDescription = "Take a photo and ask about it" },
+            ) { Box(contentAlignment = Alignment.Center) { Sym(R.drawable.ic_photo_camera, tint = if (progress == null) p.ink else p.ink3) } }
+            Spacer(Modifier.width(4.dp))
             OutlinedTextField(
                 value = draft, onValueChange = { draft = it.take(AssistantPrompt.MESSAGE_MAX) },
                 modifier = Modifier.weight(1f).heightIn(min = 56.dp),
@@ -235,6 +263,17 @@ private fun ModelOption(title: String, body: String, selected: Boolean, blocked:
 private fun UserTurn(m: ChatMessage, openTriage: () -> Unit, dial: () -> Unit, number: String) {
     val p = LocalZb.current
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
+        if (m.imagePath.isNotBlank()) {
+            val thumb = remember(m.imagePath) { site.hammerlimbo.zerobars.core.ai.PhotoCheck.load(java.io.File(m.imagePath), 480)?.asImageBitmap() }
+            if (thumb != null) {
+                androidx.compose.foundation.Image(
+                    thumb, "Your photo",
+                    Modifier.size(180.dp).clip(RoundedCornerShape(16.dp)).background(p.paper2),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                )
+                Spacer(Modifier.height(6.dp))
+            }
+        }
         Text(
             m.text,
             Modifier.widthIn(max = 300.dp).background(p.paper2, RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp)).padding(horizontal = 14.dp, vertical = 10.dp),

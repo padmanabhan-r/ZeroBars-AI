@@ -12,7 +12,7 @@
 <section class="hero">
   <div class="hero-text">
     <h1>The only AI you'll need when you have zero bars.</h1>
-    <p class="lede">Most AI apps stop the moment you lose coverage. ZeroBars AI runs Gemini on your phone, so it keeps answering on a trail, at a campsite, on a plane or when the network is down, and uses Gemini in the cloud when you're back in range. Every answer says where it was made.</p>
+    <p class="lede">Most AI apps stop the moment you lose coverage. ZeroBars AI runs Gemini on your phone, so it keeps answering on a trail, at a campsite, on a boat offshore, on a plane or when the network is down, and uses Gemini in the cloud when you're back in range. Every answer says where it was made.</p>
 
     <div class="get">
       <div class="get-play">
@@ -35,11 +35,11 @@
 
 <h2>Five modes</h2>
 <div class="modes">
-  <article><img src="/img/7-assistant-chat.jpg" alt="Assistant mode: how to cook rice on a camp stove, answered on the phone"><h3>Assistant</h3><p>Chat with memory. Ask anything; it does the sums, sets a timer, turns on the flashlight and remembers what you tell it. Auto, Online or On this phone.</p></article>
+  <article><img src="/img/7-assistant-chat.jpg" alt="Assistant mode: how to cook rice on a camp stove, answered on the phone"><h3>Assistant</h3><p>Ask anything, or take a photo and ask what it is. It remembers what you tell it, does the sums and sets timers. Auto, Online or On this phone.</p></article>
   <article><img src="/img/3-triage-result.jpg" alt="Trail mode: a first-aid triage result with steps from the IFRC guidelines"><h3>Trail</h3><p>First aid one question at a time, an SOS text with your exact coordinates, and an offline trail map that warns you when you leave the path.</p></article>
   <article><img src="/img/10-flight-home.jpg" alt="Flight mode: a destination pack and a landing queue"><h3>Flight</h3><p>Help mid-air. Emails, messages and searches wait in a landing queue and are ready the moment you land; you send each one yourself.</p></article>
   <article><img src="/img/11-disaster-home.jpg" alt="Disaster mode: Ready.gov guides and an I'm safe text"><h3>Disaster</h3><p>Official Ready.gov guidance, word for word, and an "I'm safe" text with your location for your family, when the towers are down.</p></article>
-  <article><img src="/img/12-field-home.jpg" alt="Field work mode: equipment manuals on the phone"><h3>Field work</h3><p>For technicians on site: import a manual and ask about it with no signal. Every answer cites the page it came from.</p></article>
+  <article><img src="/img/12-field-home.jpg" alt="Field work mode: equipment manuals on the phone"><h3>Field work</h3><p>For work far from signal, on a job site or a boat: import a manual and ask about it with no signal. Every answer cites the page it came from.</p></article>
 </div>
 
 <h2>Two models, working together</h2>
@@ -53,24 +53,30 @@
 
 <h2 id="phones">Which phones</h2>
 <p><b>Any Android phone with Android 8.0 or newer</b> runs ZeroBars AI. Triage, SOS, the offline map, the Ready.gov guides and your saved manuals work everywhere with no signal; with signal, every phone gets answers from Gemini in the cloud.</p>
-<p><b>Answers with no signal need Gemini Nano on the phone.</b> Google lists these devices for it (<a href="https://developers.google.com/ml-kit/genai#device-support">source</a>, November 2026; it grows with updates):</p>
+<!-- phones:start (written by web/scripts/phones.mjs) -->
+<p><b>Answers with no signal need Gemini Nano on the phone.</b> These 110 devices are on <a href="https://developers.google.com/ml-kit/genai#device-support">Google's list</a>, checked 27 November 2026; the list is pulled from Google every day and grows with updates.</p>
 <div class="phones"><table>
-    <tr><th scope="row">Google</th><td>Pixel 9, 9 Pro, 9 Pro XL, 9 Pro Fold; Pixel 10, 10 Pro, 10 Pro XL, 10 Pro Fold; Pixel 11, 11 Pro, 11 Pro XL, 11 Pro Fold</td></tr>
-    <tr><th scope="row">Samsung</th><td>Galaxy S25, S25+, S25 Edge, S25 Ultra; Galaxy S26, S26+, S26 FE, S26 Ultra; Galaxy Z Flip7, Z Flip8, Z Fold7, Z Fold8, Z Fold8 Ultra, Z TriFold; Galaxy Tab S12+, Tab S12 Ultra</td></tr>
-    <tr><th scope="row">OnePlus</th><td>OnePlus 13, 13s, 15, 15R; OnePlus Pad 3</td></tr>
-    <tr><th scope="row">Xiaomi</th><td>Xiaomi 15, 15T, 15T Pro, 15 Ultra, 17, 17T, 17T Pro, 17 Ultra; Leitzphone; Xiaomi Pad Mini</td></tr>
-    <tr><th scope="row">OPPO</th><td>Find N5, N6; Find X8, X8 Pro, X9, X9 Pro, X9s, X9 Ultra, X10, X10 Pro Max; Reno 14 Pro 5G, Reno 15 Pro 5G, Reno 15 Pro Mini 5G, Reno 15 Pro Max 5G, Reno 16 Pro 5G</td></tr>
-    <tr><th scope="row">vivo</th><td>X200, X200 Pro, X200T, X200 FE, X300, X300 FE, X300 Pro, X300 Ultra, X500 Pro, X500 Pro Max, X Fold3 Pro, X Fold5, X Fold6, T4 Ultra</td></tr>
-    <tr><th scope="row">Honor</th><td>Magic 7, Magic 7 Pro, Porsche Design Magic 7 RSR, Magic 8 Pro, Magic V5, Magic V6, Honor 600 Pro, MagicPad 4</td></tr>
-    <tr><th scope="row">Motorola</th><td>Edge 70 Pro, Edge 70 Pro+, Razr 60 Ultra, Razr Ultra 2025, Razr Fold, Signature</td></tr>
-    <tr><th scope="row">POCO</th><td>F7 Ultra, F8 Pro, F8 Ultra, F9 Pro, X7 Pro, X8 Pro, X8 Pro Max</td></tr>
-    <tr><th scope="row">realme</th><td>GT 7, GT 7T, GT 7 Pro, GT 8 Pro</td></tr>
+    <tr><th scope="row">Google</th><td>Pixel 9, Pixel 9 Pro, Pixel 9 Pro XL, Pixel 9 Pro Fold, Pixel 11, Pixel 11 Pro, Pixel 11 Pro XL, Pixel 11 Pro Fold, Pixel 10, Pixel 10 Pro, Pixel 10 Pro XL, Pixel 10 Pro Fold</td></tr>
+    <tr><th scope="row">Samsung</th><td>Galaxy S25, Galaxy S25+, Galaxy S25 Edge, Galaxy S25 Ultra, Galaxy S26, Galaxy S26+, Galaxy S26 FE, Galaxy S26 Ultra, Galaxy Tab S12+, Galaxy Tab S12 Ultra, Galaxy Z Flip7, Galaxy Z Flip8, Galaxy Z Fold7, Galaxy Z Fold8, Galaxy Z Fold8 Ultra, Galaxy Z TriFold</td></tr>
+    <tr><th scope="row">OnePlus</th><td>OnePlus 13, OnePlus 13s, OnePlus 15, OnePlus 15R, Pad 3</td></tr>
+    <tr><th scope="row">Xiaomi</th><td>Leitzphone powered by Xiaomi, Xiaomi 15, Xiaomi 15T, Xiaomi 15 Ultra, Xiaomi 17, Xiaomi 17T, Xiaomi 17 Ultra, Xiaomi 15T Pro, Xiaomi 17T Pro, Pad Mini</td></tr>
+    <tr><th scope="row">Acer</th><td>Googlebook 14</td></tr>
+    <tr><th scope="row">ASUS</th><td>Googlebook 14</td></tr>
+    <tr><th scope="row">Dell</th><td>XPS Googlebook</td></tr>
+    <tr><th scope="row">Honor</th><td>Honor 600 Pro, Magic 7, Magic 7 Pro, Porsche Design Magic 7 RSR, Magic 8 Pro, Magic V5, Magic V6, MagicPad 4</td></tr>
+    <tr><th scope="row">HP</th><td>Googlebook 14</td></tr>
     <tr><th scope="row">iQOO</th><td>iQOO 13, iQOO 15</td></tr>
+    <tr><th scope="row">Lenovo</th><td>Googlebook 15, Idea Tab Pro Gen 2, Legion Tab Gen 5(8.8"), Yoga Tab Plus Gen 2</td></tr>
+    <tr><th scope="row">Motorola</th><td>Edge 70 Pro, Edge 70 Pro+, Razr 60 Ultra, Razr Ultra 2025, Razr Fold, Signature</td></tr>
+    <tr><th scope="row">OPPO</th><td>Reno 14 Pro 5G, Reno 15 Pro 5G, Reno 15 Pro Mini 5G, Reno 15 Pro Max 5G, Reno 16 Pro 5G, Find N5, Find N6, Find X8, Find X8 Pro, Find X9, Find X9 Pro, Find X9s, Find X9 Ultra, Find X10, Find X10 Pro Max</td></tr>
+    <tr><th scope="row">POCO</th><td>F7 Ultra, F8 Pro, F8 Ultra, X7 Pro, X8 Pro, F9 Pro, X8 Pro Max</td></tr>
+    <tr><th scope="row">realme</th><td>GT 7, GT 7T, GT 7 Pro, GT 8 Pro</td></tr>
     <tr><th scope="row">Redmi</th><td>Turbo 5</td></tr>
-    <tr><th scope="row">Lenovo</th><td>Idea Tab Pro Gen 2, Legion Tab Gen 5 (8.8"), Yoga Tab Plus Gen 2</td></tr>
     <tr><th scope="row">Sharp</th><td>AQUOS R11</td></tr>
     <tr><th scope="row">Sony</th><td>Xperia 1 VIII</td></tr>
+    <tr><th scope="row">vivo</th><td>T4 Ultra, X200 FE, X200, X200 Pro, X200T, X300, X300 FE, X300 Pro, X300 Ultra, X500 Pro, X500 Pro Max, X Fold3 Pro, X Fold5, X Fold6</td></tr>
 </table></div>
+<!-- phones:end -->
 <p class="meta">The app checks your phone on first launch and says plainly whether it has on-device AI. On phones without it, answers come online, and triage and SOS still work offline.</p>
 
 

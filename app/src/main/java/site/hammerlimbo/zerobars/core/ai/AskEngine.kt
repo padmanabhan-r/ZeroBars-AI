@@ -32,7 +32,9 @@ object AnswerCheck {
         val a = o["a"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val c = when (o["c"]?.jsonPrimitive?.contentOrNull?.lowercase()?.firstOrNull()) { 'h' -> Confidence.HIGH; 'm' -> Confidence.MEDIUM; else -> Confidence.LOW }
         val s = o["s"]?.jsonPrimitive?.let { it.intOrNull == 1 || it.contentOrNull == "true" } ?: false
-        return Triple(a, c, s)
+        // An answer that says it can't tell is never "high confidence".
+        val unsure = Regex("""(?i)\b(can'?t|cannot|can not) (tell|say|know)|not in the (pack|brief)|no forecast""").containsMatchIn(a)
+        return Triple(a, if (unsure) Confidence.LOW else c, s)
     }
 
     /** Numbers (times, distances, heights) the answer states that the prompt never contained. */

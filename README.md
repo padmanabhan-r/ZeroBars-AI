@@ -32,7 +32,7 @@
 
 </div>
 
-**ZeroBars AI is an AI assistant that keeps working when your phone has no signal.** Most AI apps stop the moment you lose coverage: on a trail, at a campsite, far from a tower. ZeroBars AI runs Gemini Nano on the phone itself, so it still answers at zero bars, and uses Gemini in the cloud when you're back in range. Every answer says where it was made: "On this phone" or "Checked online".
+**ZeroBars AI is an AI assistant that keeps working when your phone has no signal.** Most AI apps stop the moment you lose coverage: on a trail, at a campsite, on a boat offshore, far from a tower. ZeroBars AI runs Gemini Nano on the phone itself, so it still answers at zero bars, and uses Gemini in the cloud when you're back in range. Every answer says where it was made: "On this phone" or "Checked online".
 
 Five modes, picked from the menu at the top left. The first two:
 
@@ -42,7 +42,7 @@ Five modes, picked from the menu at the top left. The first two:
 <td align="center" valign="top" width="50%"><img src="assets/screens/3-triage-result.jpg" width="230" alt="Trail mode: a triage result saying Access emergency services now, with first-aid steps quoted from the IFRC guidelines" /></td>
 </tr>
 <tr>
-<td valign="top"><b>Assistant mode.</b> A chat assistant with memory. Ask it anything: how to cook rice on a camp stove, a unit conversion, when the sun sets. It can set a timer, turn on the flashlight and remember what you tell it. Online it can also check live weather and look things up.</td>
+<td valign="top"><b>Assistant mode.</b> A chat assistant with memory. Ask it anything, or take a photo and ask what it is: how to cook rice on a camp stove, a fish you just caught, when the sun sets. It can set a timer, turn on the flashlight and remember what you tell it. Online it can also check live weather and look things up.</td>
 <td valign="top"><b>Trail mode.</b> For when something goes wrong outdoors. Step-by-step first aid that tells you how urgent it is, an SOS text with your exact coordinates, and an offline trail map, all with no signal. Anything it was unsure about is asked again online once you're back in range.</td>
 </tr>
 </table>
@@ -51,7 +51,7 @@ Three more modes run on the same assistant, each with its own tools:
 
 - **Flight.** Help mid-air on the phone. Emails, messages and searches you ask for wait in a landing queue and are ready the moment you're back online; you send each one yourself. Before boarding, the cloud writes a destination pack (time zone, money, plugs, phrases) that the phone's model uses in the air.
 - **Disaster.** Nine Ready.gov guides (earthquake, flood, wildfire and more), quoted word for word, and an "I'm safe" text with your exact location for your family.
-- **Field work.** For technicians on site: import an equipment manual, ask about it with no signal, and every answer cites the page it came from.
+- **Field work.** For work far from signal, on a job site or out at sea: import an equipment manual, ask about it with no signal, and every answer cites the page it came from.
 
 Coming soon to iOS.
 
@@ -90,7 +90,7 @@ The phone's model and the cloud model are not two separate paths: each does what
 
 ## Which phones
 
-Any Android phone with **Android 8.0 or newer** runs it: triage, SOS, the offline map, the guides and saved manuals work everywhere with no signal, and with signal every phone gets answers from Gemini in the cloud. **Answers with no signal need Gemini Nano on the phone**, which Google lists for recent flagships from Google, Samsung, OnePlus, Xiaomi, OPPO, vivo, Honor, Motorola, POCO, realme, iQOO, Redmi, Lenovo, Sharp, Sony: for example Pixel 9, 10 and 11, Galaxy S25 and S26 and the Z Fold7 and Flip7, OnePlus 13 and 15, Xiaomi 15 and 17, OPPO Find X8 to X10, and vivo X200 and X300. The full list, by model, is on [the website](https://zerobars-ai.web.app/#phones), from [Google's device table](https://developers.google.com/ml-kit/genai#device-support).
+Any Android phone with **Android 8.0 or newer** runs it: triage, SOS, the offline map, the guides and saved manuals work everywhere with no signal, and with signal every phone gets answers from Gemini in the cloud. **Answers with no signal need Gemini Nano on the phone**, which Google lists for recent flagships from Google, Samsung, OnePlus, Xiaomi, OPPO, vivo, Honor, Motorola, POCO, realme, iQOO, Redmi, Lenovo, Sharp, Sony: for example Pixel 9, 10 and 11, Galaxy S25 and S26 and the Z Fold7 and Flip7, OnePlus 13 and 15, Xiaomi 15 and 17, OPPO Find X8 to X10, and vivo X200 and X300. The full list, by model, is on [the website](https://zerobars-ai.web.app/#phones), pulled every day from [Google's device table](https://developers.google.com/ml-kit/genai#device-support) by [`web/scripts/phones.mjs`](web/scripts/phones.mjs).
 
 ## Trail mode
 
@@ -117,7 +117,7 @@ Any Android phone with **Android 8.0 or newer** runs it: triage, SOS, the offlin
 | Triage (routing your words to the tree) | `ONLY_ON_DEVICE`, keyword matcher fallback | Injury details never leave the phone. The steps are quoted from the IFRC guidelines, never written by a model. |
 | SOS draft | `ONLY_ON_DEVICE`, code template fallback | Exact coordinates leave the phone only in the text you send yourself. |
 | Ask (trail questions) | `PREFER_ON_DEVICE` | Works with no signal; falls back to the cloud on phones without Gemini Nano. |
-| Photo check ("What's this?") | `PREFER_ON_DEVICE` (one Bitmap) | Plants are never called safe; a bite or wound photo goes to triage. |
+| Photo questions ("What's this?"), in every chat and in Trail | On the phone with no signal, online with it (one Bitmap) | Plants, fish and shellfish are never called safe to eat; a bite or wound photo offers triage. |
 | Trip pack brief | `ONLY_IN_CLOUD` | Planning happens online, with longer output. |
 | Re-check queue | Cloud only, in WorkManager | Runs in the background, where on-device inference is not allowed. |
 | Assistant chat | `ONLY_IN_CLOUD` with signal, `ONLY_ON_DEVICE` without (Auto), or fixed by the user | Picked in code from connectivity, the on-device model's status and the day's online allowance; streams either way. |
