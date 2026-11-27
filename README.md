@@ -66,9 +66,9 @@ Built for **#BuildHybridAI 2026** (Google and Firebase) with Firebase AI Logic h
 3. **Memory.** "Remember that I'm vegetarian" or "My name is Sam" is saved by code, not by the model, and used in every chat. "Forget…" removes it. Everything is listed under Memory and stays on the phone.
 4. **Live questions.** On the phone, the assistant says plainly that it can't see news, prices or scores offline, answers what it can, and offers **Ask again online**: the question is answered online once signal returns, with a notification.
 
-| A new chat | Chats and memory |
+| A new chat | Assistant home |
 |:--:|:--:|
-| <img src="assets/screens/9-assistant-new.jpg" width="300" alt="A new assistant chat with starters: cook rice on a camp stove, set a timer, sunset, convert 350 °F" /> | <img src="assets/screens/8-assistant-home.jpg" width="300" alt="Assistant mode on Home: New chat, Memory with two things remembered, recent chats" /> |
+| <img src="assets/screens/9-assistant-new.jpg" width="300" alt="A new assistant chat with starters: cook rice on a camp stove, set a timer, sunset, convert 350 °F" /> | <img src="assets/screens/8-assistant-home.jpg" width="300" alt="Assistant mode home: Ask anything, even at zero bars; no signal needed; New chat and recent chats" /> |
 
 ## Flight, Disaster and Field work
 
