@@ -86,6 +86,10 @@ fun SosScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, dial
     var edited by rememberSaveable { mutableStateOf(false) }
     var drafted by remember { mutableStateOf<String?>(null) }
     var number by rememberSaveable { mutableStateOf(container.prefs.sosNumber) }
+    var contactName by rememberSaveable { mutableStateOf("") }
+    val pickContact = site.hammerlimbo.zerobars.core.sos.rememberPhonePicker { name, n ->
+        number = site.hammerlimbo.zerobars.core.sos.cleanNumber(n).take(20); contactName = name; container.prefs.sosNumber = number
+    }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     DisposableEffect(Unit) { container.location.start(); onDispose { container.location.stop() } }
@@ -187,10 +191,15 @@ fun SosScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, dial
                         decorationBox = { inner ->
                             Column {
                                 Box { if (number.isEmpty()) Text("Emergency contact's number", style = MaterialTheme.typography.bodyLarge, color = p.ink3); inner() }
-                                Text("Saved on this phone only", style = MaterialTheme.typography.bodySmall, color = p.ink3)
+                                Text(if (contactName.isNotBlank()) "$contactName · saved on this phone only" else "Saved on this phone only", style = MaterialTheme.typography.bodySmall, color = p.ink3)
                             }
                         },
                     )
+                }
+                androidx.compose.material3.TextButton(onClick = pickContact, modifier = Modifier.padding(start = 8.dp).heightIn(min = 48.dp)) {
+                    Sym(R.drawable.ic_contacts, size = 20.dp, tint = p.moss)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Pick from contacts", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight(700)), color = p.moss)
                 }
                 Hairline()
             }

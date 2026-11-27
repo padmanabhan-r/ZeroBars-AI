@@ -256,6 +256,12 @@ fun StatusScreen(container: AppContainer, onBack: () -> Unit) {
     var need by rememberSaveable { mutableStateOf("Nothing") }
     var note by rememberSaveable { mutableStateOf("") }
     var numbers by rememberSaveable { mutableStateOf(container.prefs.statusNumbers) }
+    val pickContact = site.hammerlimbo.zerobars.core.sos.rememberPhonePicker { _, n ->
+        val add = site.hammerlimbo.zerobars.core.sos.cleanNumber(n)
+        if (add.isNotBlank() && add !in numbers) {
+            numbers = (if (numbers.isBlank()) add else "$numbers, $add").take(60); container.prefs.statusNumbers = numbers
+        }
+    }
     val ctx = LocalContext.current
     val clip = LocalClipboardManager.current
     DisposableEffect(Unit) { container.location.start(); onDispose { container.location.stop() } }
@@ -307,6 +313,11 @@ fun StatusScreen(container: AppContainer, onBack: () -> Unit) {
                 label = { Text("Send to (phone numbers, comma between)") }, singleLine = true, shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = p.moss, unfocusedBorderColor = p.ink3, cursorColor = p.moss),
             )
+            TextButton(onClick = pickContact, modifier = Modifier.heightIn(min = 48.dp)) {
+                Sym(R.drawable.ic_contacts, size = 20.dp, tint = p.moss)
+                Spacer(Modifier.width(8.dp))
+                Text("Add from contacts", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight(700)), color = p.moss)
+            }
             Spacer(Modifier.height(16.dp))
         }
         Hairline()
