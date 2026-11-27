@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.jpg" width="100%" alt="ZeroBars AI: a triage result saying Access emergency services now, and the offline map of Mount Seymour Trail with the hiker at Brockton Point" />
+<img src="assets/banner.jpg" width="100%" alt="ZeroBars AI: AI that works with no signal. An assistant chat about cooking rice on a camp stove answered On this phone, and a first-aid triage result" />
 
 # ZeroBars AI
 
@@ -32,13 +32,39 @@
 
 </div>
 
-Something has gone wrong on the trail, and the phone shows no bars. ZeroBars AI walks you through first aid one question at a time, tells you how urgent it is, and drafts an SOS text with your exact coordinates, all on the phone. Anything it was unsure about is asked again online once you are back in range. While you still have signal, it prepares the trip: the trail, an offline map, water, bail-out points and a short brief.
+**ZeroBars AI is an AI assistant that keeps working when your phone has no signal.** Most AI apps stop the moment you lose coverage: on a trail, at a campsite, far from a tower. ZeroBars AI runs Gemini Nano on the phone itself, so it still answers at zero bars, and uses Gemini in the cloud when you're back in range. Every answer says where it was made: "On this phone" or "Checked online".
+
+It has two modes today:
+
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><img src="assets/screens/7-assistant-chat.jpg" width="230" alt="Assistant mode: how to cook rice on a camp stove, a 15 minute timer set, and a fact saved to memory, all answered On this phone" /></td>
+<td align="center" valign="top" width="50%"><img src="assets/screens/3-triage-result.jpg" width="230" alt="Trail mode: a triage result saying Access emergency services now, with first-aid steps quoted from the IFRC guidelines" /></td>
+</tr>
+<tr>
+<td valign="top"><b>Assistant mode.</b> A chat assistant with memory. Ask it anything: how to cook rice on a camp stove, a unit conversion, when the sun sets. It can set a timer, turn on the flashlight and remember what you tell it. Online it can also check live weather and look things up.</td>
+<td valign="top"><b>Trail mode.</b> For when something goes wrong outdoors. Step-by-step first aid that tells you how urgent it is, an SOS text with your exact coordinates, and an offline trail map, all with no signal. Anything it was unsure about is asked again online once you're back in range.</td>
+</tr>
+</table>
+
+Coming soon: Flight, Disaster and Remote Work modes, and iOS.
 
 Built for **#BuildHybridAI 2026** (Google and Firebase) with Firebase AI Logic hybrid inference.
 
-**For the judges:** the safety loop is Triage → SOS → Re-check. To see where each answer was made, look at the marker under it ("On this phone" or "Checked online"), or open Log → Developer details for the model, its name and every call's latency. On a phone without an on-device model, answers come from the cloud, and triage and SOS fall back to code (a keyword matcher and a template), because they never leave the phone.
+**For the judges:** turn on airplane mode and both modes keep working. The marker under every answer says where it was made, and Log → Developer details shows the model and every call's latency. In Assistant mode, the switch at the top right picks Auto, Online or On this phone. On a phone without an on-device model, answers come from the cloud, and triage and SOS fall back to code (a keyword matcher and a template), because they never leave the phone.
 
-## How it works
+## Assistant mode
+
+1. **Auto picks the model; you can override it.** With signal, Gemini in the cloud answers; with none, Gemini Nano on the phone does. The switch at the top of a chat fixes it to Online or On this phone, and says why a choice can't run right now (no signal, no on-device model, today's online answers used up). If an online answer fails on weak signal, Auto asks the phone instead.
+2. **Tools, run on the phone.** Gemini Nano has no function calling, so the app runs its own tool loop: the model replies with one line, `CALL set_timer {"minutes":15}`, the app runs it, and the model answers with the result. Calculator, unit conversion, time, sunrise and sunset, location, battery, your saved trail, a timer, the flashlight and memory work offline. Online adds live weather (Open-Meteo), Wikipedia and web search. Exact coordinates go only to the on-device model; online they are rounded to about 1 km.
+3. **Memory.** "Remember that I'm vegetarian" or "My name is Sam" is saved by code, not by the model, and used in every chat. "Forget…" removes it. Everything is listed under Memory and stays on the phone.
+4. **Live questions.** On the phone, the assistant says plainly that it can't see news, prices or scores offline, answers what it can, and offers **Ask again online**: the question is answered online once signal returns, with a notification.
+
+| A new chat | Chats and memory |
+|:--:|:--:|
+| <img src="assets/screens/9-assistant-new.jpg" width="300" alt="A new assistant chat with starters: cook rice on a camp stove, set a timer, sunset, convert 350 °F" /> | <img src="assets/screens/8-assistant-home.jpg" width="300" alt="Assistant mode on Home: New chat, Memory with two things remembered, recent chats" /> |
+
+## Trail mode
 
 1. **Triage, on the phone.** Say what happened in your own words. Gemini Nano reads them and picks one of seven situations (not responding, injured limb, heat, head knock, snake bite, cold and wet, bleeding). From there it is a fixed tree: one question per screen, big answers, an urgency scale read by count and word. Every first-aid step is quoted word for word from the IFRC International First Aid, Resuscitation and Education Guidelines 2025. The model never writes medical instructions, never lowers urgency, and never sends triage online.
 
@@ -66,6 +92,7 @@ Built for **#BuildHybridAI 2026** (Google and Firebase) with Firebase AI Logic h
 | Photo check ("What's this?") | `PREFER_ON_DEVICE` (one Bitmap) | Plants are never called safe; a bite or wound photo goes to triage. |
 | Trip pack brief | `ONLY_IN_CLOUD` | Planning happens online, with longer output. |
 | Re-check queue | Cloud only, in WorkManager | Runs in the background, where on-device inference is not allowed. |
+| Assistant chat | `ONLY_IN_CLOUD` with signal, `ONLY_ON_DEVICE` without (Auto), or fixed by the user | Picked in code from connectivity, the on-device model's status and the day's online allowance; streams either way. |
 
 ```mermaid
 flowchart LR
@@ -109,6 +136,8 @@ The test set lives in [`eval/cases.json`](eval/cases.json); it was written befor
 | Answer checks | Code | Every number in an answer must be in the prompt; wild food and injuries are always safety questions; promises of help are dropped. [`AskEngine.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/ai/AskEngine.kt) |
 | Offline map | Compose Canvas, contours from an elevation grid, OpenStreetMap trails | No tiles to fetch: the whole area is 577 KB. Off-trail is more than 50 m from the route for 20 s. [`TopoMap.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/trail/TopoMap.kt) |
 | Trip planning | Nominatim, Overpass API (four mirrors), Open-Meteo, Open Topo Data as the elevation fallback | Trails, peaks, water, elevation and the forecast, saved as files. [`Planner.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/plan/Planner.kt) |
+| Assistant | A tool loop in code on both paths; streaming through `generateContentStream` | 15 tools, memory commands in code, prompts sized to 6,400 characters on the phone. [`AssistantEngine.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/assistant/AssistantEngine.kt), [`Tools.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/assistant/Tools.kt) |
+| Live data for the assistant | Open-Meteo forecast, Wikipedia REST API, Tavily search (when a key is set at build time) | Online only; the search provider's own AI summary is off, so every answer still comes from Gemini. [`ToolRunner.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/assistant/ToolRunner.kt) |
 | Sunset | NOAA solar equations | Computed as an instant and shown in the trip's UTC offset from planning time. [`Sun.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/geo/Sun.kt) |
 | Re-check queue | WorkManager, `NetworkType.CONNECTED` | [`Recheck.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/recheck/Recheck.kt) |
 | Design | Atkinson Hyperlegible Next and Mono, Material 3, Material Symbols | A mountain-bulletin system on white; 56 dp touch targets for gloves. [`DESIGN.md`](DESIGN.md) |
@@ -131,9 +160,11 @@ For the cloud half, create a Firebase project, enable **Firebase AI Logic** with
 | Variable | For |
 |---|---|
 | `ZEROBARS_SIGNING` (optional) | Path to the upload key's properties file for signed release builds. Without it, release builds are unsigned. |
+| `TAVILY_API_KEY` or `tavily.key` in `local.properties` (optional) | Web search for online assistant answers. Without it, the assistant has no search tool. |
 
 ## Status and limits
 
+- Assistant mode works with no network on a phone with Gemini Nano: chat, memory and the offline tools. On-device answers are capped at 256 tokens, so they are short.
 - The offline loop (map, Ask, triage, SOS, the log) works with no network; the cloud half (planning, re-checks, Ask fallback) needs App Check to accept the build.
 - Gemini Nano answers are short by design: the on-device output cap is 256 tokens, so answers ask for compact JSON and an answer that does not parse is asked online once when there is signal.
 - The map is drawn from a 32 × 32 elevation grid per area, so contours are smooth rather than detailed.
@@ -150,7 +181,7 @@ For the cloud half, create a Firebase project, enable **Firebase AI Logic** with
 | Path | What it is |
 |---|---|
 | `app/src/main/java/site/hammerlimbo/zerobars/core/` | AI routing, triage, SOS, re-check, geo, trip packs, planning |
-| `app/src/main/java/site/hammerlimbo/zerobars/feature/` | Home, Trail mode screens, onboarding, developer details |
+| `app/src/main/java/site/hammerlimbo/zerobars/feature/` | Home, Assistant mode (`assistant/`), Trail mode (`trail/`), onboarding, developer details |
 | `app/src/main/assets/` | The demo trip pack (Mount Seymour Trail) and the triage tree |
 | `app/src/test/` | Unit tests, screen renders, store screenshots |
 | `eval/cases.json` | The measured test set |

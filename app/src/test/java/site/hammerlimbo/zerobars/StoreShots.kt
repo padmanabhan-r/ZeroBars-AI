@@ -38,6 +38,7 @@ class StoreShots {
         c.trips.load()
         c.ai.injectStatus(site.hammerlimbo.zerobars.core.ai.DeviceStatus.AVAILABLE)
         c.location.inject(Fix(LatLon(49.381412, -122.942104), 8f, 345f, System.currentTimeMillis()))
+        DemoChat.seed(c)
         c.triageHandoff.value = TriageHandoff("ankle, possible fracture", listOf("Can't walk", "Awake"), System.currentTimeMillis())
         if (c.journal.entries.value.isEmpty()) {
             val now = System.currentTimeMillis()
@@ -65,6 +66,13 @@ class StoreShots {
     @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone4() = shot("phone", "4-sos") { TrailShell(c, TrailTab.Sos, {}, {}) }
     @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone5() = shot("phone", "5-map") { TrailShell(c, TrailTab.Map, {}, {}) }
     @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone6() = shot("phone", "6-ask") { TrailShell(c, TrailTab.Ask, {}, {}) }
+    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone7() = shot("phone", "7-assistant-chat") {
+        site.hammerlimbo.zerobars.feature.assistant.ChatScreen(c, "camp", {}, {}, {}, {}, {})
+    }
+    @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone8() {
+        c.prefs.homeTab = "assistant"
+        try { shot("phone", "8-assistant-home") { HomeScreen(c, {}, {}) } } finally { c.prefs.homeTab = "trail" }
+    }
     @Test @Config(qualifiers = "w612dp-h1088dp-xhdpi") fun tab7a() = shot("tablet7", "1-home") { HomeScreen(c, {}, {}) }
     @Test @Config(qualifiers = "w612dp-h1088dp-xhdpi") fun tab7b() = shot("tablet7", "2-map") { TrailShell(c, TrailTab.Map, {}, {}) }
     @Test @Config(qualifiers = "w612dp-h1088dp-xhdpi") fun tab7c() = shot("tablet7", "3-sos") { TrailShell(c, TrailTab.Sos, {}, {}) }
