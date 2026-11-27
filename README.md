@@ -8,6 +8,7 @@
 
 [![Privacy](https://img.shields.io/badge/Privacy_policy-2D6A4F?style=for-the-badge)](https://zerobars-ai.web.app/privacy)
 [![Website](https://img.shields.io/badge/zerobars--ai.web.app-1B4332?style=for-the-badge)](https://zerobars-ai.web.app)
+[![Set up and run](https://img.shields.io/badge/Set_up_and_run-2D6A4F?style=for-the-badge)](SETUP.md)
 [![Design](https://img.shields.io/badge/Design_system-0F1A14?style=for-the-badge)](DESIGN.md)
 [![Devlog](https://img.shields.io/badge/Devlog-46524B?style=for-the-badge)](devlog.md)
 
@@ -156,7 +157,7 @@ The test set lives in [`eval/cases.json`](eval/cases.json); it was written befor
 
 | Part | Built with | What it does |
 |---|---|---|
-| Model routing | Firebase AI Logic `firebase-ai` 18.2.0 and `firebase-ai-ondevice` 16.0.0-beta08 | One `GenerativeModel` per use; a single on-device lane behind a mutex, 20 s timeout, BUSY backoff; 40 cloud answers per install per day. [`AiRouter.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/ai/AiRouter.kt) |
+| Model routing | Firebase AI Logic `firebase-ai` 18.2.0 and `firebase-ai-ondevice` 16.0.0-beta08 | One `GenerativeModel` per use; a single on-device lane behind a mutex, 20 s timeout, BUSY backoff; 40 Trail and 60 Assistant answers online per install per day. [`AiRouter.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/ai/AiRouter.kt) |
 | On-device model | Gemini Nano through Android AICore (STABLE, PREVIEW switchable) | Chat in every mode with no signal, photos, trail Ask, triage routing, the SOS rewording |
 | Cloud model | `gemini-3.5-flash-lite` (free tier) | Chat and photos with signal, trip briefs, destination packs, manual page maps, re-checks, the landing queue |
 | App integrity | Firebase App Check: Play Integrity in release, debug provider in debug | Every cloud call carries a token. [`ZeroBarsApp.kt`](app/src/main/java/site/hammerlimbo/zerobars/ZeroBarsApp.kt) |
@@ -179,15 +180,22 @@ Without an on-device model, every feature still works: Ask and photo check go to
 
 ## Run it yourself
 
-Prerequisites: JDK 17 or later (Android Studio's bundled JDK is fine), the Android SDK with platform 37.2, and a Firebase project of your own for the cloud half.
+**The full guide is [SETUP.md](SETUP.md):** install from Google Play, build from source in about 10 minutes, or
+connect your own Firebase project for the AI, with what you should see at each step and fixes for common errors.
+The short version, with Android Studio installed:
 
 ```bash
 git clone https://github.com/padmanabhan-r/ZeroBars-AI.git && cd ZeroBars-AI
-./gradlew :app:assembleDebug          # builds with no Firebase config: on-device and code paths only
+echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties   # macOS; Android Studio writes this when it opens the project
 ./gradlew :app:testDebugUnitTest      # JVM tests, no model calls
+./gradlew :app:installDebug           # installs on a phone plugged in by USB
 ```
 
-For the cloud half, create a Firebase project, enable **Firebase AI Logic** with the Gemini Developer API and **App Check**, register an Android app with package `site.hammerlimbo.zerobars`, and put its `google-services.json` in `app/`. Debug builds use the App Check debug provider: add the debug token the app prints to logcat in the console. `sh phone.sh build` installs the release-speed build on every phone attached by USB and copies that token to the clipboard.
+Without `app/google-services.json` it builds and runs with every code path (triage by keywords, SOS, the map, the
+safety guides, manuals search, the sea pack) and no AI answers. For Gemini Nano on the phone and Gemini in the
+cloud, create a Firebase project, enable **Firebase AI Logic** (Gemini Developer API) and **App Check**, register
+the package `site.hammerlimbo.zerobars`, put its `google-services.json` in `app/`, and allow the phone's App Check
+debug secret: [SETUP.md, section C](SETUP.md#c-build-with-your-own-firebase-project).
 
 | Variable | For |
 |---|---|
@@ -218,10 +226,11 @@ For the cloud half, create a Firebase project, enable **Firebase AI Logic** with
 | `eval/cases.json` | The measured test set |
 | `tools/` | Builders for the demo pack and the triage tree |
 | `web/public/` | The website and privacy page |
+| `SETUP.md` | Set up and run it from a fresh clone |
 | `DESIGN.md`, `devlog.md` | Design system, build log |
 
 ```bash
-./gradlew :app:testDebugUnitTest                                   # unit tests and screen renders (app/build/shots)
+./gradlew :app:testDebugUnitTest                                   # unit tests and screen renders (app/build/shots); results in app/build/test-results
 STORE_SHOTS=1 ./gradlew :app:testDebugUnitTest --tests '*StoreShots*'   # Play screenshots (app/build/store)
 ```
 

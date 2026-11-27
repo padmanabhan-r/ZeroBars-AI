@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,6 +27,9 @@ import site.hammerlimbo.zerobars.feature.trail.TrailTab
 class ScreenShots {
     @get:Rule val compose = createComposeRule()
 
+    /** Kilometres unless a test asks for miles: the setting is global and leaked between renders in any order. */
+    @Before fun metric() { site.hammerlimbo.zerobars.core.geo.Measure.imperial = false }
+
     private val container get() = (ApplicationProvider.getApplicationContext<ZeroBarsApp>()).container
 
     private fun shot(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
@@ -40,10 +44,7 @@ class ScreenShots {
     @Test fun onboarding() = shot("00-onboarding") { site.hammerlimbo.zerobars.feature.onboarding.OnboardingScreen(container) {} }
     @Test fun home() = shot("01-home") { HomeScreen(container, openTrail = {}, dialEmergency = {}) }
     @Test fun homeDark() = shot("01-home-dark", dark = true) { HomeScreen(container, openTrail = {}, dialEmergency = {}) }
-    @Test fun trips() {
-        site.hammerlimbo.zerobars.core.geo.Measure.imperial = false
-        shot("02-trips") { TrailShell(container, TrailTab.Trips, onExit = {}, dialEmergency = {}) }
-    }
+    @Test fun trips() = shot("02-trips") { TrailShell(container, TrailTab.Trips, onExit = {}, dialEmergency = {}) }
     @Test fun ask() {
         kotlinx.coroutines.runBlocking {
             container.trips.load()
