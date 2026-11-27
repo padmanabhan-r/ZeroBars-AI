@@ -145,6 +145,12 @@ flowchart LR
 
 ## Real runs
 
+<img src="assets/screens/real-s25-developer-details.jpg" width="230" align="right" alt="An unretouched Galaxy S25 screenshot in airplane mode: Developer details shows AI ready on this phone, on-device model nano-v4-fast, cloud model gemini-3.5-flash-lite, App Check passed with Play Integrity, and 0 online answers used" />
+
+**On a real phone:** an unretouched Galaxy S25 screenshot in airplane mode (27 Nov 2026). Developer details shows
+Gemini Nano 4 (`nano-v4-fast`) ready on the phone, App Check passed with Play Integrity, and 0 online answers used.
+
+
 | Run | Phone | Result |
 |---|---|---|
 | Measured test set: 20 trail questions, on the phone and online | Galaxy S25 | Pending: runs on 28 Nov 2026 |
