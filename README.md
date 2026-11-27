@@ -71,7 +71,7 @@ Built for **#BuildHybridAI 2026** (Google and Firebase) with Firebase AI Logic h
 
 | A new chat | Assistant home |
 |:--:|:--:|
-| <img src="assets/screens/9-assistant-new.jpg" width="300" alt="A new assistant chat with starters: cook rice on a camp stove, set a timer, sunset, convert 350 °F" /> | <img src="assets/screens/8-assistant-home.jpg" width="300" alt="Assistant mode home: Ask anything, even at zero bars; no signal needed; New chat and recent chats" /> |
+| <img src="assets/screens/9-assistant-new.jpg" width="300" alt="A new assistant chat with starters: cook rice on a camp stove, set a timer, sunset, convert 350 °F" /> | <img src="assets/screens/8-assistant-home.jpg" width="300" alt="Assistant mode home: Ask anything, even at zero bars; no signal needed; New chat, Try other modes, and recent chats" /> |
 
 ## Flight, Disaster and Field work
 
