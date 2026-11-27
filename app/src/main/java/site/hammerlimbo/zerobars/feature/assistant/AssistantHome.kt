@@ -87,8 +87,11 @@ fun AssistantHome(
         Spacer(Modifier.height(14.dp))
         RouteBand(route)
         Spacer(Modifier.height(14.dp))
-        if (extra != null) { extra(); Spacer(Modifier.height(14.dp)) }
+        // Field work is a chat first; its manuals are optional, so they come after the chat button.
+        val extraFirst = mode != ChatMode.Field
+        if (extra != null && extraFirst) { extra(); Spacer(Modifier.height(14.dp)) }
         ZbButton(if (mode == ChatMode.Assistant) "New chat" else "New ${mode.title.lowercase()} chat", { openChat(null) }, style = ZbButtonStyle.Primary, icon = R.drawable.ic_edit_square, height = 64.dp)
+        if (extra != null && !extraFirst) { Spacer(Modifier.height(22.dp)); extra() }
         // Before the first chat, point to the other modes (they open from the side menu).
         if (chats.isEmpty() && openModes != null) {
             Spacer(Modifier.height(22.dp))

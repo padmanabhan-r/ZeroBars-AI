@@ -50,8 +50,8 @@ Five modes, picked from the menu at the top left. The first two:
 Three more modes run on the same assistant, each with its own tools:
 
 - **Flight.** Help mid-air on the phone. Emails, messages and searches you ask for wait in a landing queue and are ready the moment you're back online; you send each one yourself. Before boarding, the cloud writes a destination pack (time zone, money, plugs, phrases) that the phone's model uses in the air.
-- **Disaster.** Nine Ready.gov guides (earthquake, flood, wildfire and more), quoted word for word, and an "I'm safe" text with your exact location for your family.
-- **Field work.** For work far from signal, on a job site or out at sea: import an equipment manual, ask about it with no signal, and every answer cites the page it came from.
+- **Disaster.** Nine official safety guides (earthquake, flood, wildfire and more) from the US government's Ready.gov, quoted word for word, with the local emergency number wherever you are, and an "I'm safe" text with your exact location for your family.
+- **Field work.** Your guide at work far from signal, on a site, a farm or a boat: ask anything or take a photo, with no signal. Import an equipment manual and answers about it cite the page.
 
 Coming soon to iOS.
 

@@ -41,17 +41,17 @@ enum class ChatMode(
     Disaster(
         "disaster", "Disaster", R.drawable.ic_flood, R.drawable.ic_flood_fill,
         "When the network is down.",
-        "Official Ready.gov steps, an \"I'm safe\" text for your family, and answers when the towers are down.",
+        "Official safety guides, an \"I'm safe\" text for your family, and answers when the towers are down, wherever you are.",
         listOf("The ground is shaking, what do I do?", "Water is rising in our street", "The power has been out for a day", "Help me tell my family I'm safe"),
         "The user may be in a disaster with no network. Never write your own safety or survival instructions: for any hazard, call open_guide so the user sees the official Ready.gov steps, then add only a short, calm summary of what the guide says. For an injury use open_triage. To tell family they are safe use status_text. Always say to follow local officials and call emergency services when in danger.",
         BASE + Tool.OpenGuide + Tool.StatusText,
     ),
     Field(
         "field", "Field work", R.drawable.ic_engineering, R.drawable.ic_engineering_fill,
-        "The manual, answered offline.",
-        "For work far from signal, on a job site or out at sea. Import your equipment manuals and ask about them anywhere; every answer cites the page.",
-        listOf("How do I set up the hypochlorination unit?", "What changes in freezing weather?", "How do I prepare the hoses for storage?", "What are the safety warnings for the pump engine?"),
-        "The user works far from signal: a field technician on site, or a crew on a boat. For any question about equipment, call manual first and answer only from the passages it returns, citing pages like (p. 12). If the manuals don't cover it, say so plainly. Never guess a torque value, rating, part number or safety limit.",
+        "Your guide at work, far from signal.",
+        "For work on a site, a farm or a boat. Ask anything or take a photo. Add your equipment manuals and answers about them cite the page.",
+        listOf("What knot holds best on a wet rope?", "How much fuel for a 40 km round trip at 6 km per litre?", "How do I set up the hypochlorination unit?", "What are the safety warnings for the pump engine?"),
+        "The user works far from signal: a field technician on site, or a crew on a boat. Help with anything their work needs, like a capable colleague. When the question is about a machine or piece of equipment and manuals are on the phone, call manual first and answer from the passages it returns, citing pages like (p. 12); if no manual covers it, say so plainly, then help in general terms. Never guess a torque value, rating, part number or safety limit.",
         BASE + Tool.Manual,
     );
 

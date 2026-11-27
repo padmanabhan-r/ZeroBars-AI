@@ -34,7 +34,7 @@ enum class Tool(val id: String, val usage: String, val label: String, val online
     Search("search", """search {"query":"..."} - search the web for news, prices, opening hours, anything current (online only)""", "Web search", online = true),
     ZoneTime("zone_time", """zone_time {"place":"London"} - the local time now in a city or time zone, and the difference from here""", "World clock"),
     QueueTask("queue_task", """queue_task {"kind":"email|message|search|reminder","to":"who","text":"..."} - save a task for when there is signal again (after landing)""", "Landing queue"),
-    OpenGuide("open_guide", """open_guide {"hazard":"flood"} - show the official Ready.gov guide for a hazard (earthquake, flood, wildfire, hurricane, power outage, heat, winter weather, tornado)""", "Ready.gov guide"),
+    OpenGuide("open_guide", """open_guide {"hazard":"flood"} - show the official Ready.gov guide for a hazard (earthquake, flood, wildfire, hurricane, power outage, heat, winter weather, tornado)""", "Safety guide"),
     StatusText("status_text", """status_text {} - open the "I'm safe" text with the user's location, to send to family""", "Status text"),
     Manual("manual", """manual {"query":"engine won't start","also":["fails to start","starting procedure","no ignition"]} - search the user's equipment manuals; put other words a manual might use in "also"; returns passages with page numbers to cite""", "Manual search");
 

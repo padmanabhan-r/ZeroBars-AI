@@ -235,12 +235,12 @@ private fun modeTitle(key: String) = if (key == "trail") "Trail" else site.hamme
 private fun ModeDrawer(current: String, pick: (String) -> Unit, openMemory: () -> Unit, openDeveloper: () -> Unit, openPrivacy: () -> Unit) {
     val p = LocalZb.current
     val modes = site.hammerlimbo.zerobars.feature.assistant.ChatMode.entries
-    val rows = listOf(Triple(modes[0].key, modes[0].title, modes[0].icon to modes[0].iconOn) to "Chat with memory, online or on this phone",
-        Triple("trail", "Trail", R.drawable.ic_hiking to R.drawable.ic_hiking_fill) to "First aid, an SOS text, the offline map") +
+    val rows = listOf(Triple(modes[0].key, modes[0].title, modes[0].icon to modes[0].iconOn) to "Ask anything, with or without signal",
+        Triple("trail", "Trail", R.drawable.ic_hiking to R.drawable.ic_hiking_fill) to "Hiking: first aid, an SOS text, an offline map") +
         modes.drop(1).map { Triple(it.key, it.title, it.icon to it.iconOn) to when (it) {
-            site.hammerlimbo.zerobars.feature.assistant.ChatMode.Flight -> "Mid-air help; online tasks wait for landing"
-            site.hammerlimbo.zerobars.feature.assistant.ChatMode.Disaster -> "Ready.gov guides and an \"I'm safe\" text"
-            else -> "Equipment manuals answered offline"
+            site.hammerlimbo.zerobars.feature.assistant.ChatMode.Flight -> "Help in the air; online tasks wait for landing"
+            site.hammerlimbo.zerobars.feature.assistant.ChatMode.Disaster -> "When the network is down: safety guides, an \"I'm safe\" text"
+            else -> "Your guide at work far from signal, on land or at sea"
         } }
     androidx.compose.material3.ModalDrawerSheet(drawerContainerColor = p.paper, modifier = Modifier.width(310.dp)) {
         Column(Modifier.fillMaxHeight().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState())) {

@@ -162,14 +162,14 @@ fun FlightPanel(container: AppContainer) {
 
 // ---------------------------------------------------------------- Disaster
 
-/** Disaster mode's panel: the "I'm safe" text first, then every Ready.gov guide. */
+/** Disaster mode's panel: the "I'm safe" text first, then every safety guide (from Ready.gov, public domain). */
 @Composable
 fun DisasterPanel(container: AppContainer, openGuide: (String) -> Unit, openStatus: () -> Unit) {
     val p = LocalZb.current
     ZbButton("Send an \"I'm safe\" text", openStatus, style = ZbButtonStyle.Primary, icon = R.drawable.ic_sms_fill, height = 64.dp)
     Spacer(Modifier.height(14.dp))
-    Text("Official guides", style = MaterialTheme.typography.titleMedium, color = p.ink)
-    Text("Quoted word for word from Ready.gov (FEMA). On this phone, no signal needed.", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+    Text("Safety guides", style = MaterialTheme.typography.titleMedium, color = p.ink)
+    Text("Official steps from Ready.gov, the US government's preparedness site, quoted word for word. They hold anywhere; always follow your local authorities first. No signal needed.", style = MaterialTheme.typography.bodySmall, color = p.ink2)
     Spacer(Modifier.height(8.dp))
     container.guides.guides.chunked(2).forEach { row ->
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -197,12 +197,17 @@ fun GuideScreen(container: AppContainer, id: String, onBack: () -> Unit, dialEme
     val g: Guide? = container.guides.guides.firstOrNull { it.id == id }
     val ctx = LocalContext.current
     Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding()) {
-        ZbTopBar(g?.title ?: "Guide", online, onBack = onBack, subtitle = "Ready.gov · Disaster mode")
+        ZbTopBar(g?.title ?: "Guide", online, onBack = onBack, subtitle = "Safety guide · Disaster mode")
         Hairline()
         if (g == null) { Text("This guide isn't on this phone.", Modifier.padding(20.dp)); return@Column }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp)) {
             Spacer(Modifier.height(14.dp))
             ZbButton("Call ${container.emergencyNumber} if you are in danger", dialEmergency, style = ZbButtonStyle.LineAlarm, icon = R.drawable.ic_call)
+            // The guides are American and say 9-1-1; outside the US, say what that means here.
+            if (container.emergencyNumber != "911") Text(
+                "Where a step says 9-1-1 (the US number), call ${container.emergencyNumber} here.",
+                Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = p.ink2,
+            )
             g.phases.forEach { ph ->
                 Spacer(Modifier.height(18.dp))
                 HeavyRule()
@@ -355,8 +360,8 @@ fun FieldPanel(container: AppContainer) {
             finally { busy = null }
         }
     }
-    Text("Manuals on this phone", style = MaterialTheme.typography.titleMedium, color = p.ink)
-    Text("Read and searched on the phone. When you import with signal, the cloud also writes a short digest the phone's model uses offline.", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+    Text("Your manuals (optional)", style = MaterialTheme.typography.titleMedium, color = p.ink)
+    Text("Add a manual for a machine you work with and answers about it cite the page. Read on the phone; with signal, the cloud also writes a short digest the phone uses offline.", style = MaterialTheme.typography.bodySmall, color = p.ink2)
     Spacer(Modifier.height(6.dp))
     manuals.forEach { m ->
         Hairline()

@@ -172,9 +172,9 @@ class ToolRunner(private val context: Context, private val c: AppContainer, priv
                 }
                 Tool.OpenGuide -> {
                     val g = site.hammerlimbo.zerobars.feature.disaster.GuideLoader.match(c.guides, str(a, "hazard").orEmpty())
-                        ?: return out(t, "No Ready.gov guide for that. Guides: ${c.guides.guides.joinToString { it.title }}.", "No guide for that")
+                        ?: return out(t, "No safety guide for that. Guides: ${c.guides.guides.joinToString { it.title }}.", "No guide for that")
                     val steps = g.phases.joinToString(" ") { ph -> ph.title + ": " + ph.steps.take(3).joinToString(" ") }
-                    ToolOutcome("The app is showing the official Ready.gov guide \"${g.title}\". It begins: ${steps.take(700)}", ToolUse(t.id, "Ready.gov: ${g.title}", link = "guide:${g.id}"))
+                    ToolOutcome("The app is showing the official Ready.gov guide \"${g.title}\". It begins: ${steps.take(700)}", ToolUse(t.id, "Safety guide: ${g.title}", link = "guide:${g.id}"))
                 }
                 Tool.StatusText -> ToolOutcome("The app is showing the \"I'm safe\" text, ready to send.", ToolUse(t.id, "\"I'm safe\" text", link = "status"))
                 Tool.Manual -> {
