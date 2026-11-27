@@ -57,3 +57,28 @@
 - **Also:** onboarding, "Report this answer", store screenshots at Play's sizes, `phone.sh`, the README. CI is
   green on GitHub.
 - **Play:** the app's Create form is filled on the HammerLimbo account and waits for Paddy's two declarations.
+
+## 2026-11-27 (morning, IST) — On Google Play; Assistant, Flight, Disaster and Field work
+
+- **Google Play:** the app is created on the HammerLimbo account. 0.1.0, 0.2.0, 0.3.0 and 0.3.1 went to internal
+  testing; every App content declaration, the listing (icon, feature graphic, 8 phone and 3 + 3 tablet screenshots)
+  and store settings are filled. The first review was sent through closed testing at 10:08 IST, so approval publishes
+  nothing; production waits for Paddy.
+- **App Check on the Play build:** Play Integrity returned "App attestation failed" (403) while the app has never
+  passed a review. With Paddy's OK, App Check for Firebase AI Logic is in monitor mode until the review passes; it
+  goes back to enforced then. Developer details now shows App Check's result in words, which is how this was found
+  from a phone across the world.
+- **Assistant mode** (the default): a chat with memory. Auto answers online with signal and on the phone without;
+  the person can fix it to Online or On this phone. Gemini Nano has no function calling, so the app runs its own tool
+  loop on both paths: 20 tools, from a calculator and unit conversion to a cooking timer, the flashlight, sunset and
+  the saved trail; online it adds live weather, Wikipedia and web search (Tavily). Answers stream.
+- **Flight, Disaster and Field work** on the same engine. Disaster's nine Ready.gov guides are 197 sentences checked
+  word for word against the saved pages; the model only opens and summarises them. Field work reads manuals on the
+  phone (pdfbox-android) and searches them with BM25 in code, citing pages.
+- **The two models hand work to each other:** online answers leave a memo the phone's model picks the chat up from
+  if the signal drops; the cloud writes destination packs and manual digests the phone carries; the phone drafts the
+  Flight landing queue and the cloud finishes it after landing.
+- **From Paddy's phone tests:** starter questions did nothing (an empty list covered them), the logo's bars looked
+  full at header size (a fixed outline closed them up), the opening was too fast, and tabs became a side menu. All
+  fixed in 0.3.0 and 0.3.1.
+- **Tests:** 72 JVM tests, 0 failures; screen renders for every mode. No measured phone runs yet: the S25 run is next.
