@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -122,6 +123,7 @@ fun TopoMap(
 
     Canvas(
         modifier
+            .clipToBounds() // the map never paints over the header above it
             .semantics { contentDescription = "Offline map of ${trip.pack.name}" }
             .pointerInput(Unit) {
                 detectTransformGestures { centroid, pan, zoom, _ ->

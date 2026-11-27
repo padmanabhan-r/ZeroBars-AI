@@ -183,7 +183,8 @@ class ToolRunner(private val context: Context, private val c: AppContainer, priv
                     if (hits.isEmpty()) out(t, if (c.manuals.manuals.value.isEmpty()) "No manuals imported yet." else "Nothing in the manuals matches \"$q\".", "Nothing found for \"$q\"")
                     else ToolOutcome(
                         "Passages (cite pages):\n" + hits.joinToString("\n") { (m, p, _) -> "[${m.title}, p. ${p.page}] ${p.text.take(if (onDevice) 550 else 1_200)}" },
-                        ToolUse(t.id, hits.joinToString(" · ") { (m, p, _) -> "${m.title.take(28)} p. ${p.page}" }),
+                        ToolUse(t.id, "Pages " + hits.map { it.second.page }.distinct().joinToString(", ") + " · " +
+                            hits.map { it.first.title.substringBefore(" (") }.distinct().joinToString(", ")),
                     )
                 }
             }
@@ -209,8 +210,9 @@ class ToolRunner(private val context: Context, private val c: AppContainer, priv
         val j = Json.parseToJsonElement(get(url)).jsonObject
         val cur = j["current"]?.jsonObject
         val d = j["daily"]?.jsonObject
-        fun dv(k: String, i: Int) = d?.get(k)?.jsonArray?.getOrNull(i)?.jsonPrimitive?.doubleOrNull
-        fun cv(k: String) = cur?.get(k)?.jsonPrimitive?.doubleOrNull
+        fun n(v: Double?) = v?.let { Calc.format(Math.round(it * 10) / 10.0) } ?: "?"
+        fun dv(k: String, i: Int) = n(d?.get(k)?.jsonArray?.getOrNull(i)?.jsonPrimitive?.doubleOrNull)
+        fun cv(k: String) = n(cur?.get(k)?.jsonPrimitive?.doubleOrNull)
         val s = "Live forecast $where (Open-Meteo): now ${cv("temperature_2m")} °C, wind ${cv("wind_speed_10m")} km/h, " +
             "precipitation ${cv("precipitation")} mm. Today ${dv("temperature_2m_min", 0)} to ${dv("temperature_2m_max", 0)} °C, " +
             "rain chance ${dv("precipitation_probability_max", 0)}%, wind up to ${dv("wind_speed_10m_max", 0)} km/h. " +

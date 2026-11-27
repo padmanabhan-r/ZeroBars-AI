@@ -1,0 +1,1692 @@
+{
+ "source": "Wikipedia, List of emergency telephone numbers, retrieved 2026-11-27; cross-checked as noted",
+ "countries": {
+  "AD": {
+   "name": "Andorra",
+   "call": "116",
+   "police": "110",
+   "fire": "118",
+   "also112": true
+  },
+  "AE": {
+   "name": "United Arab Emirates",
+   "call": "998",
+   "police": "999",
+   "fire": "997",
+   "also112": false
+  },
+  "AF": {
+   "name": "Afghanistan",
+   "call": "112",
+   "police": "119",
+   "fire": "119",
+   "also112": false
+  },
+  "AG": {
+   "name": "Antigua and Barbuda",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "AI": {
+   "name": "Anguilla",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "AL": {
+   "name": "Albania",
+   "call": "127",
+   "police": "129",
+   "fire": "128",
+   "also112": true
+  },
+  "AM": {
+   "name": "Armenia",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "AO": {
+   "name": "Angola",
+   "call": "112",
+   "police": "113",
+   "fire": "115",
+   "also112": false
+  },
+  "AR": {
+   "name": "Argentina",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": true
+  },
+  "AS": {
+   "name": "American Samoa",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "AT": {
+   "name": "Austria",
+   "call": "144",
+   "police": "112",
+   "fire": "122",
+   "also112": true
+  },
+  "AU": {
+   "name": "Australia",
+   "call": "000",
+   "police": "000",
+   "fire": "000",
+   "also112": true
+  },
+  "AW": {
+   "name": "Aruba",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "AX": {
+   "name": "Åland Islands",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "AZ": {
+   "name": "Azerbaijan",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "BA": {
+   "name": "Bosnia and Herzegovina",
+   "call": "124",
+   "police": "122",
+   "fire": "123",
+   "also112": false
+  },
+  "BB": {
+   "name": "Barbados",
+   "call": "511",
+   "police": "211",
+   "fire": "311",
+   "also112": false
+  },
+  "BD": {
+   "name": "Bangladesh",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": false
+  },
+  "BE": {
+   "name": "Belgium",
+   "call": "112",
+   "police": "101",
+   "fire": "112",
+   "also112": false
+  },
+  "BF": {
+   "name": "Burkina Faso",
+   "call": "112",
+   "police": "17",
+   "fire": "18",
+   "also112": false
+  },
+  "BG": {
+   "name": "Bulgaria",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "BH": {
+   "name": "Bahrain",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": true
+  },
+  "BI": {
+   "name": "Burundi",
+   "call": "112",
+   "police": "117",
+   "fire": "118",
+   "also112": false
+  },
+  "BJ": {
+   "name": "Benin",
+   "call": "112",
+   "police": "117",
+   "fire": "118",
+   "also112": false
+  },
+  "BL": {
+   "name": "Saint Barthélemy",
+   "call": "15",
+   "police": "17",
+   "fire": "18",
+   "also112": true
+  },
+  "BM": {
+   "name": "Bermuda",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "BN": {
+   "name": "Brunei",
+   "call": "991",
+   "police": "993",
+   "fire": "995",
+   "also112": false
+  },
+  "BO": {
+   "name": "Bolivia",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "BQ": {
+   "name": "Caribbean Netherlands",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "BR": {
+   "name": "Brazil",
+   "call": "192",
+   "police": "190",
+   "fire": "193",
+   "also112": true
+  },
+  "BS": {
+   "name": "Bahamas",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": true
+  },
+  "BT": {
+   "name": "Bhutan",
+   "call": "112",
+   "police": "113",
+   "fire": "110",
+   "also112": false
+  },
+  "BW": {
+   "name": "Botswana",
+   "call": "997",
+   "police": "999",
+   "fire": "998",
+   "also112": true
+  },
+  "BY": {
+   "name": "Belarus",
+   "call": "103",
+   "police": "102",
+   "fire": "101",
+   "also112": false
+  },
+  "BZ": {
+   "name": "Belize",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "CA": {
+   "name": "Canada",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "CC": {
+   "name": "Cocos (Keeling) Islands",
+   "call": "000",
+   "police": "000",
+   "fire": "000",
+   "also112": false
+  },
+  "CD": {
+   "name": "Democratic Republic of the Congo",
+   "call": "112",
+   "police": "112",
+   "fire": "118",
+   "also112": false
+  },
+  "CF": {
+   "name": "Central African Republic",
+   "call": "1220",
+   "police": "117",
+   "fire": "118",
+   "also112": false
+  },
+  "CG": {
+   "name": "Republic of the Congo",
+   "call": "117",
+   "police": "117",
+   "fire": "118",
+   "also112": false
+  },
+  "CH": {
+   "name": "Switzerland",
+   "call": "144",
+   "police": "117",
+   "fire": "118",
+   "also112": true
+  },
+  "CI": {
+   "name": "Ivory Coast",
+   "call": "185",
+   "police": "110",
+   "fire": "180",
+   "also112": false
+  },
+  "CK": {
+   "name": "Cook Islands",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": false
+  },
+  "CL": {
+   "name": "Chile",
+   "call": "131",
+   "police": "133",
+   "fire": "132",
+   "also112": true
+  },
+  "CM": {
+   "name": "Cameroon",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "CN": {
+   "name": "China",
+   "call": "120",
+   "police": "110",
+   "fire": "119",
+   "also112": false
+  },
+  "CO": {
+   "name": "Colombia",
+   "call": "123",
+   "police": "112",
+   "fire": "119",
+   "also112": true
+  },
+  "CR": {
+   "name": "Costa Rica",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": true
+  },
+  "CU": {
+   "name": "Cuba",
+   "call": "104",
+   "police": "106",
+   "fire": "105",
+   "also112": false
+  },
+  "CV": {
+   "name": "Cape Verde",
+   "call": "130",
+   "police": "132",
+   "fire": "131",
+   "also112": false
+  },
+  "CW": {
+   "name": "Curaçao",
+   "call": "912",
+   "police": "911",
+   "fire": "911",
+   "also112": true
+  },
+  "CX": {
+   "name": "Christmas Island",
+   "call": "000",
+   "police": "000",
+   "fire": "000",
+   "also112": false
+  },
+  "CY": {
+   "name": "Cyprus",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "CZ": {
+   "name": "Czech Republic",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "DE": {
+   "name": "Germany",
+   "call": "112",
+   "police": "110",
+   "fire": "112",
+   "also112": false
+  },
+  "DJ": {
+   "name": "Djibouti",
+   "call": "19",
+   "police": "17",
+   "fire": "18",
+   "also112": false
+  },
+  "DK": {
+   "name": "Denmark",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "DM": {
+   "name": "Dominica",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": false
+  },
+  "DO": {
+   "name": "Dominican Republic",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": true
+  },
+  "DZ": {
+   "name": "Algeria",
+   "call": "14",
+   "police": "1548",
+   "fire": "14",
+   "also112": false
+  },
+  "EC": {
+   "name": "Ecuador",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "EE": {
+   "name": "Estonia",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "EG": {
+   "name": "Egypt",
+   "call": "123",
+   "police": "122",
+   "fire": "180",
+   "also112": true
+  },
+  "EH": {
+   "name": "Western Sahara",
+   "call": "150",
+   "police": "150",
+   "fire": "150",
+   "also112": false
+  },
+  "ER": {
+   "name": "Eritrea",
+   "call": "114",
+   "police": "113",
+   "fire": "116",
+   "also112": true
+  },
+  "ES": {
+   "name": "Spain",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "ET": {
+   "name": "Ethiopia",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "FI": {
+   "name": "Finland",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "FJ": {
+   "name": "Fiji",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "FK": {
+   "name": "Falkland Islands",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "FM": {
+   "name": "Micronesia",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "FO": {
+   "name": "Faroe Islands",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "FR": {
+   "name": "France",
+   "call": "112",
+   "police": "17",
+   "fire": "112",
+   "also112": false
+  },
+  "GA": {
+   "name": "Gabon",
+   "call": "1300",
+   "police": "1730",
+   "fire": "18",
+   "also112": false
+  },
+  "GB": {
+   "name": "United Kingdom",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": true
+  },
+  "GD": {
+   "name": "Grenada",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "GE": {
+   "name": "Georgia",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "GF": {
+   "name": "French Guiana",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "GG": {
+   "name": "Guernsey",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "GH": {
+   "name": "Ghana",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "GI": {
+   "name": "Gibraltar",
+   "call": "190",
+   "police": "199",
+   "fire": "190",
+   "also112": true
+  },
+  "GL": {
+   "name": "Greenland",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "GM": {
+   "name": "Gambia",
+   "call": "116",
+   "police": "117",
+   "fire": "118",
+   "also112": true
+  },
+  "GN": {
+   "name": "Guinea",
+   "call": "18",
+   "police": "117",
+   "fire": "442020",
+   "also112": false
+  },
+  "GP": {
+   "name": "Guadeloupe",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "GQ": {
+   "name": "Equatorial Guinea",
+   "call": "115",
+   "police": "114",
+   "fire": "112",
+   "also112": true
+  },
+  "GR": {
+   "name": "Greece",
+   "call": "166",
+   "police": "100",
+   "fire": "199",
+   "also112": true
+  },
+  "GS": {
+   "name": "South Georgia and the South Sandwich Islands",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": false
+  },
+  "GT": {
+   "name": "Guatemala",
+   "call": "122",
+   "police": "110",
+   "fire": "122",
+   "also112": false
+  },
+  "GU": {
+   "name": "Guam",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "GW": {
+   "name": "Guinea-Bissau",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "GY": {
+   "name": "Guyana",
+   "call": "913",
+   "police": "911",
+   "fire": "912",
+   "also112": false
+  },
+  "HK": {
+   "name": "Hong Kong",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": true
+  },
+  "HN": {
+   "name": "Honduras",
+   "call": "195",
+   "police": "911",
+   "fire": "198",
+   "also112": false
+  },
+  "HR": {
+   "name": "Croatia",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "HT": {
+   "name": "Haiti",
+   "call": "116",
+   "police": "114",
+   "fire": "115",
+   "also112": false
+  },
+  "HU": {
+   "name": "Hungary",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "ID": {
+   "name": "Indonesia",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "IE": {
+   "name": "Ireland",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "IL": {
+   "name": "Israel",
+   "call": "101",
+   "police": "100",
+   "fire": "102",
+   "also112": true
+  },
+  "IM": {
+   "name": "Isle of Man",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "IN": {
+   "name": "India",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "IO": {
+   "name": "British Indian Ocean Territory",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "IQ": {
+   "name": "Iraq",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "IR": {
+   "name": "Iran",
+   "call": "115",
+   "police": "110",
+   "fire": "125",
+   "also112": true
+  },
+  "IS": {
+   "name": "Iceland",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "IT": {
+   "name": "Italy",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "JE": {
+   "name": "Jersey",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "JM": {
+   "name": "Jamaica",
+   "call": "110",
+   "police": "119",
+   "fire": "110",
+   "also112": false
+  },
+  "JO": {
+   "name": "Jordan",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": true
+  },
+  "JP": {
+   "name": "Japan",
+   "call": "119",
+   "police": "110",
+   "fire": "119",
+   "also112": true
+  },
+  "KE": {
+   "name": "Kenya",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "KG": {
+   "name": "Kyrgyzstan",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "KH": {
+   "name": "Cambodia",
+   "call": "119",
+   "police": "117",
+   "fire": "118",
+   "also112": false
+  },
+  "KI": {
+   "name": "Kiribati",
+   "call": "100",
+   "police": "100",
+   "fire": "100",
+   "also112": false
+  },
+  "KM": {
+   "name": "Comoros",
+   "call": "7720373",
+   "police": "17",
+   "fire": "18",
+   "also112": false
+  },
+  "KN": {
+   "name": "Saint Kitts and Nevis",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "KR": {
+   "name": "South Korea",
+   "call": "119",
+   "police": "112",
+   "fire": "119",
+   "also112": true
+  },
+  "KW": {
+   "name": "Kuwait",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "KY": {
+   "name": "Cayman Islands",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "KZ": {
+   "name": "Kazakhstan",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "LA": {
+   "name": "Laos",
+   "call": "195",
+   "police": "191",
+   "fire": "190",
+   "also112": false
+  },
+  "LB": {
+   "name": "Lebanon",
+   "call": "140",
+   "police": "999",
+   "fire": "175",
+   "also112": true
+  },
+  "LC": {
+   "name": "Saint Lucia",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "LI": {
+   "name": "Liechtenstein",
+   "call": "144",
+   "police": "117",
+   "fire": "118",
+   "also112": false
+  },
+  "LK": {
+   "name": "Sri Lanka",
+   "call": "1990",
+   "police": "119",
+   "fire": "110",
+   "also112": false
+  },
+  "LR": {
+   "name": "Liberia",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "LS": {
+   "name": "Lesotho",
+   "call": "121",
+   "police": "123",
+   "fire": "122",
+   "also112": false
+  },
+  "LT": {
+   "name": "Lithuania",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "LU": {
+   "name": "Luxembourg",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "LV": {
+   "name": "Latvia",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "LY": {
+   "name": "Libya",
+   "call": "1515",
+   "police": "1515",
+   "fire": "1515",
+   "also112": false
+  },
+  "MA": {
+   "name": "Morocco",
+   "call": "15",
+   "police": "19",
+   "fire": "15",
+   "also112": true
+  },
+  "MC": {
+   "name": "Monaco",
+   "call": "112",
+   "police": "17",
+   "fire": "112",
+   "also112": false
+  },
+  "MD": {
+   "name": "Moldova",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "ME": {
+   "name": "Montenegro",
+   "call": "124",
+   "police": "122",
+   "fire": "123",
+   "also112": true
+  },
+  "MF": {
+   "name": "Saint Martin",
+   "call": "15",
+   "police": "17",
+   "fire": "18",
+   "also112": false
+  },
+  "MG": {
+   "name": "Madagascar",
+   "call": "124",
+   "police": "117",
+   "fire": "118",
+   "also112": false
+  },
+  "MH": {
+   "name": "Marshall Islands",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "MK": {
+   "name": "North Macedonia",
+   "call": "194",
+   "police": "192",
+   "fire": "193",
+   "also112": true
+  },
+  "ML": {
+   "name": "Mali",
+   "call": "15",
+   "police": "17",
+   "fire": "18",
+   "also112": true
+  },
+  "MM": {
+   "name": "Myanmar",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": false
+  },
+  "MN": {
+   "name": "Mongolia",
+   "call": "105",
+   "police": "105",
+   "fire": "105",
+   "also112": false
+  },
+  "MO": {
+   "name": "Macau",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": true
+  },
+  "MP": {
+   "name": "Northern Mariana Islands",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "MQ": {
+   "name": "Martinique",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "MR": {
+   "name": "Mauritania",
+   "call": "101",
+   "police": "117",
+   "fire": "118",
+   "also112": false
+  },
+  "MS": {
+   "name": "Montserrat",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "MT": {
+   "name": "Malta",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "MU": {
+   "name": "Mauritius",
+   "call": "114",
+   "police": "112",
+   "fire": "115",
+   "also112": true
+  },
+  "MV": {
+   "name": "Maldives",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "MW": {
+   "name": "Malawi",
+   "call": "998",
+   "police": "997",
+   "fire": "999",
+   "also112": false
+  },
+  "MX": {
+   "name": "Mexico",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "MY": {
+   "name": "Malaysia",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": true
+  },
+  "MZ": {
+   "name": "Mozambique",
+   "call": "117",
+   "police": "119",
+   "fire": "198",
+   "also112": false
+  },
+  "NA": {
+   "name": "Namibia",
+   "call": "10111",
+   "police": "10111",
+   "fire": null,
+   "also112": false
+  },
+  "NC": {
+   "name": "New Caledonia",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "NE": {
+   "name": "Niger",
+   "call": "15",
+   "police": "17",
+   "fire": "18",
+   "also112": false
+  },
+  "NG": {
+   "name": "Nigeria",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "NI": {
+   "name": "Nicaragua",
+   "call": "128",
+   "police": "118",
+   "fire": "115",
+   "also112": false
+  },
+  "NL": {
+   "name": "Netherlands",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "NO": {
+   "name": "Norway",
+   "call": "113",
+   "police": "112",
+   "fire": "110",
+   "also112": true
+  },
+  "NP": {
+   "name": "Nepal",
+   "call": "102",
+   "police": "100",
+   "fire": "101",
+   "also112": true
+  },
+  "NR": {
+   "name": "Nauru",
+   "call": "111",
+   "police": "110",
+   "fire": "112",
+   "also112": true
+  },
+  "NU": {
+   "name": "Niue",
+   "call": "4202",
+   "police": "4333",
+   "fire": "4133",
+   "also112": false
+  },
+  "NZ": {
+   "name": "New Zealand",
+   "call": "111",
+   "police": "111",
+   "fire": "111",
+   "also112": true
+  },
+  "OM": {
+   "name": "Oman",
+   "call": "9999",
+   "police": "9999",
+   "fire": "9999",
+   "also112": true
+  },
+  "PA": {
+   "name": "Panama",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "PE": {
+   "name": "Peru",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "PF": {
+   "name": "French Polynesia",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "PG": {
+   "name": "Papua New Guinea",
+   "call": "111",
+   "police": "112",
+   "fire": "110",
+   "also112": true
+  },
+  "PH": {
+   "name": "Philippines",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": true
+  },
+  "PK": {
+   "name": "Pakistan",
+   "call": "1122",
+   "police": "15",
+   "fire": "16",
+   "also112": true
+  },
+  "PL": {
+   "name": "Poland",
+   "call": "999",
+   "police": "997",
+   "fire": "998",
+   "also112": true
+  },
+  "PM": {
+   "name": "Saint Pierre and Miquelon",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "PR": {
+   "name": "Puerto Rico",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "PS": {
+   "name": "Palestine",
+   "call": "101",
+   "police": "100",
+   "fire": "102",
+   "also112": false
+  },
+  "PT": {
+   "name": "Portugal",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "PW": {
+   "name": "Palau",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "PY": {
+   "name": "Paraguay",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "QA": {
+   "name": "Qatar",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": true
+  },
+  "RE": {
+   "name": "Réunion",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "RO": {
+   "name": "Romania",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "RS": {
+   "name": "Serbia",
+   "call": "194",
+   "police": "192",
+   "fire": "193",
+   "also112": true
+  },
+  "RU": {
+   "name": "Russia",
+   "call": "103",
+   "police": "102",
+   "fire": "101",
+   "also112": true
+  },
+  "RW": {
+   "name": "Rwanda",
+   "call": "912",
+   "police": "112",
+   "fire": "112",
+   "also112": true
+  },
+  "SA": {
+   "name": "Saudi Arabia",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "SB": {
+   "name": "Solomon Islands",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "SC": {
+   "name": "Seychelles",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "SD": {
+   "name": "Sudan",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": false
+  },
+  "SE": {
+   "name": "Sweden",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "SG": {
+   "name": "Singapore",
+   "call": "995",
+   "police": "999",
+   "fire": "995",
+   "also112": true
+  },
+  "SH": {
+   "name": "Saint Helena, Ascension and Tristan da Cunha",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": false
+  },
+  "SI": {
+   "name": "Slovenia",
+   "call": "112",
+   "police": "113",
+   "fire": "112",
+   "also112": false
+  },
+  "SK": {
+   "name": "Slovakia",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "SL": {
+   "name": "Sierra Leone",
+   "call": "999",
+   "police": "019",
+   "fire": "999",
+   "also112": false
+  },
+  "SM": {
+   "name": "San Marino",
+   "call": "118",
+   "police": "112",
+   "fire": "115",
+   "also112": true
+  },
+  "SN": {
+   "name": "Senegal",
+   "call": "18",
+   "police": "17",
+   "fire": "1515",
+   "also112": false
+  },
+  "SO": {
+   "name": "Somalia",
+   "call": "999",
+   "police": "888",
+   "fire": "555",
+   "also112": false
+  },
+  "SR": {
+   "name": "Suriname",
+   "call": "115",
+   "police": "115",
+   "fire": "115",
+   "also112": false
+  },
+  "SS": {
+   "name": "South Sudan",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": false
+  },
+  "ST": {
+   "name": "São Tomé and Príncipe",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "SV": {
+   "name": "El Salvador",
+   "call": "132",
+   "police": "911",
+   "fire": "913",
+   "also112": false
+  },
+  "SX": {
+   "name": "Sint Maarten",
+   "call": "912",
+   "police": "911",
+   "fire": "919",
+   "also112": false
+  },
+  "SY": {
+   "name": "Syria",
+   "call": "110",
+   "police": "112",
+   "fire": "113",
+   "also112": true
+  },
+  "SZ": {
+   "name": "Eswatini",
+   "call": "977",
+   "police": "999",
+   "fire": "933",
+   "also112": false
+  },
+  "TC": {
+   "name": "Turks and Caicos Islands",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "TD": {
+   "name": "Chad",
+   "call": "22514242",
+   "police": "17",
+   "fire": "18",
+   "also112": false
+  },
+  "TG": {
+   "name": "Togo",
+   "call": "8200",
+   "police": "117",
+   "fire": "118",
+   "also112": false
+  },
+  "TH": {
+   "name": "Thailand",
+   "call": "1669",
+   "police": "191",
+   "fire": "199",
+   "also112": true
+  },
+  "TJ": {
+   "name": "Tajikistan",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "TK": {
+   "name": "Tokelau",
+   "call": "2112",
+   "police": "2116",
+   "fire": null,
+   "also112": false
+  },
+  "TL": {
+   "name": "Timor-Leste",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "TM": {
+   "name": "Turkmenistan",
+   "call": "003",
+   "police": "002",
+   "fire": "001",
+   "also112": false
+  },
+  "TN": {
+   "name": "Tunisia",
+   "call": "190",
+   "police": "197",
+   "fire": "198",
+   "also112": false
+  },
+  "TO": {
+   "name": "Tonga",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "TR": {
+   "name": "Turkey",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "TT": {
+   "name": "Trinidad and Tobago",
+   "call": "811",
+   "police": "999",
+   "fire": "990",
+   "also112": false
+  },
+  "TV": {
+   "name": "Tuvalu",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "TW": {
+   "name": "Taiwan",
+   "call": "119",
+   "police": "110",
+   "fire": "119",
+   "also112": true
+  },
+  "TZ": {
+   "name": "Tanzania",
+   "call": "114",
+   "police": "112",
+   "fire": "115",
+   "also112": true
+  },
+  "UA": {
+   "name": "Ukraine",
+   "call": "103",
+   "police": "102",
+   "fire": "101",
+   "also112": true
+  },
+  "UG": {
+   "name": "Uganda",
+   "call": "911",
+   "police": "112",
+   "fire": "112",
+   "also112": true
+  },
+  "US": {
+   "name": "United States",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "UY": {
+   "name": "Uruguay",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "UZ": {
+   "name": "Uzbekistan",
+   "call": "103",
+   "police": "102",
+   "fire": "101",
+   "also112": false
+  },
+  "VA": {
+   "name": "Vatican City",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "VC": {
+   "name": "Saint Vincent and the Grenadines",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": true
+  },
+  "VE": {
+   "name": "Venezuela",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "VG": {
+   "name": "British Virgin Islands",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "VI": {
+   "name": "U.S. Virgin Islands",
+   "call": "911",
+   "police": "911",
+   "fire": "911",
+   "also112": false
+  },
+  "VN": {
+   "name": "Vietnam",
+   "call": "115",
+   "police": "113",
+   "fire": "114",
+   "also112": true
+  },
+  "VU": {
+   "name": "Vanuatu",
+   "call": "112",
+   "police": "111",
+   "fire": "113",
+   "also112": false
+  },
+  "WF": {
+   "name": "Wallis and Futuna",
+   "call": "15",
+   "police": "15",
+   "fire": "15",
+   "also112": false
+  },
+  "WS": {
+   "name": "Samoa",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": false
+  },
+  "XK": {
+   "name": "Kosovo",
+   "call": "194",
+   "police": "192",
+   "fire": "193",
+   "also112": false
+  },
+  "YE": {
+   "name": "Yemen",
+   "call": "191",
+   "police": "194",
+   "fire": "191",
+   "also112": false
+  },
+  "YT": {
+   "name": "Mayotte",
+   "call": "112",
+   "police": "112",
+   "fire": "112",
+   "also112": false
+  },
+  "ZA": {
+   "name": "South Africa",
+   "call": "10177",
+   "police": "10111",
+   "fire": "10177",
+   "also112": true
+  },
+  "ZM": {
+   "name": "Zambia",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": true
+  },
+  "ZW": {
+   "name": "Zimbabwe",
+   "call": "999",
+   "police": "999",
+   "fire": "999",
+   "also112": true
+  }
+ }
+}

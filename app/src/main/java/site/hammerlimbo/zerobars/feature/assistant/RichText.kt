@@ -33,7 +33,12 @@ object RichText {
         fun flush() { if (para.isNotBlank()) out += Block.Para(para.toString().trim()); para.clear() }
         for (raw in text.lines()) {
             val line = raw.trimEnd().replace(Regex("^#{1,6}\\s+"), "")
-            BULLET.find(line)?.let { flush(); out += Block.Bullet("•", it.groupValues[2]); return@let } ?: NUMBER.find(line)?.let {
+            BULLET.find(line)?.let { m ->
+                flush()
+                // Some answers put several items on one line ("- a - b - c"): split them.
+                m.groupValues[2].split(Regex("""\s+[-•*]\s+(?=\p{Lu})""")).forEach { out += Block.Bullet("•", it.trim()) }
+                return@let
+            } ?: NUMBER.find(line)?.let {
                 flush(); out += Block.Bullet(it.groupValues[1], it.groupValues[2])
             } ?: if (line.isBlank()) flush() else { if (para.isNotEmpty()) para.append(' '); para.append(line.trim()) }
         }

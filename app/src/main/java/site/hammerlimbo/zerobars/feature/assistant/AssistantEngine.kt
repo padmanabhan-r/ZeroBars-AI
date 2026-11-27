@@ -92,8 +92,10 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
         val results = mutableListOf<String>()
         val cards = mutableListOf<ToolUse>()
         var latency = 0L
+        val seen = mutableSetOf<String>()
+        var forceFinal = false
         for (round in 0..MAX_TOOL_CALLS) {
-            val last = round == MAX_TOOL_CALLS
+            val last = round == MAX_TOOL_CALLS || forceFinal
             val prompt = AssistantPrompt.build(history, text, memory, results, onDevice, finalRound = last, mode = mode, pack = pack, memo = memo)
             onProgress(Progress.Thinking(onDevice))
             val r = c.ai.stream(AiUse.Assistant, prompt, inference) { partial ->
@@ -105,6 +107,8 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
                 val words = if (ToolCalls.parse(r.text) != null) "I couldn't finish that. Try asking another way." else AssistantPrompt.clean(r.text)
                 return Answer(words, r.served, latency, cards, if (r.served == Served.CLOUD) AssistantPrompt.memo(r.text) else "")
             }
+            // The same call twice (a model repeating itself) runs once; then it must answer in words.
+            if (!seen.add(call.tool.id + call.args.toString())) { forceFinal = true; continue }
             onProgress(Progress.UsingTool(call.tool.label))
             val o = runner.run(call, onDevice, mode)
             results += "${call.tool.id}: ${o.result}"

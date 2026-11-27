@@ -50,7 +50,7 @@ enum class ChatMode(
         "field", "Field work", R.drawable.ic_engineering, R.drawable.ic_engineering_fill,
         "The manual, answered offline.",
         "For field technicians: import your equipment manuals and ask about them on site with no signal. Every answer cites the page it came from.",
-        listOf("How do I start the generator?", "What does it say about grounding?", "What maintenance is due after 100 hours?", "Troubleshoot: engine won't start"),
+        listOf("How do I set up the hypochlorination unit?", "What changes in freezing weather?", "How do I prepare the hoses for storage?", "What are the safety warnings for the pump engine?"),
         "The user is a field technician, often with no signal. For any question about equipment, call manual first and answer only from the passages it returns, citing pages like (p. 12). If the manuals don't cover it, say so plainly. Never guess a torque value, rating, part number or safety limit.",
         BASE + Tool.Manual,
     );

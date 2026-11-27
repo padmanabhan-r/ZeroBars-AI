@@ -10,7 +10,7 @@ import site.hammerlimbo.zerobars.core.trip.LatLon
 import site.hammerlimbo.zerobars.core.trip.SavedTrip
 
 @Serializable
-data class CountryNumbers(val name: String = "", val call: String, val police: String = "", val fire: String = "", val also112: Boolean = false)
+data class CountryNumbers(val name: String = "", val call: String, val police: String? = null, val fire: String? = null, val also112: Boolean = false)
 
 @Serializable
 private data class NumbersFile(val source: String = "", val countries: Map<String, CountryNumbers> = emptyMap())

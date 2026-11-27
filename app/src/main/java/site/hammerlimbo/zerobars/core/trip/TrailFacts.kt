@@ -24,6 +24,7 @@ data class TrailFacts(
 
     companion object {
         const val OFF_ROUTE_M = 50.0
+        const val NEAR_START_M = 150.0
         /** A walking pace for the way back, with a safety margin before sunset. Stated as an estimate. */
         const val PACE_KMH = 3.0
         const val MARGIN_MIN = 15L
@@ -39,7 +40,9 @@ data class TrailFacts(
                 walkedM = snap.alongM,
                 backM = back,
                 aheadM = (total - snap.alongM).coerceAtLeast(0.0),
-                offRouteM = snap.offM,
+                // At the car park or the very start, the mapped line can begin 50+ m away: that is not "off the trail".
+                offRouteM = if (Geo.metres(at, LatLon(trip.pack.trailhead.lat, trip.pack.trailhead.lon)) < NEAR_START_M ||
+                    (trip.trail.isNotEmpty() && Geo.metres(at, trip.trail.first()) < NEAR_START_M)) 0.0 else snap.offM,
                 nearestWater = water,
                 nearestBailout = bail,
                 turnBackBy = sunset?.minusSeconds((backMinutes + MARGIN_MIN) * 60),

@@ -45,5 +45,9 @@ class TripTest {
         val brockton = Geo.snap(LatLon(49.38138, -122.94211), t.trail)
         assertEquals(1.84, brockton.alongM / 1000, 0.05)
         assertTrue(t.hazardStretch.size > 1)
+        // At the upper car park the app says you're on the trail, not off it (Paddy's phone test, 27 Nov).
+        assertTrue(!TrailFacts.compute(t, LatLon(49.36751, -122.94921), null).offRoute)
+        // 400 m west of Brockton Point is off the trail.
+        assertTrue(TrailFacts.compute(t, LatLon(49.38100, -122.94800), null).offRoute)
     }
 }

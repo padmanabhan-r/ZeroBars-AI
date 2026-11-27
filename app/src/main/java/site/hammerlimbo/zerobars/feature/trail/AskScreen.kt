@@ -211,7 +211,7 @@ fun AskScreen(container: AppContainer, online: Boolean, openTriage: () -> Unit =
                         site.hammerlimbo.zerobars.core.design.ZbButton("Start triage", { openTriage() }, style = site.hammerlimbo.zerobars.core.design.ZbButtonStyle.Alarm, icon = R.drawable.ic_medical_services_fill)
                     }
                 }
-                if (pending != null) item("pending") { Column { Question(pending!!); Spacer(Modifier.size(12.dp)); Thinking() } }
+                if (pending != null) item("pending") { Column { Question(pending!!); Spacer(Modifier.size(12.dp)); Thinking(container.ai.status.value == site.hammerlimbo.zerobars.core.ai.DeviceStatus.AVAILABLE) } }
                 items(entries.reversed(), key = { it.id }) { e -> Turn(e, trip) }
             }
         }
@@ -340,9 +340,9 @@ private fun RecheckedCard(e: Entry, trip: SavedTrip) {
 }
 
 @Composable
-private fun Thinking() {
+private fun Thinking(onPhone: Boolean) {
     val p = LocalZb.current
-    Stamp("Thinking on this phone…", color = p.ink2)
+    Stamp(if (onPhone) "Thinking on this phone…" else "Asking online…", color = p.ink2)
 }
 
 @Composable

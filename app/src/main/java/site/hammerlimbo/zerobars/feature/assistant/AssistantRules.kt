@@ -69,7 +69,7 @@ object MemoryRules {
         data class Forget(val what: String) : Command
     }
 
-    private val REMEMBER = Regex("""^\s*(?:please\s+)?(?:can you\s+|could you\s+)?remember(?:\s+that)?\s*[:,]?\s+(.+?)\s*[.!]?\s*$""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+    private val REMEMBER = Regex("""^\s*(?:(?:also|and|ok|okay|oh|hey|please|so)[,\s]+)*(?:can you\s+|could you\s+)?remember(?:\s+that)?\s*[:,]?\s+(.+?)\s*[.!]?\s*$""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
     private val NAME = Regex("""\b(my name is|i am called|i'm called|call me)\s+([\p{L}][\p{L}' -]{0,38}[\p{L}])""", RegexOption.IGNORE_CASE)
     private val FORGET = Regex("""^\s*(?:please\s+)?forget(?:\s+(?:that|about))?\s+(.+?)\s*[.!]?\s*$""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
     private val STOP = setOf("about", "that", "what", "this", "from", "with", "have", "your", "everything")

@@ -99,4 +99,12 @@ class AssistantTest {
         assertEquals("How do I cook rice on a camp stove?", AssistantStore.titleFrom("How do I cook rice on a camp stove?"))
         assertTrue(AssistantStore.titleFrom("a ".repeat(60)).length <= 40)
     }
+
+    @Test fun phoneTestFixes() {
+        // Several items on one line, as the cloud model wrote the rice answer.
+        val b = RichText.blocks("- Use one cup of rice. - Bring the water to a boil. - Cover and simmer.")
+        assertEquals(3, b.size)
+        // "Also remember…" is caught by code, not left to the model.
+        assertEquals(MemoryRules.Command.Remember("I am a vegetarian"), MemoryRules.command("Also remember that I am a vegetarian"))
+    }
 }
