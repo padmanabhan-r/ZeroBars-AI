@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="gallery.css"><style>
+.top { position: absolute; left: 90px; top: 70px; right: 90px; display: flex; justify-content: space-between; align-items: flex-end; }
+.top h1 { font-size: 58px; margin-top: 10px; }
+.row { position: absolute; left: 90px; right: 90px; top: 270px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; }
+.step .cap { display: flex; gap: 12px; align-items: flex-start; font-size: 22px; line-height: 1.3; min-height: 86px; }
+.step .cap b { display: block; font-size: 24px; }
+.step .phone { height: 600px; margin-top: 12px; border-radius: 26px; }
+.step.red .num { background: #B93A26; }
+.note { position: absolute; right: 90px; top: 92px; font-size: 21px; color: #46524B; text-align: right; line-height: 1.35; max-width: 470px; }
+</style></head><body><div class="page">
+<div class="top"><div><div class="mark"><svg width="38" height="33" viewBox="0 0 30 26"><g fill="none" stroke="#1B4332" stroke-width="1.8"><rect x="1.5" y="17" width="5" height="7.5" rx="1"/><rect x="9" y="12" width="5" height="12.5" rx="1"/><rect x="16.5" y="7" width="5" height="17.5" rx="1"/><rect x="24" y="1.5" width="4.5" height="23" rx="1"/></g></svg><b>ZeroBars <em>AI</em></b></div><div class="kicker" style="margin-top:26px">Trail mode</div><h1>Someone's hurt. No bars.</h1></div></div>
+<div class="note">Every first-aid step is quoted word for word from the IFRC Guidelines. The AI only reads your words to pick where to start, on the phone.</div>
+<div class="row">
+  <div class="step"><div class="cap"><span class="num">1</span><span><b>Say what happened</b>One question at a time.</span></div><div class="phone"><img src="../screens/2-triage-question.jpg"></div></div>
+  <div class="step red"><div class="cap"><span class="num">2</span><span><b>Do this now</b>How urgent, in words and steps.</span></div><div class="phone"><img src="../screens/3-triage-result.jpg"></div></div>
+  <div class="step"><div class="cap"><span class="num">3</span><span><b>Send an SOS</b>Your exact spot, 160 characters.</span></div><div class="phone"><img src="../screens/4-sos.jpg"></div></div>
+  <div class="step"><div class="cap"><span class="num">4</span><span><b>Re-checked online</b>When the signal comes back.</span></div><div class="phone"><img src="../screens/6-ask.jpg"></div></div>
+</div>
+</div></body></html>
