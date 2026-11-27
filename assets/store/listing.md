@@ -8,13 +8,17 @@ ZeroBars AI
 
 ## Short description
 
-Triage, an SOS text and an offline trail map that work with no signal.
+An AI assistant and first-aid guide that keep working with no signal.
 
 ## Full description
 
-Something has gone wrong out here, and your phone shows no bars. What now?
+Most AI apps stop the moment you lose signal. ZeroBars AI keeps working. It runs Gemini on your phone, so it answers at zero bars, and uses Gemini in the cloud when you're back in range. Every answer says where it was made: "On this phone" or "Checked online".
 
-ZeroBars AI is built for that moment. It starts with the trail.
+ASSISTANT MODE
+A chat assistant with memory. Ask how to cook rice on a camp stove, convert a recipe, or when the sun sets. It can set a timer, turn on the flashlight, check your trail and remember what you tell it, all with no signal. Online it can also check live weather and look things up. Pick Auto, Online or On this phone; Auto chooses for you.
+
+TRAIL MODE
+For when something goes wrong outdoors and your phone shows no bars.
 
 TRIAGE, ON THIS PHONE
 Say what happened in your own words, or pick from the list. Triage asks one question at a time, with big answers you can tap with gloves on, and shows how urgent it is. The first-aid steps are quoted word for word from the IFRC International First Aid, Resuscitation and Education Guidelines. The AI on your phone only reads your words to choose where to start. It never writes medical instructions and it never lowers the urgency. Triage never leaves the phone.
@@ -31,8 +35,8 @@ Before you go, a trip pack saves the trail, an offline map with contour lines, w
 • Sunset, distances and the time to turn back are worked out on the phone.
 • Ask questions about the trail and get short answers on the phone.
 
-EVERY ANSWER SAYS WHERE IT WAS MADE
-"On this phone" or "Checked online". Your location stays on your phone, except inside an SOS text you send yourself.
+YOUR DATA
+Chats, memory and trip packs stay on your phone. Your exact location leaves it only inside an SOS text you send yourself.
 
 Built with Firebase AI Logic: Gemini Nano on the phone first, Gemini in the cloud when the phone can't answer.
 

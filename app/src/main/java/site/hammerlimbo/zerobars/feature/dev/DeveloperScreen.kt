@@ -67,8 +67,13 @@ fun DeveloperScreen(container: AppContainer, online: Boolean, onBack: () -> Unit
             Fact("On-device model", statusWords(status, bytes))
             Fact("On-device model name", modelName ?: "not reported")
             Fact("Cloud model", ai.cloudModelName)
+            val appCheck by site.hammerlimbo.zerobars.AppCheckStatus.state.collectAsStateWithLifecycle()
+            Fact("App Check", appCheck)
+            val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as site.hammerlimbo.zerobars.ZeroBarsApp
+            androidx.compose.material3.TextButton(onClick = { app.refreshAppCheck() }) { Text("Check App Check again") }
             Fact("Privacy policy", "zerobars-ai.web.app/privacy")
-            Fact("Online answers used today", "${container.budget.usedToday()} of 40")
+            Fact("Online answers used today", "Trail ${container.budget.usedToday()} of 40 · Assistant ${container.assistant.budget.usedToday()} of 60")
+            Fact("Version", "${site.hammerlimbo.zerobars.BuildConfig.VERSION_NAME} (${site.hammerlimbo.zerobars.BuildConfig.VERSION_CODE})")
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Use the preview on-device model", style = MaterialTheme.typography.bodyLarge, color = p.ink)

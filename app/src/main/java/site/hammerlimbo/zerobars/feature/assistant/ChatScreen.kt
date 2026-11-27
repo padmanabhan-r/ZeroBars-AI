@@ -74,13 +74,6 @@ import java.util.UUID
 
 private val HHMM = DateTimeFormatter.ofPattern("HH:mm", Locale.UK)
 
-/** Starters that work with no signal; the first is the camp-cooking question from the film. */
-val STARTERS = listOf(
-    "How do I cook rice on a camp stove?",
-    "Set a 12 minute timer for the rice",
-    "When is sunset here?",
-    "Convert 350 °F to °C",
-)
 
 @Composable
 fun ChatScreen(
@@ -91,6 +84,9 @@ fun ChatScreen(
     openSos: () -> Unit,
     dialEmergency: () -> Unit,
     openMemory: () -> Unit,
+    mode: ChatMode = ChatMode.Assistant,
+    openGuide: (String) -> Unit = {},
+    openStatus: () -> Unit = {},
 ) {
     val p = LocalZb.current
     val engine = container.assistant
@@ -118,7 +114,7 @@ fun ChatScreen(
         draft = ""; problem = null
         progress = Progress.Thinking(route == Route.Device)
         scope.launch {
-            try { engine.send(id, t) { progress = it } }
+            try { engine.send(id, t, chat?.mode?.let { ChatMode.of(it) } ?: mode) { progress = it } }
             catch (e: Unanswerable) { problem = e.words }
             finally { progress = null }
         }
@@ -127,21 +123,17 @@ fun ChatScreen(
     Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding().imePadding()) {
         ZbTopBar(
             title = chat?.title ?: "New chat", online = online, onBack = onBack,
-            subtitle = "Assistant", trailing = { ModelPicker(choice, route, online, device, engine) { container.prefs.setAssistantModel(it) } },
+            subtitle = (chat?.mode?.let { ChatMode.of(it) } ?: mode).title + " mode", trailing = { ModelPicker(choice, route, online, device, engine) { container.prefs.setAssistantModel(it) } },
         )
         Hairline()
         Box(Modifier.weight(1f)) {
             if (messages.isEmpty() && progress == null) {
                 Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp)) {
-                    Text("Ask anything.", style = MaterialTheme.typography.headlineMedium, color = p.ink)
+                    Text(mode.headline, style = MaterialTheme.typography.headlineMedium, color = p.ink)
                     Spacer(Modifier.height(6.dp))
-                    Text(
-                        "With signal, answers come online. With none, they're made on this phone. It can also do the sums, " +
-                            "set timers, check sunset and your trail, and remember what you tell it.",
-                        style = MaterialTheme.typography.bodyLarge, color = p.ink2,
-                    )
+                    Text(mode.intro, style = MaterialTheme.typography.bodyLarge, color = p.ink2)
                     Spacer(Modifier.height(18.dp))
-                    STARTERS.forEach { s ->
+                    mode.starters.forEach { s ->
                         Surface(
                             onClick = { send(s) }, shape = RoundedCornerShape(12.dp), color = p.paper,
                             border = BorderStroke(1.5.dp, p.rule), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).heightIn(min = 56.dp),
@@ -153,7 +145,8 @@ fun ChatScreen(
                     }
                 }
             }
-            LazyColumn(
+            // The list is drawn only once there is something in it: an empty list on top of the starters swallowed their taps.
+            if (messages.isNotEmpty() || progress != null || problem != null) LazyColumn(
                 state = list, reverseLayout = true, modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.Bottom),
@@ -162,7 +155,7 @@ fun ChatScreen(
                 progress?.let { pr -> item("progress") { Pending(pr) } }
                 items(messages.reversed(), key = { it.id }) { m ->
                     if (m.role == "user") UserTurn(m, openTriage, dialEmergency, container.emergencyNumber)
-                    else AssistantTurn(m, openTriage, openSos, openMemory) { scope.launch { engine.askAgainOnline(id, m.id) } }
+                    else AssistantTurn(m, openTriage, openSos, openMemory, openGuide, openStatus) { scope.launch { engine.askAgainOnline(id, m.id) } }
                 }
             }
         }
@@ -269,11 +262,11 @@ private fun UserTurn(m: ChatMessage, openTriage: () -> Unit, dial: () -> Unit, n
 }
 
 @Composable
-private fun AssistantTurn(m: ChatMessage, openTriage: () -> Unit, openSos: () -> Unit, openMemory: () -> Unit, askOnline: () -> Unit) {
+private fun AssistantTurn(m: ChatMessage, openTriage: () -> Unit, openSos: () -> Unit, openMemory: () -> Unit, openGuide: (String) -> Unit, openStatus: () -> Unit, askOnline: () -> Unit) {
     val p = LocalZb.current
     val ctx = LocalContext.current
     Column(Modifier.fillMaxWidth().animateContentSize()) {
-        m.tools.forEach { t -> ToolCard(t, openTriage, openSos, openMemory) }
+        m.tools.forEach { t -> ToolCard(t, openTriage, openSos, openMemory, openGuide, openStatus) }
         if (m.tools.isNotEmpty()) Spacer(Modifier.height(8.dp))
         RichTextView(m.text, p.ink)
         Spacer(Modifier.height(8.dp))
@@ -307,11 +300,13 @@ private fun AssistantTurn(m: ChatMessage, openTriage: () -> Unit, openSos: () ->
 }
 
 @Composable
-private fun ToolCard(t: ToolUse, openTriage: () -> Unit, openSos: () -> Unit, openMemory: () -> Unit) {
+private fun ToolCard(t: ToolUse, openTriage: () -> Unit, openSos: () -> Unit, openMemory: () -> Unit, openGuide: (String) -> Unit, openStatus: () -> Unit) {
     val p = LocalZb.current
-    when (t.link) {
-        "triage" -> { ZbButton("Start triage", openTriage, Modifier.fillMaxWidth().padding(bottom = 6.dp), ZbButtonStyle.Alarm, R.drawable.ic_medical_services_fill); return }
-        "sos" -> { ZbButton("Draft an SOS text", openSos, Modifier.fillMaxWidth().padding(bottom = 6.dp), ZbButtonStyle.Line, R.drawable.ic_sms); return }
+    when {
+        t.link == "triage" -> { ZbButton("Start triage", openTriage, Modifier.fillMaxWidth().padding(bottom = 6.dp), ZbButtonStyle.Alarm, R.drawable.ic_medical_services_fill); return }
+        t.link == "sos" -> { ZbButton("Draft an SOS text", openSos, Modifier.fillMaxWidth().padding(bottom = 6.dp), ZbButtonStyle.Line, R.drawable.ic_sms); return }
+        t.link == "status" -> { ZbButton("Send an \"I'm safe\" text", openStatus, Modifier.fillMaxWidth().padding(bottom = 6.dp), ZbButtonStyle.Primary, R.drawable.ic_sms); return }
+        t.link.startsWith("guide:") -> { ZbButton(t.summary, { openGuide(t.link.removePrefix("guide:")) }, Modifier.fillMaxWidth().padding(bottom = 6.dp), ZbButtonStyle.Line, R.drawable.ic_warning); return }
     }
     val tool = Tool.byId(t.tool)
     val icon = when (tool) {
@@ -319,6 +314,7 @@ private fun ToolCard(t: ToolUse, openTriage: () -> Unit, openSos: () -> Unit, op
         Tool.Location -> R.drawable.ic_my_location; Tool.Battery -> R.drawable.ic_battery_3_bar; Tool.Trip -> R.drawable.ic_hiking
         Tool.Weather -> R.drawable.ic_thermostat; Tool.Remember -> R.drawable.ic_psychology; Tool.Flashlight -> R.drawable.ic_emergency
         Tool.Wiki, Tool.Search -> R.drawable.ic_cloud
+        Tool.ZoneTime -> R.drawable.ic_schedule; Tool.QueueTask -> R.drawable.ic_flight; Tool.Manual -> R.drawable.ic_engineering
         else -> R.drawable.ic_check_circle
     }
     Surface(

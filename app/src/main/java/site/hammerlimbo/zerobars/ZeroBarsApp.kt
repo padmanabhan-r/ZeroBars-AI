@@ -25,10 +25,25 @@ class ZeroBarsApp : Application() {
             if (BuildConfig.APP_CHECK_DEBUG) DebugAppCheckProviderFactory.getInstance()
             else PlayIntegrityAppCheckProviderFactory.getInstance(),
         )
-        if (BuildConfig.APP_CHECK_DEBUG) {
-            appCheck.getAppCheckToken(false)
-                .addOnSuccessListener { Log.i("ZeroBarsAppCheck", "App Check token issued") }
-                .addOnFailureListener { Log.w("ZeroBarsAppCheck", "App Check token refused: ${it.message}") }
-        }
+        refreshAppCheck()
+    }
+
+    /** Asks for a token now, so Developer details can show whether this copy passes App Check, and why not. */
+    fun refreshAppCheck() {
+        if (FirebaseApp.getApps(this).isEmpty()) return
+        val provider = if (BuildConfig.APP_CHECK_DEBUG) "debug provider" else "Play Integrity"
+        AppCheckStatus.state.value = "Checking ($provider)…"
+        FirebaseAppCheck.getInstance().getAppCheckToken(false)
+            .addOnSuccessListener {
+                AppCheckStatus.state.value = "Passed ($provider)"
+                Log.i("ZeroBarsAppCheck", "App Check token issued")
+            }
+            .addOnFailureListener {
+                AppCheckStatus.state.value = "Refused ($provider): ${it.message?.take(240)}"
+                Log.w("ZeroBarsAppCheck", "App Check token refused: ${it.message}")
+            }
     }
 }
+
+/** The last App Check result, in words, for Developer details. */
+object AppCheckStatus { val state = kotlinx.coroutines.flow.MutableStateFlow("Not checked yet") }

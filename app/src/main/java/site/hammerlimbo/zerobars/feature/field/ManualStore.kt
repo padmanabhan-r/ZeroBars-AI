@@ -30,7 +30,7 @@ data class Manual(
 data class Passage(val page: Int, val text: String)
 
 /**
- * Equipment manuals for Remote Work mode, imported once and searched on the phone with no signal. Text comes out of
+ * Equipment manuals for Field work mode, imported once and searched on the phone with no signal. Text comes out of
  * the PDF on the phone; passages are found by BM25 keyword search, so answers can cite the page they came from.
  */
 class ManualStore(private val context: Context) {
@@ -70,6 +70,15 @@ class ManualStore(private val context: Context) {
         }
         require(pages.any { it.isNotBlank() }) { "No text found in this file." }
         save(fallbackTitle.substringBeforeLast('.').replace('_', ' ').take(80), pages)
+    }
+
+    /** Downloads a manual (the sample one) and reads it on the phone. */
+    suspend fun importUrl(url: String, title: String): Manual = withContext(Dispatchers.IO) {
+        val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+        conn.setRequestProperty("User-Agent", "ZeroBarsAI/0.2 (+https://zerobars-ai.web.app)")
+        conn.connectTimeout = 10_000; conn.readTimeout = 60_000
+        val pages = try { conn.inputStream.use { extractPdf(it) } } finally { conn.disconnect() }
+        save(title, pages)
     }
 
     private fun extractPdf(input: InputStream): List<String> {
@@ -116,7 +125,7 @@ class ManualStore(private val context: Context) {
         return Search.rank(query, all.map { it.second.text }).take(k).filter { it.second > 0 }.map { (i, score) -> Triple(all[i].first, all[i].second, score) }
     }
 
-    /** What every manual covers, as written online at import: the "pack" Remote Work mode carries offline. */
+    /** What every manual covers, as written online at import: the "pack" Field work mode carries offline. */
     fun digests(): String = _manuals.value.joinToString("\n") { m ->
         "Manual \"${m.title}\" (${m.pages} pages)" + if (m.digest.isNotBlank()) ": ${m.digest}" else "."
     }

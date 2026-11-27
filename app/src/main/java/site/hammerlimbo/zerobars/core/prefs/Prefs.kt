@@ -38,9 +38,14 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("onboarded", false)
         set(v) { sp.edit().putBoolean("onboarded", v).apply() }
 
-    /** The Home tab picked last: "trail" or "assistant". */
+    /** Who the "I'm safe" text goes to. Stored only on this phone. */
+    var statusNumbers: String
+        get() = sp.getString("status_numbers", "").orEmpty()
+        set(v) { sp.edit().putString("status_numbers", v).apply() }
+
+    /** The mode picked last; Assistant is the default (Paddy, 27 Nov). */
     var homeTab: String
-        get() = sp.getString("home_tab", "trail").orEmpty()
+        get() = sp.getString("home_tab", "assistant").orEmpty()
         set(v) { sp.edit().putString("home_tab", v).apply() }
 
     private val _model = MutableStateFlow(
@@ -53,5 +58,5 @@ class Prefs(context: Context) {
 
     enum class ModelChoice { Auto, Cloud, Device }
 
-    enum class Mode(val title: String) { Flight("Flight"), Disaster("Disaster"), RemoteWork("Remote work") }
+    enum class Mode(val title: String) { Flight("Flight"), Disaster("Disaster"), RemoteWork("Field work") }
 }

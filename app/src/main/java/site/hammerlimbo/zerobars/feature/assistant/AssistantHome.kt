@@ -59,12 +59,19 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Home's Assistant tab: where answers will come from right now, a new chat, recent chats and memory. */
+/** Home's tab for a chat mode: where answers will come from now, the mode's own panel, a new chat, recent chats and memory. */
 @Composable
-fun AssistantHome(container: AppContainer, openChat: (String?) -> Unit, openMemory: () -> Unit) {
+fun AssistantHome(
+    container: AppContainer,
+    openChat: (String?) -> Unit,
+    openMemory: () -> Unit,
+    mode: ChatMode = ChatMode.Assistant,
+    extra: (@Composable () -> Unit)? = null,
+) {
     val p = LocalZb.current
     val engine = container.assistant
-    val chats by engine.store.chats.collectAsStateWithLifecycle()
+    val all by engine.store.chats.collectAsStateWithLifecycle()
+    val chats = all.filter { it.mode == mode.key }
     val memory by engine.store.memory.collectAsStateWithLifecycle()
     val online by container.connectivity.online.collectAsStateWithLifecycle()
     val device by container.ai.status.collectAsStateWithLifecycle()
@@ -73,17 +80,14 @@ fun AssistantHome(container: AppContainer, openChat: (String?) -> Unit, openMemo
     val scope = rememberCoroutineScope()
 
     Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) {
-        Text("Ask anything, even at zero bars.", style = MaterialTheme.typography.displaySmall, color = p.ink)
+        Text(mode.headline, style = MaterialTheme.typography.displaySmall, color = p.ink)
         Spacer(Modifier.height(10.dp))
-        Text(
-            "A chat assistant that remembers what you tell it, does the sums, sets timers and knows your trail. " +
-                "With signal it answers online; with none, on this phone.",
-            style = MaterialTheme.typography.bodyLarge, color = p.ink2,
-        )
+        Text(mode.intro, style = MaterialTheme.typography.bodyLarge, color = p.ink2)
         Spacer(Modifier.height(14.dp))
         RouteBand(route)
         Spacer(Modifier.height(14.dp))
-        ZbButton("New chat", { openChat(null) }, style = ZbButtonStyle.Primary, icon = R.drawable.ic_edit_square, height = 64.dp)
+        if (extra != null) { extra(); Spacer(Modifier.height(14.dp)) }
+        ZbButton(if (mode == ChatMode.Assistant) "New chat" else "New ${mode.title.lowercase()} chat", { openChat(null) }, style = ZbButtonStyle.Primary, icon = R.drawable.ic_edit_square, height = 64.dp)
         Spacer(Modifier.height(10.dp))
         Surface(
             onClick = openMemory, shape = RoundedCornerShape(12.dp), color = p.paper, border = BorderStroke(1.5.dp, p.ink3),

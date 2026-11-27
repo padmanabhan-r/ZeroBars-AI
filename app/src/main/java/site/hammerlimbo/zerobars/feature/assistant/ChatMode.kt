@@ -47,7 +47,7 @@ enum class ChatMode(
         BASE + Tool.OpenGuide + Tool.StatusText,
     ),
     Field(
-        "field", "Remote work", R.drawable.ic_engineering, R.drawable.ic_engineering_fill,
+        "field", "Field work", R.drawable.ic_engineering, R.drawable.ic_engineering_fill,
         "The manual, answered offline.",
         "For field technicians: import your equipment manuals and ask about them on site with no signal. Every answer cites the page it came from.",
         listOf("How do I start the generator?", "What does it say about grounding?", "What maintenance is due after 100 hours?", "Troubleshoot: engine won't start"),

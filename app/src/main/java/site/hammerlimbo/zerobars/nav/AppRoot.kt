@@ -29,7 +29,9 @@ import site.hammerlimbo.zerobars.feature.trail.TrailTab
 
 @Serializable object HomeRoute
 @Serializable data class TrailRoute(val tab: String = TrailTab.Trips.name)
-@Serializable data class ChatRoute(val chatId: String = "")
+@Serializable data class ChatRoute(val chatId: String = "", val mode: String = "assistant")
+@Serializable data class GuideRoute(val id: String)
+@Serializable object StatusRoute
 @Serializable object MemoryRoute
 
 @Composable
@@ -50,18 +52,31 @@ fun AppRoot(container: AppContainer, showIntro: Boolean) {
                     dialEmergency = dial,
                     openChat = { id -> nav.navigate(ChatRoute(id.orEmpty())) },
                     openMemory = { nav.navigate(MemoryRoute) },
+                    openModeChat = { id, mode -> nav.navigate(ChatRoute(id.orEmpty(), mode)) },
+                    openGuide = { nav.navigate(GuideRoute(it)) },
+                    openStatus = { nav.navigate(StatusRoute) },
                 )
             }
             composable<ChatRoute> { entry ->
+                val r = entry.toRoute<ChatRoute>()
                 site.hammerlimbo.zerobars.feature.assistant.ChatScreen(
                     container = container,
-                    chatId = entry.toRoute<ChatRoute>().chatId,
+                    chatId = r.chatId,
+                    mode = site.hammerlimbo.zerobars.feature.assistant.ChatMode.of(r.mode),
+                    openGuide = { nav.navigate(GuideRoute(it)) },
+                    openStatus = { nav.navigate(StatusRoute) },
                     onBack = { nav.popBackStack() },
                     openTriage = { nav.navigate(TrailRoute(TrailTab.Triage.name)) },
                     openSos = { nav.navigate(TrailRoute(TrailTab.Sos.name)) },
                     dialEmergency = dial,
                     openMemory = { nav.navigate(MemoryRoute) },
                 )
+            }
+            composable<GuideRoute> { entry ->
+                site.hammerlimbo.zerobars.feature.assistant.GuideScreen(container, entry.toRoute<GuideRoute>().id, onBack = { nav.popBackStack() }, dialEmergency = dial)
+            }
+            composable<StatusRoute> {
+                site.hammerlimbo.zerobars.feature.assistant.StatusScreen(container, onBack = { nav.popBackStack() })
             }
             composable<MemoryRoute> {
                 site.hammerlimbo.zerobars.feature.assistant.MemoryScreen(container, onBack = { nav.popBackStack() })

@@ -174,6 +174,20 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
         return pack
     }
 
+    /**
+     * When a manual is imported with signal, the cloud reads its opening pages and writes a short digest (what it
+     * covers, which pages hold what). The on-device model carries that digest offline. Without signal, nothing
+     * happens: search still works, the digest is just missing.
+     */
+    suspend fun digestManual(id: String) {
+        if (!c.connectivity.online.value || !budget.tryTake()) return
+        val m = c.manuals.manuals.value.firstOrNull { it.id == id } ?: return
+        val prompt = "Here are the opening pages of the equipment manual \"${m.title}\". In at most 500 characters, say what the " +
+            "equipment is and which pages cover operation, maintenance, troubleshooting and safety. Use only what the pages say.\n\n" + c.manuals.opening(id)
+        runCatching { c.ai.generate(AiUse.Assistant, prompt, mode = InferenceMode.ONLY_IN_CLOUD, countBudget = false) }
+            .onSuccess { c.manuals.setDigest(id, AssistantPrompt.clean(it.text)) }
+    }
+
     /** Saves a landing-queue task and makes sure it runs as soon as there is a network. */
     suspend fun queue(task: LandingTask) {
         store.addTask(task)

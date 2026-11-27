@@ -105,18 +105,20 @@ fun LogoIntro(onDone: () -> Unit) {
     val fall = CubicBezierEasing(0.55f, 0f, 0.75f, 0.2f)
     LaunchedEffect(Unit) {
         if (!still) {
-            delay(120)
+            // Paced so each bar can be seen going (Paddy, 27 Nov: the first version was too fast to read).
+            delay(450)
             (3 downTo 0).map { i ->
                 async {
-                    delay((3 - i) * 120L)
+                    delay((3 - i) * 280L)
                     awaitAll(
-                        async { drops[i].animateTo(1f, tween(260, easing = fall)) },
-                        async { fills[i].animateTo(0f, tween(260, easing = fall)) },
+                        async { drops[i].animateTo(1f, tween(420, easing = fall)) },
+                        async { fills[i].animateTo(0f, tween(420, easing = fall)) },
                     )
                 }
             }.awaitAll()
-            word.animateTo(1f, tween(320, easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)))
-            delay(380)
+            delay(200)
+            word.animateTo(1f, tween(650, easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)))
+            delay(900)
         } else {
             delay(500)
         }

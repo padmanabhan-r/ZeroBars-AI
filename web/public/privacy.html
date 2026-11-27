@@ -5,16 +5,17 @@
 <body><main>
 <header><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><g fill="none" stroke="#1B4332" stroke-width="2.2"><rect x="1.5" y="17" width="5" height="7.5" rx="1"/><rect x="9" y="12" width="5" height="12.5" rx="1"/><rect x="16.5" y="7" width="5" height="17.5" rx="1"/><rect x="24" y="1.5" width="4.5" height="23" rx="1"/></g></svg><a href="/">ZeroBars <em>AI</em></a></header>
 <h1>Privacy policy</h1>
-<p class="meta">Last updated 27 November 2026. Applies to the ZeroBars AI app for Android (package site.hammerlimbo.zerobars), published by HammerLimbo.</p>
+<p class="meta">Last updated 27 November 2026 (Assistant, Flight, Disaster and Field work modes). Applies to the ZeroBars AI app for Android (package site.hammerlimbo.zerobars), published by HammerLimbo.</p>
 
-<p class="note">Short version: there is no account, no ads and no tracking. Most of what you do stays on your phone. A question goes online only when your phone cannot answer it itself, or to re-check an answer the phone was unsure about. Your exact location leaves the phone only inside an SOS text that you send yourself.</p>
+<p class="note">Short version: there is no account, no ads and no tracking. Your chats, memory and trips are stored only on your phone. Triage and SOS never go online. In the chat modes, "Auto" answers online when you have signal and on the phone when you don't; choose "On this phone" and nothing you type goes online. Your exact location leaves the phone only inside an SOS or "I'm safe" text that you send yourself.</p>
 
 <h2>What stays on your phone</h2>
 <ul>
-<li><b>Your location.</b> GPS is used only while the app is open, to show where you are on the map, to tell you if you are off the trail, and to put your coordinates in an SOS draft. It is never sent anywhere by the app.</li>
+<li><b>Your exact location.</b> GPS is used only while the app is open: for the map, the off-trail warning, the coordinates in an SOS or "I'm safe" text, and the assistant's location and sun-time tools when it answers on the phone. Your exact coordinates are never sent anywhere by the app; online answers get them rounded to about 1 km (see below).</li>
 <li><b>Triage.</b> What you type about an injury, and every triage answer, are read and decided on the phone. They are never sent online.</li>
 <li><b>SOS drafts.</b> Written on the phone. The app never sends a message: it opens your own Messages app, and you choose whether to press send.</li>
-<li><b>Your trip packs, questions, answers and log</b>, and the emergency contact number you enter, are saved in the app's private storage on your phone. Uninstalling the app deletes them.</li>
+<li><b>Your chats, memory, landing queue, imported manuals, trip packs, questions, answers and log</b>, and the phone numbers you enter, are saved in the app's private storage on your phone. Uninstalling the app deletes them.</li>
+<li><b>Answers made on the phone.</b> In every mode, when the assistant answers "On this phone", your message never leaves the phone. You can fix the assistant to "On this phone" so nothing you type goes online.</li>
 </ul>
 
 <h2>What goes online, and why</h2>
@@ -24,6 +25,11 @@
 <tr><td>You take a "What's this?" photo of a plant, an animal or the ground and your phone has no on-device AI model</td><td>That one photo and your question about it</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
 <tr><td>An answer the phone was unsure about, or one about safety, is re-checked once you have signal</td><td>The same question, context and photo (if there was one) as above</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
 <tr><td>You plan a trip while online</td><td>The place name you search for, the area of the trip rounded to about 1 km, and public map, elevation and weather data for it</td><td>Google's Gemini models through Firebase AI Logic; OpenStreetMap (Nominatim and the Overpass API); Open-Meteo; Open Topo Data</td></tr>
+<tr><td>You chat in Assistant, Flight, Disaster or Field work mode and the answer is made online (Auto with signal, or "Online")</td><td>Your message, the recent conversation and a short summary of it, the things you asked it to remember, the results of any tool it used (for example a calculation, the time, distances on your trail, or your location rounded to about 1 km), and for Field work, passages from your manuals</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
+<tr><td>An online answer uses live weather, Wikipedia or web search</td><td>Your location rounded to about 1 km (weather); the topic or search words the assistant chose (Wikipedia, web search)</td><td>Open-Meteo; Wikipedia; Tavily (web search)</td></tr>
+<tr><td>You ask for an on-phone answer to be asked again online, or a Flight landing-queue search runs after landing</td><td>The same as an online chat answer, sent once you have signal</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
+<tr><td>You prepare a Flight pack, or import a manual while online</td><td>The destination you type; the first pages of the manual, so a short digest of it can be written</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
+<tr><td>You download the sample manual</td><td>A request for the file</td><td>This website (Firebase Hosting)</td></tr>
 <tr><td>Any of the online requests above</td><td>A token proving the request comes from a genuine copy of the app on a genuine device</td><td>Firebase App Check and Google Play Integrity</td></tr>
 </table>
 <p>Online answers use Google's free tier of the Gemini API. Under Google's terms for that tier, what is sent may be used by Google to provide and improve its products, and may be read by human reviewers. Do not put names, health details or other personal information in a question you expect to go online. Triage questions never go online.</p>
@@ -38,9 +44,11 @@
 <h2>Permissions</h2>
 <ul>
 <li><b>Location (precise)</b>: only while the app is open, for the map, the off-trail warning and the SOS coordinates.</li>
-<li><b>Notifications</b>: to tell you when a re-checked answer is ready.</li>
+<li><b>Notifications</b>: to tell you when a re-checked answer, or something from your landing queue, is ready.</li>
+<li><b>Set alarms</b>: so the assistant can start a timer in your Clock app when you ask it to.</li>
+<li><b>Flashlight</b>: the assistant can turn on the camera's torch when you ask; this needs no permission and takes no pictures.</li>
 <li><b>Internet and network state</b>: to know whether you have signal, and for the online requests above.</li>
-<li>The app never asks for permission to send SMS messages.</li>
+<li>The app never asks for permission to send SMS messages or email. Messages and emails from the landing queue, SOS and "I'm safe" texts open in your own apps, and you press send.</li>
 </ul>
 
 <h2>First aid and health</h2>
