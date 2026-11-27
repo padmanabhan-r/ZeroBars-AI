@@ -69,8 +69,8 @@
   goes back to enforced then. Developer details now shows App Check's result in words, which is how this was found
   from a phone across the world.
 - **Assistant mode** (the default): a chat with memory. Auto answers online with signal and on the phone without;
-  the person can fix it to Online or On this phone. Gemini Nano has no function calling, so the app runs its own tool
-  loop on both paths: 20 tools, from a calculator and unit conversion to a cooking timer, the flashlight, sunset and
+  the person can fix it to Online or On this phone. The app runs its own tool loop on both paths (on-device function
+  calling in the SDK is new, depends on the phone's model and falls back to the cloud, so tools stay offline this way): 20 tools, from a calculator and unit conversion to a cooking timer, the flashlight, sunset and
   the saved trail; online it adds live weather, Wikipedia and web search (Tavily). Answers stream.
 - **Flight, Disaster and Field work** on the same engine. Disaster's nine Ready.gov guides are 197 sentences checked
   word for word against the saved pages; the model only opens and summarises them. Field work reads manuals on the

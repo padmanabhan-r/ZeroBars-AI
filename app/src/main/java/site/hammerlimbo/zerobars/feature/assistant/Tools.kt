@@ -12,7 +12,8 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
- * The assistant's tools. Gemini Nano has no function calling, so the app runs its own loop: the model answers with
+ * The assistant's tools. On-device function calling (new in firebase-ai-ondevice 16.0.0-beta08) depends on the phone's
+ * model and the hybrid mode falls back to the cloud, so the app runs its own loop to keep tools offline: the model answers with
  * one line, `CALL name {"arg": value}`, the app runs that tool on the phone, and the model is asked again with the
  * result. The same loop is used online, so the assistant behaves the same with or without signal.
  */
