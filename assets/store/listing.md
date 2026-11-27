@@ -42,6 +42,9 @@ Built with Firebase AI Logic: Gemini Nano on the phone first, Gemini in the clou
 
 Guidance only, not a diagnosis. Call emergency services if in doubt.
 
+WHICH PHONES
+Any phone with Android 8.0 or newer. Answers with no signal need Gemini Nano on the phone: Pixel 9, 10 and 11; Galaxy S25, S26, Z Fold7 and Flip7; OnePlus 13 and 15; Xiaomi 15 and 17; OPPO Find X8 to X10; vivo X200 and X300; and more from Honor, Motorola, POCO, realme, iQOO, Sony and Sharp. Full list: zerobars-ai.web.app. On other phones, answers come online, and triage and SOS still work offline.
+
 For adults. Free. Map data © OpenStreetMap contributors. Coming soon to iOS.
 
 ## Store settings

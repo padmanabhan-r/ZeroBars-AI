@@ -1,5 +1,6 @@
 package site.hammerlimbo.zerobars.core.ai
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,7 +36,12 @@ fun AiStatusLine(ai: AiRouter, trailing: String? = null, modifier: Modifier = Mo
     val s by ai.status.collectAsStateWithLifecycle()
     val bytes by ai.downloadedBytes.collectAsStateWithLifecycle()
     val ready = s == DeviceStatus.AVAILABLE
-    Row(modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = inset), verticalAlignment = Alignment.CenterVertically) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // No on-device model: the line opens the list of phones that have one.
+    val tap = if (s == DeviceStatus.UNAVAILABLE) Modifier.clickable {
+        runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://zerobars-ai.web.app/#phones"))) }
+    } else Modifier
+    Row(modifier.fillMaxWidth().heightIn(min = 40.dp).then(tap).padding(horizontal = inset), verticalAlignment = Alignment.CenterVertically) {
         Sym(
             if (ready) R.drawable.ic_check_circle_fill else R.drawable.ic_schedule,
             size = 18.dp, tint = if (ready) p.moss else p.ink3,
@@ -47,5 +53,6 @@ fun AiStatusLine(ai: AiRouter, trailing: String? = null, modifier: Modifier = Mo
             color = if (ready) p.moss else p.ink2,
         )
         if (trailing != null) Text(trailing, style = MaterialTheme.typography.bodySmall, color = p.ink2)
+        else if (s == DeviceStatus.UNAVAILABLE) Text("Which phones?", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight(700)), color = p.moss)
     }
 }

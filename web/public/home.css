@@ -32,3 +32,5 @@ main.wide { max-width: 72rem; }
   .hero-shots { height: 360px; }
   .modes { grid-template-columns: 1fr; }
 }
+.phones table { font-size: 15.5px; } .phones th { white-space: nowrap; padding-right: 18px; width: 1%; }
+@media (max-width: 560px) { .phones th { white-space: normal; } }

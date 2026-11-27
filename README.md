@@ -88,6 +88,10 @@ The phone's model and the cloud model are not two separate paths: each does what
 3. **The phone answers now, the cloud finishes later.** Unsure or safety answers are re-checked online when signal returns; "Ask again online" does the same on request; Flight's landing queue is drafted on the phone in the air and finished online after landing.
 4. **Auto routing, both ways.** With signal, the cloud answers; without, the phone does; if an online answer fails on weak signal, the phone answers instead. You can fix either one.
 
+## Which phones
+
+Any Android phone with **Android 8.0 or newer** runs it: triage, SOS, the offline map, the guides and saved manuals work everywhere with no signal, and with signal every phone gets answers from Gemini in the cloud. **Answers with no signal need Gemini Nano on the phone**, which Google lists for recent flagships from Google, Samsung, OnePlus, Xiaomi, OPPO, vivo, Honor, Motorola, POCO, realme, iQOO, Redmi, Lenovo, Sharp, Sony: for example Pixel 9, 10 and 11, Galaxy S25 and S26 and the Z Fold7 and Flip7, OnePlus 13 and 15, Xiaomi 15 and 17, OPPO Find X8 to X10, and vivo X200 and X300. The full list, by model, is on [the website](https://zerobars-ai.web.app/#phones), from [Google's device table](https://developers.google.com/ml-kit/genai#device-support).
+
 ## Trail mode
 
 1. **Triage, on the phone.** Say what happened in your own words. Gemini Nano reads them and picks one of seven situations (not responding, injured limb, heat, head knock, snake bite, cold and wet, bleeding). From there it is a fixed tree: one question per screen, big answers, an urgency scale read by count and word. Every first-aid step is quoted word for word from the IFRC International First Aid, Resuscitation and Education Guidelines 2025. The model never writes medical instructions, never lowers urgency, and never sends triage online.
