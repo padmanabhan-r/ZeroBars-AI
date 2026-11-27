@@ -48,7 +48,7 @@ fun OnboardingScreen(container: AppContainer, onDone: () -> Unit) {
             Hairline()
             Text("Location is used only while the app is open: for the map, the off-trail warning and the coordinates in an SOS you send yourself.",
                 Modifier.padding(top = 14.dp, bottom = 10.dp), style = MaterialTheme.typography.bodyMedium, color = p.ink2)
-            if (!container.location.granted()) LocationPermissionButton(container.location, "Allow location while using the app")
+            LocationPermissionButton(container.location, "Allow location while using the app", grantedText = "Location on: you can continue")
             Spacer(Modifier.size(16.dp))
             Text("Guidance only — not a diagnosis. Call emergency services if in doubt. For adults.", style = MaterialTheme.typography.bodySmall, color = p.ink3)
             Spacer(Modifier.size(16.dp))

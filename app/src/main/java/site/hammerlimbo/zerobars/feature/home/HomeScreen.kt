@@ -118,7 +118,10 @@ fun HomeScreen(
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             val chatMode = site.hammerlimbo.zerobars.feature.assistant.ChatMode.entries.firstOrNull { it.key == tab }
             if (chatMode != null) {
-                site.hammerlimbo.zerobars.feature.assistant.AssistantHome(container, { id -> openModeChat(id, chatMode.key) }, openMemory, chatMode) {
+                site.hammerlimbo.zerobars.feature.assistant.AssistantHome(
+                    container, { id -> openModeChat(id, chatMode.key) }, openMemory, chatMode,
+                    openModes = if (chatMode == site.hammerlimbo.zerobars.feature.assistant.ChatMode.Assistant) ({ scope.launch { drawer.open() } }) else null,
+                ) {
                     when (chatMode) {
                         site.hammerlimbo.zerobars.feature.assistant.ChatMode.Flight -> site.hammerlimbo.zerobars.feature.assistant.FlightPanel(container)
                         site.hammerlimbo.zerobars.feature.assistant.ChatMode.Disaster -> site.hammerlimbo.zerobars.feature.assistant.DisasterPanel(container, openGuide, openStatus)

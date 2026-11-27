@@ -66,6 +66,7 @@ fun AssistantHome(
     openChat: (String?) -> Unit,
     openMemory: () -> Unit,
     mode: ChatMode = ChatMode.Assistant,
+    openModes: (() -> Unit)? = null,
     extra: (@Composable () -> Unit)? = null,
 ) {
     val p = LocalZb.current
@@ -88,6 +89,23 @@ fun AssistantHome(
         Spacer(Modifier.height(14.dp))
         if (extra != null) { extra(); Spacer(Modifier.height(14.dp)) }
         ZbButton(if (mode == ChatMode.Assistant) "New chat" else "New ${mode.title.lowercase()} chat", { openChat(null) }, style = ZbButtonStyle.Primary, icon = R.drawable.ic_edit_square, height = 64.dp)
+        // Before the first chat, point to the other modes (they open from the side menu).
+        if (chats.isEmpty() && openModes != null) {
+            Spacer(Modifier.height(22.dp))
+            Surface(
+                onClick = openModes, shape = RoundedCornerShape(14.dp), color = p.paper2, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+            ) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Sym(R.drawable.ic_menu, tint = p.moss)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Try other modes", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                        Text("Trail, Flight, Disaster and Field work, each with its own tools.", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
+                    }
+                    Sym(R.drawable.ic_chevron_right, tint = p.ink2)
+                }
+            }
+        }
         if (chats.isNotEmpty()) {
             Text("Recent chats", Modifier.padding(top = 20.dp, bottom = 6.dp), style = MaterialTheme.typography.titleMedium, color = p.ink)
             Hairline()

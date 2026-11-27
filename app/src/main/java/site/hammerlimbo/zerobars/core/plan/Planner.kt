@@ -70,6 +70,12 @@ enum class PlanStep(val words: String) { TRAIL("Trail data"), MAP("Map"), WEATHE
  * and the brief, and code checks every number and place it names. Coordinates sent anywhere are an area's box,
  * rounded to about 1 km; the model gets names and distances, never coordinates.
  */
+/** Named footways in towns are often streets, subways and bridges, not trails. */
+private val STREETLIKE = Regex(
+    """\b(street|road|salai|lane|avenue|subway|overbridge|over bridge|underpass|bridge|station|platform|quarters|plaza|square|mall|metro|flyover|crossing)\b""",
+    RegexOption.IGNORE_CASE,
+)
+
 class Planner(private val ai: AiRouter, private val packsDir: File) {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
@@ -186,7 +192,7 @@ class Planner(private val ai: AiRouter, private val packsDir: File) {
             }
         }
         // OSM splits a trail into many ways, some named with a suffix ("… (Winter Route)"): group by the base name.
-        val trails = ways.filter { it.first.isNotBlank() }.groupBy { it.first.substringBefore(" (").trim() }.map { (name, parts) ->
+        val trails = ways.filter { it.first.isNotBlank() && !STREETLIKE.containsMatchIn(it.first) }.groupBy { it.first.substringBefore(" (").trim() }.map { (name, parts) ->
             val line = chain(parts.map { it.third })
             TrailChoice(name, line, Geo.length(line), parts.any { it.second })
         }.filter { it.lengthM > 300 }.sortedByDescending { it.lengthM }
