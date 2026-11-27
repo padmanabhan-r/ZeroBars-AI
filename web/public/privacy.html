@@ -21,8 +21,9 @@
 <table>
 <tr><th>When</th><th>What is sent</th><th>To</th></tr>
 <tr><td>You ask a question and your phone has no on-device AI model</td><td>The question, your trip's short written brief, and distances and times worked out on the phone (not your coordinates)</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
-<tr><td>An answer the phone was unsure about, or one about safety, is re-checked once you have signal</td><td>The same question and context as above</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
-<tr><td>You plan a trip while online</td><td>The area of the trip, rounded to about 1 km, and public map and weather data for it</td><td>Google's Gemini models through Firebase AI Logic; OpenStreetMap (Overpass API); Open-Meteo</td></tr>
+<tr><td>You take a "What's this?" photo of a plant, an animal or the ground and your phone has no on-device AI model</td><td>That one photo and your question about it</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
+<tr><td>An answer the phone was unsure about, or one about safety, is re-checked once you have signal</td><td>The same question, context and photo (if there was one) as above</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
+<tr><td>You plan a trip while online</td><td>The place name you search for, the area of the trip rounded to about 1 km, and public map, elevation and weather data for it</td><td>Google's Gemini models through Firebase AI Logic; OpenStreetMap (Nominatim and the Overpass API); Open-Meteo; Open Topo Data</td></tr>
 <tr><td>Any of the online requests above</td><td>A token proving the request comes from a genuine copy of the app on a genuine device</td><td>Firebase App Check and Google Play Integrity</td></tr>
 </table>
 <p>Online answers use Google's free tier of the Gemini API. Under Google's terms for that tier, what is sent may be used by Google to provide and improve its products, and may be read by human reviewers. Do not put names, health details or other personal information in a question you expect to go online. Triage questions never go online.</p>
