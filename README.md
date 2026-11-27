@@ -245,6 +245,6 @@ STORE_SHOTS=1 ./gradlew :app:testDebugUnitTest --tests '*StoreShots*'   # Play s
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright 2026 Padmanabhan and Sharmila, who ship apps as HammerLimbo Tech. Built by Padmanabhan (lead developer) and Sharmila (product manager). Map data © OpenStreetMap contributors. Elevation and weather from Open-Meteo. First-aid steps quoted from the IFRC International First Aid, Resuscitation and Education Guidelines 2025, with acknowledgement.
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright 2026 Padmanabhan and Sharmila, who ship apps as HammerLimbo Tech. The idea is theirs together; built by Padmanabhan (lead developer), with Sharmila testing every build and suggesting refinements. Map data © OpenStreetMap contributors. Elevation and weather from Open-Meteo. First-aid steps quoted from the IFRC International First Aid, Resuscitation and Education Guidelines 2025, with acknowledgement.
 
 Guidance only — not a diagnosis. Call emergency services if in doubt.
