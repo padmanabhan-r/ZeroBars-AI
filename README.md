@@ -64,7 +64,7 @@ Built for **#BuildHybridAI 2026** (Google and Firebase) with Firebase AI Logic h
 
 ## Assistant mode
 
-1. **Auto picks the model; you can override it.** With signal, Gemini in the cloud answers; with none, Gemini Nano on the phone does. The switch at the top of a chat fixes it to Online or On this phone, and says why a choice can't run right now (no signal, no on-device model, today's online answers used up). If an online answer fails on weak signal, Auto asks the phone instead.
+1. **Auto picks the model; you can override it.** With signal, Gemini in the cloud answers; with none, Gemini Nano on the phone does. The switch at the top of a chat fixes it to Online or On this phone, and says why a choice can't run right now (no signal, no on-device model, today's online answers used up). If an online answer fails on weak signal, Auto asks the phone instead. Why route in code rather than with `PREFER_IN_CLOUD`? Auto has to count each install's daily online answers (the free tier must last through judging), tell the person why a choice can't run, and hand the chat's memo from one model to the other; so it picks `ONLY_IN_CLOUD` or `ONLY_ON_DEVICE` per message. Features with nothing to count use the SDK's own `PREFER_ON_DEVICE` (Trail's Ask).
 2. **Tools, run on the phone.** The app runs its own tool loop, the same on both paths: the model replies with one line, `CALL set_timer {"minutes":15}`, the app runs it, and the model answers with the result. Calculator, unit conversion, time, sunrise and sunset, location, battery, your saved trail, a timer, the flashlight and memory work offline. Online adds live weather (Open-Meteo), Wikipedia and web search. Exact coordinates go only to the on-device model; online they are rounded to about 1 km. Why not the SDK's function calling? On-device function calling is new in `firebase-ai-ondevice` 16.0.0-beta08, served only where the phone's model supports it, and the hybrid mode falls back to the cloud otherwise; our loop keeps every tool working with no signal on any phone with Gemini Nano.
 3. **Memory.** "Remember that I'm vegetarian" or "My name is Sam" is saved by code, not by the model, and used in every chat. "Forget…" removes it. Everything is listed under Memory and stays on the phone.
 4. **Live questions.** On the phone, the assistant says plainly that it can't see news, prices or scores offline, answers what it can, and offers **Ask again online**: the question is answered online once signal returns, with a notification.
@@ -160,7 +160,7 @@ The test set lives in [`eval/cases.json`](eval/cases.json); it was written befor
 | Part | Built with | What it does |
 |---|---|---|
 | Model routing | Firebase AI Logic `firebase-ai` 18.2.0 and `firebase-ai-ondevice` 16.0.0-beta08 | One `GenerativeModel` per use; a single on-device lane behind a mutex, 20 s timeout, BUSY backoff; 40 Trail and 60 Assistant answers online per install per day. [`AiRouter.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/ai/AiRouter.kt) |
-| On-device model | Gemini Nano through Android AICore (STABLE, PREVIEW switchable) | Chat in every mode with no signal, photos, trail Ask, triage routing, the SOS rewording |
+| On-device model | Gemini Nano 4 through Android AICore (the Galaxy S25 reports `nano-v4-fast` under Developer details; STABLE by default, PREVIEW switchable). The on-device SDK is a beta. | Chat in every mode with no signal, photos, trail Ask, triage routing, the SOS rewording |
 | Cloud model | `gemini-3.5-flash-lite` (free tier) | Chat and photos with signal, trip briefs, destination packs, manual page maps, re-checks, the landing queue |
 | App integrity | Firebase App Check: Play Integrity in release, debug provider in debug | Every cloud call carries a token. [`ZeroBarsApp.kt`](app/src/main/java/site/hammerlimbo/zerobars/ZeroBarsApp.kt) |
 | Triage | A fixed tree built from the IFRC Guidelines 2025 by [`tools/triage/build_tree.py`](tools/triage/build_tree.py) | 7 situations, 42 nodes; the build fails if any step is not verbatim. [`TriageTree.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/triage/TriageTree.kt) |
@@ -215,7 +215,7 @@ debug secret: [SETUP.md, section C](SETUP.md#c-build-with-your-own-firebase-proj
 
 - **Measured runs** of the test set on the Galaxy S25 and the OnePlus 11R, with the misses published here.
 - **Field work, deeper**: search across manuals with diagrams, and more sample manuals.
-- **iOS**, on the Firebase Apple SDK.
+- **iOS**, with Apple's Foundation Models running on the phone through Firebase AI Logic.
 
 ## Repository
 
