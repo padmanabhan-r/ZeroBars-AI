@@ -35,6 +35,8 @@
 
 **ZeroBars AI is an AI assistant that keeps working when your phone has no signal.** Most AI apps stop the moment you lose coverage: on a trail, at a campsite, on a boat offshore, far from a tower. ZeroBars AI runs Gemini Nano on the phone itself, so it still answers at zero bars, and uses Gemini in the cloud when you're back in range. Every answer says where it was made: "On this phone" or "Checked online".
 
+About **300 million people (4% of the world) live where there is no mobile internet at all** ([GSMA, Sep 2025](https://www.gsma.com/newsroom/press-release/gsma-calls-for-renewed-focus-on-closing-the-usage-gap-as-mobile-internet-adoption-slows/)), and coverage maps follow where people live, not trails, seas or flights.
+
 Five modes, picked from the menu at the top left. The first two:
 
 <table>
