@@ -3,6 +3,10 @@
 package site.hammerlimbo.zerobars.feature.assistant
 
 import android.content.Context
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
 import com.google.firebase.ai.InferenceMode
 import site.hammerlimbo.zerobars.AppContainer
 import site.hammerlimbo.zerobars.core.ai.AiException
@@ -189,10 +193,32 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
     suspend fun digestManual(id: String) {
         if (!c.connectivity.online.value || !budget.tryTake()) return
         val m = c.manuals.manuals.value.firstOrNull { it.id == id } ?: return
-        val prompt = "Here are the opening pages of the equipment manual \"${m.title}\". In at most 500 characters, say what the " +
-            "equipment is and which pages cover operation, maintenance, troubleshooting and safety. Use only what the pages say.\n\n" + c.manuals.opening(id)
-        runCatching { c.ai.generate(AiUse.Assistant, prompt, mode = InferenceMode.ONLY_IN_CLOUD, countBudget = false) }
-            .onSuccess { c.manuals.setDigest(id, AssistantPrompt.clean(it.text)) }
+        val prompt = """
+            Below are the opening pages and the outline (headings with their pages) of the equipment manual "${m.title}".
+            Reply with JSON only: {"d":"<at most 400 characters: what the equipment is and which pages cover operation, maintenance, troubleshooting and safety>","s":[{"t":"<section>","a":<first page>,"b":<last page>,"w":"<search words a technician might use for this section, including synonyms>"}]}
+            At most 30 sections. Use only what the pages say; page numbers are the [p. N] numbers.
+
+            OUTLINE:
+            ${c.manuals.outline(id)}
+
+            OPENING PAGES:
+            ${c.manuals.opening(id, 4_000)}
+        """.trimIndent()
+        val r = runCatching { c.ai.generate(AiUse.Assistant, prompt, mode = InferenceMode.ONLY_IN_CLOUD, countBudget = false) }.getOrNull() ?: return
+        val o = site.hammerlimbo.zerobars.core.ai.ModelJson.objectOrNull(r.text)
+        val digest = o?.get("d")?.let { runCatching { it.jsonPrimitive.content }.getOrNull() } ?: AssistantPrompt.clean(r.text).take(500)
+        val sections = runCatching {
+            o?.get("s")?.jsonArray?.mapNotNull { e ->
+                val x = e.jsonObject
+                val from = x["a"]?.jsonPrimitive?.intOrNull ?: return@mapNotNull null
+                val to = x["b"]?.jsonPrimitive?.intOrNull ?: from
+                site.hammerlimbo.zerobars.feature.field.Section(
+                    x["t"]?.jsonPrimitive?.content.orEmpty().take(80), from.coerceAtLeast(1), to.coerceIn(from, m.pages),
+                    x["w"]?.jsonPrimitive?.content.orEmpty().take(200),
+                )
+            }
+        }.getOrNull().orEmpty()
+        c.manuals.setDigest(id, digest, sections)
     }
 
     /** Saves a landing-queue task and makes sure it runs as soon as there is a network. */

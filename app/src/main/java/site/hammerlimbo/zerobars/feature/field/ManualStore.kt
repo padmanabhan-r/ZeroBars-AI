@@ -24,10 +24,19 @@ data class Manual(
     val importedMillis: Long = System.currentTimeMillis(),
     /** Written online by the cloud model when the manual was imported: what it covers and where. Used offline. */
     val digest: String = "",
+    /** The cloud's map of the manual: which pages cover which topics, with search words. Boosts retrieval offline. */
+    val sections: List<Section> = emptyList(),
+    /** 2 = heading-aware passages. */
+    val indexVersion: Int = 1,
 )
 
+/** One stretch of pages and what it is about, in the words a technician might use. */
 @Serializable
-data class Passage(val page: Int, val text: String)
+data class Section(val title: String, val from: Int, val to: Int, val words: String = "")
+
+/** A passage keeps its page number and the manual heading it sits under ("4-10. HOSE ASSYS, REPAIR"). */
+@Serializable
+data class Passage(val page: Int, val text: String, val heading: String = "")
 
 /**
  * Equipment manuals for Field work mode, imported once and searched on the phone with no signal. Text comes out of
@@ -48,6 +57,12 @@ class ManualStore(private val context: Context) {
                 m
             }.getOrNull()
         }.sortedByDescending { it.importedMillis }
+            // The sample from before heading-aware search: drop it so "Get the sample" fetches it again.
+            .filter { m ->
+                val old = m.indexVersion < 2 && m.title == site.hammerlimbo.zerobars.feature.assistant.SAMPLE_TITLE
+                if (old) { File(dir, m.id).deleteRecursively(); passages.remove(m.id) }
+                !old
+            }
         _manuals.value = list
         if (list.isEmpty()) importBundled()
     }
@@ -92,7 +107,7 @@ class ManualStore(private val context: Context) {
     private fun splitText(t: String): List<String> = t.chunked(3_000)
 
     private suspend fun save(title: String, pages: List<String>): Manual = withContext(Dispatchers.IO) {
-        val m = Manual(UUID.randomUUID().toString(), title, pages.size)
+        val m = Manual(UUID.randomUUID().toString(), title, pages.size, indexVersion = 2)
         val ps = Search.passages(pages)
         val d = File(dir, m.id).apply { mkdirs() }
         File(d, "passages.json").writeText(json.encodeToString(ps))
@@ -102,9 +117,9 @@ class ManualStore(private val context: Context) {
         m
     }
 
-    suspend fun setDigest(id: String, digest: String) = withContext(Dispatchers.IO) {
+    suspend fun setDigest(id: String, digest: String, sections: List<Section> = emptyList()) = withContext(Dispatchers.IO) {
         val m = _manuals.value.firstOrNull { it.id == id } ?: return@withContext
-        val n = m.copy(digest = digest.take(700))
+        val n = m.copy(digest = digest.take(700), sections = sections.take(40))
         File(File(dir, id), "manual.json").writeText(json.encodeToString(n))
         _manuals.value = _manuals.value.map { if (it.id == id) n else it }
     }
@@ -119,10 +134,29 @@ class ManualStore(private val context: Context) {
     fun opening(id: String, chars: Int = 6_000): String =
         passages[id].orEmpty().joinToString("\n") { "[p. ${it.page}] ${it.text}" }.take(chars)
 
-    /** The best passages for a question across every manual, with titles and pages. */
-    fun search(query: String, k: Int = 3): List<Triple<Manual, Passage, Double>> {
+    /** Every heading with the page it starts on: the outline the cloud turns into a section map. */
+    fun outline(id: String, max: Int = 160): String = passages[id].orEmpty()
+        .filter { it.heading.isNotBlank() }.distinctBy { it.heading }.take(max)
+        .joinToString("\n") { "p. ${it.page}: ${it.heading}" }
+
+    /**
+     * The best passages for a question across every manual. [also] are other phrasings the model added (synonyms a
+     * manual might use); they count a little less than the question's own words. Passages under a section whose
+     * words match the question rank higher.
+     */
+    fun search(query: String, also: List<String> = emptyList(), k: Int = 3): List<Triple<Manual, Passage, Double>> {
         val all = _manuals.value.flatMap { m -> passages[m.id].orEmpty().map { m to it } }
-        return Search.rank(query, all.map { it.second.text }).take(k).filter { it.second > 0 }.map { (i, score) -> Triple(all[i].first, all[i].second, score) }
+        if (all.isEmpty()) return emptyList()
+        val docs = all.map { (_, p) -> (p.heading + " " + p.heading + " " + p.text) }
+        val base = Search.rank(query, docs).toMap()
+        val extra = if (also.isEmpty()) emptyMap() else Search.rank(also.joinToString(" "), docs).toMap()
+        val qWords = Search.tokens(query + " " + also.joinToString(" ")).toSet()
+        return all.indices.map { i ->
+            val (m, p) = all[i]
+            val sectionBoost = m.sections.filter { p.page in it.from..it.to }
+                .sumOf { sec -> Search.tokens(sec.title + " " + sec.words).count { it in qWords }.toDouble() } * 0.6
+            i to (base[i] ?: 0.0) + 0.6 * (extra[i] ?: 0.0) + sectionBoost
+        }.sortedByDescending { it.second }.take(k).filter { it.second > 0 }.map { (i, sc) -> Triple(all[i].first, all[i].second, sc) }
     }
 
     /** What every manual covers, as written online at import: the "pack" Field work mode carries offline. */
@@ -138,18 +172,36 @@ object Search {
 
     fun tokens(s: String) = WORD.findAll(s.lowercase()).map { it.value }.filter { it !in STOP && it.length > 1 }.toList()
 
-    /** About 700-character passages that never cross a page, so every passage has one page number. */
-    fun passages(pages: List<String>): List<Passage> = pages.flatMapIndexed { i, page ->
-        val clean = page.replace(Regex("[ \\t]+"), " ").replace(Regex("\\n{2,}"), "\n").trim()
-        if (clean.isBlank()) emptyList() else {
-            val out = mutableListOf<Passage>()
-            var cur = StringBuilder()
-            for (para in clean.split("\n")) {
-                if (cur.length + para.length > 700 && cur.isNotEmpty()) { out += Passage(i + 1, cur.toString().trim()); cur = StringBuilder() }
-                cur.append(para).append('\n')
+    /** Headings as manuals print them: "4-10. HOSE ASSYS, REPAIR", "CHAPTER 2", "Section III. ...", or an all-caps line. */
+    private val HEADING = Regex("""^\s*(?!TM\s?\d)(\d{1,2}-\d{1,3}\.\s+[A-Z][A-Z0-9 ,/'()&.\-]{3,80}|CHAPTER\s+\d+.*|Section\s+[IVX]+\..*|[A-Z][A-Z0-9 ,/'()&\-]{6,60})\s*$""")
+
+    private val PAGE_HEADER = Regex("""^\s*(TM\s?\d[\w/-]*\s*)+$""")
+    private val DOT_LEADER = Regex("""(\.\s){4,}|\.{5,}""")
+
+    /**
+     * About 700-character passages that never cross a page (so each has one page number) and start fresh at each
+     * heading; every passage remembers the last heading above it.
+     */
+    fun passages(pages: List<String>): List<Passage> {
+        var heading = ""
+        return pages.flatMapIndexed { i, page ->
+            val clean = page.replace(Regex("[ \\t]+"), " ").replace(Regex("\\n{2,}"), "\n").trim()
+            if (clean.isBlank()) emptyList() else {
+                val out = mutableListOf<Passage>()
+                var cur = StringBuilder()
+                // Running page headers ("TM 5-4610-228-13 TM 08846A-13/1") are noise; contents lines (". . . .") are not passages.
+                val lines = clean.split("\n").filterNot { PAGE_HEADER.containsMatchIn(it) || DOT_LEADER.containsMatchIn(it) }
+                for (para in lines) {
+                    val h = HEADING.find(para.trim())?.groupValues?.get(1)?.trim()?.removeSuffix(".")
+                    if ((h != null || cur.length + para.length > 700) && cur.isNotBlank()) {
+                        out += Passage(i + 1, cur.toString().trim(), heading); cur = StringBuilder()
+                    }
+                    if (h != null) heading = h.take(90)
+                    cur.append(para).append('\n')
+                }
+                if (cur.isNotBlank()) out += Passage(i + 1, cur.toString().trim(), heading)
+                out
             }
-            if (cur.isNotBlank()) out += Passage(i + 1, cur.toString().trim())
-            out
         }
     }
 

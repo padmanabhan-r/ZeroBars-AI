@@ -179,12 +179,18 @@ class ToolRunner(private val context: Context, private val c: AppContainer, priv
                 Tool.StatusText -> ToolOutcome("The app is showing the \"I'm safe\" text, ready to send.", ToolUse(t.id, "\"I'm safe\" text", link = "status"))
                 Tool.Manual -> {
                     val q = str(a, "query").orEmpty()
-                    val hits = c.manuals.search(q)
+                    val also = runCatching { a["also"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull } }.getOrNull().orEmpty().take(6)
+                    val hits = c.manuals.search(q, also)
                     if (hits.isEmpty()) out(t, if (c.manuals.manuals.value.isEmpty()) "No manuals imported yet." else "Nothing in the manuals matches \"$q\".", "Nothing found for \"$q\"")
                     else ToolOutcome(
-                        "Passages (cite pages):\n" + hits.joinToString("\n") { (m, p, _) -> "[${m.title}, p. ${p.page}] ${p.text.take(if (onDevice) 550 else 1_200)}" },
+                        "Passages (cite pages):\n" + hits.joinToString("\n") { (m, p, _) ->
+                            "[${m.title}, p. ${p.page}" + (if (p.heading.isNotBlank()) ", ${p.heading}" else "") + "] ${p.text.take(if (onDevice) 550 else 1_200)}"
+                        },
                         ToolUse(t.id, "Pages " + hits.map { it.second.page }.distinct().joinToString(", ") + " · " +
-                            hits.map { it.first.title.substringBefore(" (") }.distinct().joinToString(", ")),
+                            hits.map { it.first.title.substringBefore(" (") }.distinct().joinToString(", "),
+                            detail = hits.joinToString("\n\n") { (m, p, _) ->
+                                "${m.title.substringBefore(" (")}, page ${p.page}" + (if (p.heading.isNotBlank()) " · ${p.heading}" else "") + "\n" + p.text
+                            }),
                     )
                 }
             }

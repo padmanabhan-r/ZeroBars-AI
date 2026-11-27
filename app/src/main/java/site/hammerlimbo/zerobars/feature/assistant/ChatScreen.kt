@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -317,8 +318,20 @@ private fun ToolCard(t: ToolUse, openTriage: () -> Unit, openSos: () -> Unit, op
         Tool.ZoneTime -> R.drawable.ic_schedule; Tool.QueueTask -> R.drawable.ic_flight; Tool.Manual -> R.drawable.ic_engineering
         else -> R.drawable.ic_check_circle
     }
+    var showDetail by remember { mutableStateOf(false) }
+    if (showDetail) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { showDetail = false },
+        confirmButton = { TextButton(onClick = { showDetail = false }) { Text("Close", color = p.moss) } },
+        title = { Text(if (tool == Tool.Manual) "From the manual" else (tool?.label ?: "Details"), style = MaterialTheme.typography.titleLarge) },
+        text = {
+            Text(t.detail, Modifier.heightIn(max = 460.dp).verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                style = MaterialTheme.typography.bodyMedium, color = p.ink)
+        },
+        containerColor = p.paper,
+    )
     Surface(
-        onClick = { if (tool == Tool.Remember) openMemory() }, enabled = tool == Tool.Remember,
+        onClick = { if (t.detail.isNotBlank()) showDetail = true else if (tool == Tool.Remember) openMemory() },
+        enabled = tool == Tool.Remember || t.detail.isNotBlank(),
         shape = RoundedCornerShape(10.dp), color = p.paper, border = BorderStroke(1.dp, p.rule),
         modifier = Modifier.padding(bottom = 6.dp),
     ) {
@@ -328,6 +341,7 @@ private fun ToolCard(t: ToolUse, openTriage: () -> Unit, openSos: () -> Unit, op
             Column {
                 Text((tool?.label ?: t.tool).uppercase(), style = MaterialTheme.typography.labelSmall, color = p.ink2)
                 Text(t.summary, style = MaterialTheme.typography.bodyMedium, color = p.ink, maxLines = 2)
+                if (t.detail.isNotBlank()) Text("Tap to read the passages", style = MaterialTheme.typography.labelSmall, color = p.moss)
             }
         }
     }

@@ -31,7 +31,7 @@ data class ChatMessage(
 )
 
 @Serializable
-data class ToolUse(val tool: String, val summary: String, val link: String = "")
+data class ToolUse(val tool: String, val summary: String, val link: String = "", val detail: String = "")
 
 @Serializable
 data class Chat(
