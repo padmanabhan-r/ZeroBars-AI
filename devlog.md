@@ -18,16 +18,16 @@
 
 ## 2026-11-26/27 — Design direction, then the whole offline loop in code
 
-- **Design (step 2):** Direction: every screen reads as a mountain hazard bulletin. White leads
+- **Design:** Direction: every screen reads as a mountain hazard bulletin. White leads
   and green follows (Paddy's call mid-build); amber and red mean urgency only, always with words and a filled-step
   count. Faces: Atkinson Hyperlegible Next and Mono. Eight design issues were fixed before code (a missing escalation line, an
   SOS line that over-promised, placeholder first-aid wording credited to the IFRC, touch targets under 56 dp,
   amber contrast). `DESIGN.md` is committed.
 - **Facts found while building:** British Columbia stays on daylight time from 1 Nov 2026, so sunset on Mount
   Seymour on 28 Nov is 17:17, not 16:19. The pack now stores the UTC offset from planning time, because a phone's
-  zone data can be older than the rule. The comp's map script had counted a routing penalty as distance; the real
+  zone data can be older than the rule. The map script had counted a routing penalty as distance; the real
   route is 4.0 km each way (8.2 km published).
-- **App (steps 3 to 9, 11 to 13):** Kotlin and Compose on the pinned toolchain, with manual DI and JSON files (no
+- **App:** Kotlin and Compose on the pinned toolchain, with manual DI and JSON files (no
   Hilt, Room or KSP).
   - `AiRouter`: one model per use; triage and SOS never leave the phone; a mutex, a 20 s timeout and BUSY backoff;
     40 online answers per install per day.
@@ -39,7 +39,7 @@
   - The offline map is drawn on the phone from the pack's contours (elevation grid) and OSM trails, in place of
     MapLibre and PMTiles.
   - Photo check never calls a plant safe. The re-check queue runs in WorkManager.
-- **Ship (step 14, part of 15):** privacy page live at zerobars-ai.web.app/privacy; signed release bundle 6.8 MB;
+- **Ship:** privacy page live at zerobars-ai.web.app/privacy; signed release bundle 6.8 MB;
   store icon, feature graphic, screenshots rendered from the real screens with Roborazzi, and listing text.
 - **Tests:** 51 JVM tests (Robolectric), none calling a model. No phone runs yet: on-device latency, the S25's
   model name and airplane-mode checks are all still open.

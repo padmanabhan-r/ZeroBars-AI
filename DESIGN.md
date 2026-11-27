@@ -246,11 +246,11 @@ components:
 
 # Design System: ZeroBars AI
 
-Sizes below are in dp, and text sizes in sp.
+Values below are given in CSS px, which map 1:1 to dp in the Jetpack Compose + Material 3 app, and text px map 1:1 to sp.
 
 ## Overview
 
-**Creative North Star: "The Issued Bulletin"**
+**Creative direction: "The Issued Bulletin"**
 
 Every screen reads like a mountain hazard bulletin: one plain judgement in big type, a three-step urgency scale you can read by count as well as colour, short imperatives, and a stamp saying where and when the answer was made ("On this phone · 15:10"). It is printed matter on white paper. Green-black ink carries the words. Forest and moss green are the issuing authority: the trail ahead, the trusted action, the "On this phone" stamp. Amber and red are reserved for urgency and hazards and never appear without words and a filled-step count.
 

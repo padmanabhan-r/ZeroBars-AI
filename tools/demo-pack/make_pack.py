@@ -1,6 +1,6 @@
 """Builds the seeded demo trip pack for Mount Seymour Trail from real data, so steps 6 to 9 work before Plan trip.
 
-Inputs (fetched 26 Nov 2026): design/comp/data/osm.json (OpenStreetMap via Overpass), design/comp/data/dem.json
+Inputs (fetched 26 Nov 2026): data/osm.json (OpenStreetMap via Overpass), data/dem.json
 (Open-Meteo elevation grid) and the Open-Meteo forecast for 28 Nov 2026 below. Hazards, gear and the brief are
 written here from those facts; in Plan trip (step 10) the cloud model writes them and code checks every place.
 Run: python3 tools/demo-pack/make_pack.py
@@ -9,8 +9,8 @@ import heapq, json, math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-osm = json.loads((ROOT / "design/comp/data/osm.json").read_text())
-dem = json.loads((ROOT / "design/comp/data/dem.json").read_text())
+osm = json.loads((Path(__file__).parent / "data/osm.json").read_text())
+dem = json.loads((Path(__file__).parent / "data/dem.json").read_text())
 OUT = ROOT / "app/src/main/assets/packs/mount-seymour"
 
 
