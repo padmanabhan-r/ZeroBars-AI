@@ -18,7 +18,7 @@
 
 ## 2026-11-26/27 — Design direction, then the whole offline loop in code
 
-- **Design:** Direction: every screen reads as a mountain hazard bulletin. White leads
+- **Design (step 2):** Direction: every screen reads as a mountain hazard bulletin. White leads
   and green follows (Paddy's call mid-build); amber and red mean urgency only, always with words and a filled-step
   count. Faces: Atkinson Hyperlegible Next and Mono. A finish review found 8 issues (a missing escalation line, an
   SOS line that over-promised, placeholder first-aid wording credited to the IFRC, touch targets under 56 dp,
