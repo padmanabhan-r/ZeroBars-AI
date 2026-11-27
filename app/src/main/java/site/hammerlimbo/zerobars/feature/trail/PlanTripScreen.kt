@@ -183,7 +183,7 @@ fun PlanTripScreen(container: AppContainer, online: Boolean, onBack: () -> Unit,
                     Surface(onClick = { open(r) }, color = p.paper, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
                         Column(Modifier.padding(vertical = 10.dp)) {
                             Text(r.name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight(700)), color = p.ink)
-                            Text(r.detail, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 1)
+                            Text((if (r.kind.isNotBlank()) r.kind + " · " else "") + r.detail, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 1)
                         }
                     }
                     Hairline()

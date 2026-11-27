@@ -49,7 +49,7 @@ import kotlin.math.floor
 import kotlin.math.ceil
 
 /** A place found by name. */
-data class Area(val name: String, val detail: String, val at: LatLon, val countryIso: String)
+data class Area(val name: String, val detail: String, val at: LatLon, val countryIso: String, val kind: String = "")
 
 /** A named trail in the area, joined from OSM ways. */
 data class TrailChoice(val name: String, val line: List<LatLon>, val lengthM: Double, val rough: Boolean)
@@ -132,13 +132,39 @@ class Planner(private val ai: AiRouter, private val packsDir: File) {
             val lat = o["lat"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull() ?: return@mapNotNull null
             val lon = o["lon"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull() ?: return@mapNotNull null
             val display = o["display_name"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            val cat = o["category"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            val type = o["type"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            if (type.startsWith("historic")) return@mapNotNull null // old boundaries, not places to go
             Area(
                 name = o["name"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: display.substringBefore(","),
                 detail = display.substringAfter(", ", "").take(90),
                 at = LatLon(lat, lon),
                 countryIso = o["address"]?.jsonObject?.get("country_code")?.jsonPrimitive?.contentOrNull?.uppercase().orEmpty(),
+                kind = kindWords(cat, type),
             )
+        }.let(::mergeSameName)
+    }
+
+    /** One result per place: the same name within 2 km is one place; keep the kind most useful for a hike. */
+    private fun mergeSameName(list: List<Area>): List<Area> {
+        val rank = listOf("Trail", "Peak", "Park", "Nature reserve", "Forest", "Lake", "Waterfall")
+        val out = mutableListOf<Area>()
+        for (a in list.sortedBy { rank.indexOf(it.kind).let { i -> if (i < 0) 99 else i } }) {
+            if (out.none { it.name.equals(a.name, true) && Geo.metres(it.at, a.at) < 2_000 }) out += a
         }
+        return out.sortedBy { list.indexOf(list.first { o -> o.name.equals(it.name, true) }) }
+    }
+
+    private fun kindWords(cat: String, type: String): String = when {
+        type == "peak" || type == "volcano" -> "Peak"
+        type in setOf("path", "footway", "track", "hiking") || cat == "route" -> "Trail"
+        type in setOf("park", "national_park", "protected_area") -> "Park"
+        type == "nature_reserve" -> "Nature reserve"
+        type in setOf("wood", "forest") -> "Forest"
+        type in setOf("water", "lake") -> "Lake"
+        type == "waterfall" -> "Waterfall"
+        cat == "place" || cat == "boundary" -> "Area"
+        else -> type.replace('_', ' ').replaceFirstChar { it.uppercase() }
     }
 
     /** The place at a point (OpenStreetMap's Nominatim reverse lookup), for "Trails near me". */
