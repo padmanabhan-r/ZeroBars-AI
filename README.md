@@ -34,7 +34,7 @@
 
 **ZeroBars AI is an AI assistant that keeps working when your phone has no signal.** Most AI apps stop the moment you lose coverage: on a trail, at a campsite, far from a tower. ZeroBars AI runs Gemini Nano on the phone itself, so it still answers at zero bars, and uses Gemini in the cloud when you're back in range. Every answer says where it was made: "On this phone" or "Checked online".
 
-It has two modes today:
+Five modes, picked from the menu at the top left. The first two:
 
 <table>
 <tr>
@@ -47,11 +47,17 @@ It has two modes today:
 </tr>
 </table>
 
-Coming soon: Flight, Disaster and Remote Work modes, and iOS.
+Three more modes run on the same assistant, each with its own tools:
+
+- **Flight.** Help mid-air on the phone. Emails, messages and searches you ask for wait in a landing queue and are ready the moment you're back online; you send each one yourself. Before boarding, the cloud writes a destination pack (time zone, money, plugs, phrases) that the phone's model uses in the air.
+- **Disaster.** Nine Ready.gov guides (earthquake, flood, wildfire and more), quoted word for word, and an "I'm safe" text with your exact location for your family.
+- **Field work.** For technicians on site: import an equipment manual, ask about it with no signal, and every answer cites the page it came from.
+
+Coming soon to iOS.
 
 Built for **#BuildHybridAI 2026** (Google and Firebase) with Firebase AI Logic hybrid inference.
 
-**For the judges:** turn on airplane mode and both modes keep working. The marker under every answer says where it was made, and Log → Developer details shows the model and every call's latency. In Assistant mode, the switch at the top right picks Auto, Online or On this phone. On a phone without an on-device model, answers come from the cloud, and triage and SOS fall back to code (a keyword matcher and a template), because they never leave the phone.
+**For the judges:** open the menu at the top left to switch modes, and turn on airplane mode: they keep working. The marker under every answer says where it was made, and Log → Developer details shows the model and every call's latency. In Assistant mode, the switch at the top right picks Auto, Online or On this phone. On a phone without an on-device model, answers come from the cloud, and triage and SOS fall back to code (a keyword matcher and a template), because they never leave the phone.
 
 ## Assistant mode
 
@@ -63,6 +69,24 @@ Built for **#BuildHybridAI 2026** (Google and Firebase) with Firebase AI Logic h
 | A new chat | Chats and memory |
 |:--:|:--:|
 | <img src="assets/screens/9-assistant-new.jpg" width="300" alt="A new assistant chat with starters: cook rice on a camp stove, set a timer, sunset, convert 350 °F" /> | <img src="assets/screens/8-assistant-home.jpg" width="300" alt="Assistant mode on Home: New chat, Memory with two things remembered, recent chats" /> |
+
+## Flight, Disaster and Field work
+
+| Flight | Disaster | A Ready.gov guide | "I'm safe" | Field work |
+|:--:|:--:|:--:|:--:|:--:|
+| <img src="assets/screens/10-flight-home.jpg" width="160" alt="Flight mode: a destination pack for London written online, and a landing queue with an email and a search waiting for signal" /> | <img src="assets/screens/11-disaster-home.jpg" width="160" alt="Disaster mode: Send an I'm safe text, and nine Ready.gov guides" /> | <img src="assets/screens/13-guide.jpg" width="160" alt="The Ready.gov earthquake guide, quoted word for word, with a Call 911 button" /> | <img src="assets/screens/14-status.jpg" width="160" alt="An I'm safe text with coordinates to five decimals, built on the phone" /> | <img src="assets/screens/12-field-home.jpg" width="160" alt="Field work mode: manuals on this phone, import a manual, get the sample" /> |
+
+- **Disaster guidance is never written by a model.** The steps are 197 sentences from nine Ready.gov pages (FEMA, public domain), checked word for word against the saved pages, like triage and the IFRC guidelines. In Disaster mode the assistant opens the right guide and only summarises it.
+- **Field work answers come from the manual.** The PDF is read on the phone (pdfbox-android), split into passages that never cross a page, and searched with BM25 in code; the model gets the best passages with their page numbers and must cite them. The sample is a U.S. Army technical manual, approved for public release.
+
+## How the two models work together
+
+The phone's model and the cloud model are not two separate paths: each does what the other can't, and they hand work to each other.
+
+1. **The cloud prepares, the phone carries it.** Before a trip, a flight or a job, Gemini in the cloud writes a pack from real data: the trail brief, a destination pack, a digest of each imported manual. Gemini Nano uses that pack offline.
+2. **The cloud hands the conversation to the phone.** Every online answer ends with a short hidden memo of the chat, written for the small model. If the signal drops mid-conversation, Gemini Nano picks up from the memo instead of a cut-off history.
+3. **The phone answers now, the cloud finishes later.** Unsure or safety answers are re-checked online when signal returns; "Ask again online" does the same on request; Flight's landing queue is drafted on the phone in the air and finished online after landing.
+4. **Auto routing, both ways.** With signal, the cloud answers; without, the phone does; if an online answer fails on weak signal, the phone answers instead. You can fix either one.
 
 ## Trail mode
 
@@ -136,7 +160,10 @@ The test set lives in [`eval/cases.json`](eval/cases.json); it was written befor
 | Answer checks | Code | Every number in an answer must be in the prompt; wild food and injuries are always safety questions; promises of help are dropped. [`AskEngine.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/ai/AskEngine.kt) |
 | Offline map | Compose Canvas, contours from an elevation grid, OpenStreetMap trails | No tiles to fetch: the whole area is 577 KB. Off-trail is more than 50 m from the route for 20 s. [`TopoMap.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/trail/TopoMap.kt) |
 | Trip planning | Nominatim, Overpass API (four mirrors), Open-Meteo, Open Topo Data as the elevation fallback | Trails, peaks, water, elevation and the forecast, saved as files. [`Planner.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/plan/Planner.kt) |
-| Assistant | A tool loop in code on both paths; streaming through `generateContentStream` | 15 tools, memory commands in code, prompts sized to 6,400 characters on the phone. [`AssistantEngine.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/assistant/AssistantEngine.kt), [`Tools.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/assistant/Tools.kt) |
+| Assistant | A tool loop in code on both paths; streaming through `generateContentStream` | 20 tools, memory commands in code, prompts sized to 6,400 characters on the phone. [`AssistantEngine.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/assistant/AssistantEngine.kt), [`Tools.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/assistant/Tools.kt) |
+| Disaster guides | Ready.gov (FEMA), 9 pages, 197 steps, verbatim | `app/src/main/assets/disaster/guides.json` and [`Guides.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/disaster/Guides.kt) |
+| Field work manuals | pdfbox-android (without Bouncy Castle), BM25 search in code | [`ManualStore.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/field/ManualStore.kt) |
+| Modes | One engine, five modes: each has its own instructions, starters and tools | [`ChatMode.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/assistant/ChatMode.kt) |
 | Live data for the assistant | Open-Meteo forecast, Wikipedia REST API, Tavily search (when a key is set at build time) | Online only; the search provider's own AI summary is off, so every answer still comes from Gemini. [`ToolRunner.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/assistant/ToolRunner.kt) |
 | Sunset | NOAA solar equations | Computed as an instant and shown in the trip's UTC offset from planning time. [`Sun.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/geo/Sun.kt) |
 | Re-check queue | WorkManager, `NetworkType.CONNECTED` | [`Recheck.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/recheck/Recheck.kt) |
@@ -173,7 +200,7 @@ For the cloud half, create a Firebase project, enable **Firebase AI Logic** with
 ## Next steps
 
 - **Measured runs** of the test set on the Galaxy S25 and the OnePlus 11R, with the misses published here.
-- **More modes**: Flight, Disaster and Remote Work are on Home as coming soon.
+- **Field work, deeper**: search across manuals with diagrams, and more sample manuals.
 - **iOS**, on the Firebase Apple SDK.
 
 ## Repository
@@ -181,7 +208,7 @@ For the cloud half, create a Firebase project, enable **Firebase AI Logic** with
 | Path | What it is |
 |---|---|
 | `app/src/main/java/site/hammerlimbo/zerobars/core/` | AI routing, triage, SOS, re-check, geo, trip packs, planning |
-| `app/src/main/java/site/hammerlimbo/zerobars/feature/` | Home, Assistant mode (`assistant/`), Trail mode (`trail/`), onboarding, developer details |
+| `app/src/main/java/site/hammerlimbo/zerobars/feature/` | Home and the menu, the chat modes (`assistant/`: Assistant, Flight, Disaster, Field work), Trail mode (`trail/`), Ready.gov guides (`disaster/`), manuals (`field/`), onboarding, developer details |
 | `app/src/main/assets/` | The demo trip pack (Mount Seymour Trail) and the triage tree |
 | `app/src/test/` | Unit tests, screen renders, store screenshots |
 | `eval/cases.json` | The measured test set |

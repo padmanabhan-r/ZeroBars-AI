@@ -126,4 +126,36 @@ class ScreenShots {
     }
 
     private suspend fun seedChat() = DemoChat.seed(container)
+
+    private fun modeHome(key: String, name: String) {
+        container.prefs.homeTab = key
+        container.ai.injectStatus(site.hammerlimbo.zerobars.core.ai.DeviceStatus.AVAILABLE)
+        try { shot(name) { HomeScreen(container, openTrail = {}, dialEmergency = {}) } } finally { container.prefs.homeTab = "assistant" }
+    }
+
+    @Test fun flightHome() {
+        kotlinx.coroutines.runBlocking {
+            val s = container.assistant.store
+            if (s.tasks.value.isEmpty()) {
+                s.setPack("flight", site.hammerlimbo.zerobars.feature.assistant.ModePack("Flight to London",
+                    "Time zone: Europe/London (UTC+0)\nMoney: pound sterling; cards almost everywhere\nPower: type G plugs, 230 V"))
+                s.addTask(site.hammerlimbo.zerobars.feature.assistant.LandingTask(kind = "email", to = "team",
+                    text = "Hi all, I land at 9 and will join the call late. Start without me; I'll catch up from the notes."))
+                s.addTask(site.hammerlimbo.zerobars.feature.assistant.LandingTask(kind = "search", text = "Heathrow Express timetable from Terminal 5 tonight"))
+            }
+        }
+        modeHome("flight", "20-flight-home")
+    }
+
+    @Test fun disasterHome() = modeHome("disaster", "21-disaster-home")
+    @Test fun fieldHome() = modeHome("field", "22-field-home")
+
+    @Test fun guide() = shot("23-guide") {
+        site.hammerlimbo.zerobars.feature.assistant.GuideScreen(container, "earthquake", onBack = {}, dialEmergency = {})
+    }
+
+    @Test fun status() {
+        container.location.inject(site.hammerlimbo.zerobars.core.geo.Fix(site.hammerlimbo.zerobars.core.trip.LatLon(49.381412, -122.942104), 8f, 345f, System.currentTimeMillis()))
+        shot("24-status") { site.hammerlimbo.zerobars.feature.assistant.StatusScreen(container, onBack = {}) }
+    }
 }
