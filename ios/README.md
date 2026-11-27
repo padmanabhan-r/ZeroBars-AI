@@ -5,12 +5,11 @@ submitted build and stays as it is until the winners are announced.
 
 ## The plan
 
-- **Native Swift and SwiftUI**, beside the web and Android apps in this repository.
+- **Native Swift and SwiftUI**, beside the Android app in this repository.
 - **Firebase AI Logic for iOS** for every model call. On the device: Apple's Foundation Models (Apple Intelligence
-  devices, iOS/iPadOS 26 or later). In the cloud: the same Gemini model as the other apps. firebase-ios-sdk 13 removed
+  devices, iOS/iPadOS 26 or later). In the cloud: the same Gemini model as the Android app. firebase-ios-sdk 13 removed
   its hybrid API, so the switch between device and cloud is written in the app itself.
-- **App Check** with App Attest, and the same Firebase project as the web and Android apps.
-- **Sign in with Apple** next to Google sign-in, as the App Store requires when another sign-in is offered.
+- **App Check** with App Attest, and the same Firebase project as the Android app.
 - Released through TestFlight first, then the App Store.
 
 ## Status
