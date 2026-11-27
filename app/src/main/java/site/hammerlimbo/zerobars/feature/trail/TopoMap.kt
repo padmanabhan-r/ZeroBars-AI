@@ -177,7 +177,7 @@ fun TopoMap(
             val tri = Path().apply { moveTo(o.x, o.y - 5f * d); lineTo(o.x + 4.5f * d, o.y + 3f * d); lineTo(o.x - 4.5f * d, o.y + 3f * d); close() }
             drawPath(tri, p.ink)
             label(measurer, poi.name, peakStyle, o + Offset(8f * d, -9f * d), haloColor)
-            poi.ele?.let { label(measurer, "%,d m".format(it.toIntOrNull() ?: 0), eleStyle, o + Offset(8f * d, 6f * d), haloColor) }
+            poi.ele?.let { label(measurer, site.hammerlimbo.zerobars.core.geo.Measure.height(it.toIntOrNull() ?: 0), eleStyle, o + Offset(8f * d, 6f * d), haloColor) }
         }
         trip.pois.filter { it.kind == "trailhead" }.forEach { poi ->
             val o = view.toScreen(poi.at, size.width, size.height, density)

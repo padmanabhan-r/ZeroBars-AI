@@ -118,7 +118,7 @@ class ToolRunner(private val context: Context, private val c: AppContainer, priv
                     val live = fix?.let { TrailFacts.compute(trip, it.at, sunset).contextLines(zone, trip.pack.summit?.name) }
                         ?: "No GPS fix yet, so distances from here are unknown."
                     val p = trip.pack
-                    val s = "${p.name}, ${p.region}: ${"%.1f".format(Locale.UK, p.distanceKm)} km, ${p.elevationGainM} m climb, about ${p.estHours} h. " +
+                    val s = "${p.name}, ${p.region}: ${site.hammerlimbo.zerobars.core.geo.Measure.dist(p.distanceKm * 1000)}, ${site.hammerlimbo.zerobars.core.geo.Measure.height(p.elevationGainM)} climb, about ${p.estHours} h. " +
                         "Sunset ${sunset?.atZone(zone)?.format(hhmm) ?: "unknown"}. $live Weather saved with the pack: ${p.weatherSummary}"
                     out(t, s, p.name)
                 }
@@ -216,14 +216,15 @@ class ToolRunner(private val context: Context, private val c: AppContainer, priv
         val j = Json.parseToJsonElement(get(url)).jsonObject
         val cur = j["current"]?.jsonObject
         val d = j["daily"]?.jsonObject
+        fun raw(k: String, i: Int? = null) = (if (i == null) cur?.get(k) else d?.get(k)?.jsonArray?.getOrNull(i))?.jsonPrimitive?.doubleOrNull
         fun n(v: Double?) = v?.let { Calc.format(Math.round(it * 10) / 10.0) } ?: "?"
-        fun dv(k: String, i: Int) = n(d?.get(k)?.jsonArray?.getOrNull(i)?.jsonPrimitive?.doubleOrNull)
-        fun cv(k: String) = n(cur?.get(k)?.jsonPrimitive?.doubleOrNull)
-        val s = "Live forecast $where (Open-Meteo): now ${cv("temperature_2m")} °C, wind ${cv("wind_speed_10m")} km/h, " +
-            "precipitation ${cv("precipitation")} mm. Today ${dv("temperature_2m_min", 0)} to ${dv("temperature_2m_max", 0)} °C, " +
-            "rain chance ${dv("precipitation_probability_max", 0)}%, wind up to ${dv("wind_speed_10m_max", 0)} km/h. " +
-            "Tomorrow ${dv("temperature_2m_min", 1)} to ${dv("temperature_2m_max", 1)} °C, rain chance ${dv("precipitation_probability_max", 1)}%."
-        return out(t, s, "Now ${cv("temperature_2m")} °C · rain ${dv("precipitation_probability_max", 0)}%")
+        fun tmp(v: Double?) = v?.let { site.hammerlimbo.zerobars.core.geo.Measure.temp(it) } ?: "?"
+        fun spd(v: Double?) = v?.let { site.hammerlimbo.zerobars.core.geo.Measure.speed(it) } ?: "?"
+        val s = "Live forecast $where (Open-Meteo): now ${tmp(raw("temperature_2m"))}, wind ${spd(raw("wind_speed_10m"))}, " +
+            "precipitation ${n(raw("precipitation"))} mm. Today ${tmp(raw("temperature_2m_min", 0))} to ${tmp(raw("temperature_2m_max", 0))}, " +
+            "rain chance ${n(raw("precipitation_probability_max", 0))}%, wind up to ${spd(raw("wind_speed_10m_max", 0))}. " +
+            "Tomorrow ${tmp(raw("temperature_2m_min", 1))} to ${tmp(raw("temperature_2m_max", 1))}, rain chance ${n(raw("precipitation_probability_max", 1))}%."
+        return out(t, s, "Now ${tmp(raw("temperature_2m"))} · rain ${n(raw("precipitation_probability_max", 0))}%")
     }
 
     private suspend fun wiki(query: String): ToolOutcome {

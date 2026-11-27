@@ -154,6 +154,7 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
     fun packFor(mode: ChatMode): String = buildString {
         // The number for where the person is now (never a model's guess), so answers never say 911 in Chennai.
         val e = c.emergency
+        append(if (site.hammerlimbo.zerobars.core.geo.Measure.imperial) "Units: the user uses miles, feet and °F.\n" else "Units: the user uses kilometres, metres and °C.\n")
         append("Local emergency number: ").append(e.number).append(" (").append(e.countryName.ifBlank { e.countryIso }).append(").\n")
         store.packs.value[mode.key]?.let { append(it.title).append(": ").append(it.text) }
         if (mode == ChatMode.Field) c.manuals.digests().takeIf { it.isNotBlank() }?.let { if (isNotEmpty()) append("\n"); append(it) }

@@ -206,8 +206,10 @@ private fun Chip(icon: Int, text: String, tint: androidx.compose.ui.graphics.Col
 @Composable
 private fun ScaleBar(mpp: Float) {
     val p = LocalZb.current
-    val metres = listOf(50, 100, 200, 500, 1000, 2000).firstOrNull { it / mpp in 40f..140f } ?: 200
-    val label = if (metres >= 1000) "${metres / 1000} km" else "$metres m"
+    site.hammerlimbo.zerobars.core.geo.LocalImperial.current
+    val steps = site.hammerlimbo.zerobars.core.geo.Measure.scaleSteps()
+    val (metresD, label) = steps.firstOrNull { (it.first / mpp).toFloat() in 40f..140f } ?: steps[2]
+    val metres = metresD.toFloat()
     Column {
         Text(label, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight(700)), color = p.ink)
         Box(Modifier.width((metres / mpp).dp).height(6.dp)) {
@@ -235,7 +237,7 @@ private fun Sheet(trip: site.hammerlimbo.zerobars.core.trip.SavedTrip, facts: Tr
             )
             if (!container.location.granted()) { Spacer(Modifier.height(10.dp)); LocationPermissionButton(container.location) }
             Spacer(Modifier.height(6.dp))
-            Text("${"%.1f".format(java.util.Locale.UK, trip.pack.distanceKm)} km return · ${trip.pack.summit?.name ?: ""}", style = MaterialTheme.typography.bodySmall, color = p.ink3)
+            Text("${site.hammerlimbo.zerobars.core.geo.Measure.dist(trip.pack.distanceKm * 1000)} return · ${trip.pack.summit?.name ?: ""}", style = MaterialTheme.typography.bodySmall, color = p.ink3)
             return
         }
         val here = (trip.pois.map { it.name to it.at } + trip.pack.bailoutPoints.map { it.name to LatLon(it.lat, it.lon) })
@@ -282,4 +284,4 @@ private fun Big(value: String, label: String, modifier: Modifier) {
     }
 }
 
-private fun km(m: Double) = String.format(java.util.Locale.UK, "%.1f km", m / 1000)
+private fun km(m: Double) = site.hammerlimbo.zerobars.core.geo.Measure.dist(m)

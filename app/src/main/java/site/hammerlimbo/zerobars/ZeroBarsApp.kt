@@ -45,5 +45,8 @@ class ZeroBarsApp : Application() {
     }
 }
 
+/** Prefs from any composable (the drawer's units switch). */
+fun prefsOf(ctx: android.content.Context) = (ctx.applicationContext as ZeroBarsApp).container.prefs
+
 /** The last App Check result, in words, for Developer details. */
 object AppCheckStatus { val state = kotlinx.coroutines.flow.MutableStateFlow("Not checked yet") }

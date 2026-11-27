@@ -89,7 +89,7 @@ fun PlanTripScreen(container: AppContainer, online: Boolean, onBack: () -> Unit,
                 val data = container.planner.loadArea(a)
                 // Nearest first: distance from you to the closest point of each trail.
                 area = data.copy(trails = data.trails.sortedBy { t -> t.line.minOf { site.hammerlimbo.zerobars.core.geo.Geo.metres(f.at, it) } })
-                if (data.trails.isEmpty()) error = "No named trails mapped within about 3 km of you. Search by name instead."
+                if (data.trails.isEmpty()) error = "No named trails mapped within about ${site.hammerlimbo.zerobars.core.geo.Measure.dist(3000.0)} of you. Search by name instead."
             } catch (e: Exception) { error = e.message ?: "Couldn't load trails near you. Try again." } finally { busy = null }
         }
     }
@@ -206,8 +206,8 @@ fun PlanTripScreen(container: AppContainer, online: Boolean, onBack: () -> Unit,
                         Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(t.name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight(700)), color = p.ink)
-                                Text(String.format(Locale.UK, "%.1f km one way", t.lengthM / 1000) + (if (t.rough) " · demanding sections" else "") +
-                                    (here?.let { h -> String.format(Locale.UK, " · %.1f km from you", t.line.minOf { site.hammerlimbo.zerobars.core.geo.Geo.metres(h, it) } / 1000) } ?: ""),
+                                Text(site.hammerlimbo.zerobars.core.geo.Measure.dist(t.lengthM) + " one way" + (if (t.rough) " · demanding sections" else "") +
+                                    (here?.let { h -> " · " + site.hammerlimbo.zerobars.core.geo.Measure.dist(t.line.minOf { site.hammerlimbo.zerobars.core.geo.Geo.metres(h, it) }) + " from you" } ?: ""),
                                     style = MaterialTheme.typography.bodySmall, color = p.ink2)
                             }
                             Sym(R.drawable.ic_chevron_right, tint = p.moss)

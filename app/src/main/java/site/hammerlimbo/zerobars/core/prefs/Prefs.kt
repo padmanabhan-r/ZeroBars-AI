@@ -38,6 +38,19 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("onboarded", false)
         set(v) { sp.edit().putBoolean("onboarded", v).apply() }
 
+    private val _imperial = MutableStateFlow(
+        if (sp.contains("imperial")) sp.getBoolean("imperial", false)
+        else site.hammerlimbo.zerobars.core.geo.Measure.defaultImperial(context.resources.configuration.locales[0].country),
+    ).also { site.hammerlimbo.zerobars.core.geo.Measure.imperial = it.value }
+    /** Miles, feet and °F instead of kilometres, metres and °C. Defaults to what the phone's region uses. */
+    val imperial: StateFlow<Boolean> = _imperial
+
+    fun setImperial(on: Boolean) {
+        sp.edit().putBoolean("imperial", on).apply()
+        site.hammerlimbo.zerobars.core.geo.Measure.imperial = on
+        _imperial.value = on
+    }
+
     /** Who the "I'm safe" text goes to. Stored only on this phone. */
     var statusNumbers: String
         get() = sp.getString("status_numbers", "").orEmpty()

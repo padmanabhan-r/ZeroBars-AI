@@ -46,7 +46,7 @@ fun SavedTrip.sunsetToday(): String {
     return DateTimeFormatter.ofPattern("HH:mm", Locale.UK).format(at.atZone(z))
 }
 
-fun formatKm(m: Double): String = String.format(Locale.UK, "%.1f km", m / 1000)
+fun formatKm(m: Double): String = site.hammerlimbo.zerobars.core.geo.Measure.dist(m)
 
 @Composable
 fun TripCard(trip: SavedTrip, onOpen: () -> Unit, modifier: Modifier = Modifier) {
@@ -71,9 +71,10 @@ fun TripCard(trip: SavedTrip, onOpen: () -> Unit, modifier: Modifier = Modifier)
             }
             Hairline()
             Row(Modifier.height(IntrinsicSize.Min)) {
-                Fact("${"%.1f".format(Locale.UK, trip.pack.distanceKm)} km", "return", Modifier.weight(1f))
+                site.hammerlimbo.zerobars.core.geo.LocalImperial.current // redraw when units change
+                Fact(site.hammerlimbo.zerobars.core.geo.Measure.dist(trip.pack.distanceKm * 1000), "return", Modifier.weight(1f))
                 Box(Modifier.width(1.dp).fillMaxHeight().background(p.rule))
-                Fact(trip.pack.summit?.elevationM?.let { "%,d m".format(Locale.UK, it) } ?: "${trip.pack.elevationGainM} m", "summit", Modifier.weight(1f))
+                Fact(site.hammerlimbo.zerobars.core.geo.Measure.height(trip.pack.summit?.elevationM ?: trip.pack.elevationGainM), "summit", Modifier.weight(1f))
                 Box(Modifier.width(1.dp).fillMaxHeight().background(p.rule))
                 Fact(trip.sunsetToday(), "sunset", Modifier.weight(1f))
             }

@@ -154,18 +154,39 @@ fun HomeScreen(
             }
             HeavyRule(Modifier.padding(top = 8.dp))
             val trip = container.activeTrip.collectAsStateWithLifecycle().value
-            Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Trail mode", style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), color = p.ink)
-                Spacer(Modifier.weight(1f))
-                if (trip?.offlineReady == true) Stamp("Offline ready")
-            }
-            if (trip != null) TripCard(trip, onOpen = { openTrail(TrailTab.Map) }, Modifier.padding(horizontal = 20.dp))
-            else TrailPanel(onOpen = { openTrail(TrailTab.Trips) })
-            // Every saved trip, and two ways to add one: by name or by where you are.
             val allTrips by container.trips.trips.collectAsStateWithLifecycle()
-            val others = allTrips.filter { it.pack.tripId != trip?.pack?.tripId }
+            val sample = allTrips.firstOrNull { it.pack.tripId in site.hammerlimbo.zerobars.feature.trail.SAMPLE_TRIPS }
+            val mine = allTrips.filter { it.pack.tripId !in site.hammerlimbo.zerobars.feature.trail.SAMPLE_TRIPS }
+            // The person's own trip, never the bundled sample: the sample sits behind "View the sample trail".
+            val current = trip?.takeIf { it.pack.tripId !in site.hammerlimbo.zerobars.feature.trail.SAMPLE_TRIPS } ?: mine.firstOrNull()
+            Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (current != null) "Your trip" else "Your trips", style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), color = p.ink)
+                Spacer(Modifier.weight(1f))
+                if (current?.offlineReady == true) Stamp("Offline ready")
+            }
+            if (current != null) {
+                TripCard(current, onOpen = { container.prefs.setActiveTrip(current.pack.tripId); openTrail(TrailTab.Map) }, Modifier.padding(horizontal = 20.dp))
+            } else {
+                Column(Modifier.padding(horizontal = 20.dp).fillMaxWidth().background(p.paper2, RoundedCornerShape(14.dp)).padding(16.dp)) {
+                    Text("No trip planned yet", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    Text(
+                        "Before you go, while you have signal, save any trail in the world: the map, water, bail-out points, " +
+                            "sunset and a short brief. Then it all works with no signal.",
+                        style = MaterialTheme.typography.bodyMedium, color = p.ink2,
+                    )
+                }
+            }
+            Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ZbButton("Trails near me", { openTrail(TrailTab.NearMe) }, Modifier.weight(1f), ZbButtonStyle.Primary, R.drawable.ic_my_location)
+                ZbButton("Plan a trip", { openTrail(TrailTab.Plan) }, Modifier.weight(1f), ZbButtonStyle.Line, R.drawable.ic_add)
+            }
+            Text(
+                "Search any trail OpenStreetMap knows, anywhere, or import your own from a GPX file.",
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp), style = MaterialTheme.typography.bodySmall, color = p.ink2,
+            )
+            val others = mine.filter { it.pack.tripId != current?.pack?.tripId }
             if (others.isNotEmpty()) {
-                Text("Your other trips", Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.titleSmall, color = p.ink)
+                Text("Other saved trips", Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.titleSmall, color = p.ink)
                 others.forEach { t ->
                     Surface(onClick = { container.prefs.setActiveTrip(t.pack.tripId) }, color = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
@@ -179,14 +200,24 @@ fun HomeScreen(
                     }
                 }
             }
-            Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ZbButton("Trails near me", { openTrail(TrailTab.NearMe) }, Modifier.weight(1f), ZbButtonStyle.Line, R.drawable.ic_my_location)
-                ZbButton("Plan a trip", { openTrail(TrailTab.Plan) }, Modifier.weight(1f), ZbButtonStyle.Line, R.drawable.ic_add)
+            if (sample != null) {
+                Hairline(Modifier.padding(top = 16.dp))
+                Surface(
+                    onClick = { container.prefs.setActiveTrip(sample.pack.tripId); openTrail(TrailTab.Map) }, color = androidx.compose.ui.graphics.Color.Transparent,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                ) {
+                    Row(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Sym(R.drawable.ic_explore, tint = p.moss)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("View the sample trail", style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight(700)), color = p.moss)
+                            Text("${sample.pack.name}, ${sample.pack.region.substringAfter(", ")} · see how a saved trip works offline",
+                                style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                        }
+                        Sym(R.drawable.ic_chevron_right, tint = p.ink3)
+                    }
+                }
             }
-            Text(
-                "Any trail OpenStreetMap knows, anywhere, or your own from a GPX file. Planning needs signal; the trip works without.",
-                Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp), style = MaterialTheme.typography.bodySmall, color = p.ink2,
-            )
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -237,6 +268,7 @@ private fun ModeDrawer(current: String, pick: (String) -> Unit, openMemory: () -
             }
             Hairline(Modifier.padding(top = 10.dp))
             DrawerLink(R.drawable.ic_psychology, "Memory", openMemory)
+            UnitsRow()
             DrawerLink(R.drawable.ic_history, "Developer details", openDeveloper)
             DrawerLink(R.drawable.ic_check_circle, "Privacy policy", openPrivacy)
             Spacer(Modifier.weight(1f))
@@ -244,6 +276,30 @@ private fun ModeDrawer(current: String, pick: (String) -> Unit, openMemory: () -
                 "Guidance only — not a diagnosis. Call emergency services if in doubt. Map data © OpenStreetMap contributors.",
                 Modifier.padding(20.dp), style = MaterialTheme.typography.bodySmall, color = p.ink3,
             )
+        }
+    }
+}
+
+/** Kilometres or miles, everywhere in the app (heights and temperatures follow). */
+@Composable
+private fun UnitsRow() {
+    val p = LocalZb.current
+    val prefs = site.hammerlimbo.zerobars.prefsOf(androidx.compose.ui.platform.LocalContext.current)
+    val imperial by prefs.imperial.collectAsStateWithLifecycle()
+    Row(Modifier.padding(horizontal = 22.dp, vertical = 10.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Sym(R.drawable.ic_explore, tint = p.ink2)
+        Spacer(Modifier.width(14.dp))
+        Text("Units", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = p.ink)
+        Row(Modifier.border(1.5.dp, p.rule, RoundedCornerShape(10.dp))) {
+            listOf(false to "km", true to "miles").forEach { (v, label) ->
+                val on = imperial == v
+                Surface(onClick = { prefs.setImperial(v) }, shape = RoundedCornerShape(10.dp), color = if (on) p.greenTint else androidx.compose.ui.graphics.Color.Transparent,
+                    modifier = Modifier.heightIn(min = 44.dp).semantics { stateDescription = if (on) "Selected" else "Not selected" }) {
+                    Box(Modifier.padding(horizontal = 14.dp).heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
+                        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight(if (on) 700 else 500)), color = if (on) p.ink else p.ink2)
+                    }
+                }
+            }
         }
     }
 }

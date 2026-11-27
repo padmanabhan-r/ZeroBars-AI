@@ -39,6 +39,12 @@ import site.hammerlimbo.zerobars.feature.trail.TrailTab
 
 @Composable
 fun AppRoot(container: AppContainer, showIntro: Boolean) {
+    val imperial by container.prefs.imperial.collectAsStateWithLifecycle()
+    androidx.compose.runtime.CompositionLocalProvider(site.hammerlimbo.zerobars.core.geo.LocalImperial provides imperial) { AppContent(container, showIntro) }
+}
+
+@Composable
+private fun AppContent(container: AppContainer, showIntro: Boolean) {
     val nav = rememberNavController()
     val ctx = LocalContext.current
     var intro by rememberSaveable { mutableStateOf(showIntro) }

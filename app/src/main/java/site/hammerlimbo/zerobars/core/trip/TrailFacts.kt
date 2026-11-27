@@ -59,10 +59,10 @@ data class TrailFacts(
             append(if (offRoute) "Off the trail by ${offRouteM.roundToInt()} m. " else "On the trail. ")
             nearestWater?.let { (p, d) -> append("Nearest water: ").append(p.name).append(", ").append(km(d)).append(" away (standing water, treat it). ") }
             nearestBailout?.let { (p, d) -> append("Nearest bail-out point: ").append(p.name).append(", ").append(km(d)).append(". ") }
-            turnBackBy?.let { append("To reach the car park before sunset, turn back by ").append(t.format(it.atZone(zone))).append(" (estimate at 3 km/h with a 15 minute margin).") }
+            turnBackBy?.let { append("To reach the car park before sunset, turn back by ").append(t.format(it.atZone(zone))).append(" (estimate at ${site.hammerlimbo.zerobars.core.geo.Measure.speed(3.0)} with a 15 minute margin).") }
         }
     }
 
 }
 
-fun km(m: Double): String = String.format(Locale.UK, "%.1f km", m / 1000)
+fun km(m: Double): String = site.hammerlimbo.zerobars.core.geo.Measure.dist(m)

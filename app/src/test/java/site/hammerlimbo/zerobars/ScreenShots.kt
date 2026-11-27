@@ -160,4 +160,15 @@ class ScreenShots {
     }
 
     @Test fun trailHome() = modeHome("trail", "25-trail-home")
+
+    @Test fun trailHomeMiles() {
+        site.hammerlimbo.zerobars.core.geo.Measure.imperial = true
+        try { modeHome("trail", "26-trail-home-miles") } finally { site.hammerlimbo.zerobars.core.geo.Measure.imperial = false }
+    }
+
+    @Test fun sampleMapMiles() {
+        site.hammerlimbo.zerobars.core.geo.Measure.imperial = true
+        container.location.inject(site.hammerlimbo.zerobars.core.geo.Fix(site.hammerlimbo.zerobars.core.trip.LatLon(49.38138, -122.94211), 8f, 345f, System.currentTimeMillis()))
+        try { shot("27-map-miles") { TrailShell(container, TrailTab.Map, onExit = {}, dialEmergency = {}) } } finally { site.hammerlimbo.zerobars.core.geo.Measure.imperial = false }
+    }
 }
