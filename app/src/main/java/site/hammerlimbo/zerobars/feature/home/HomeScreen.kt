@@ -73,6 +73,7 @@ fun HomeScreen(
     openModeChat: (String?, String) -> Unit = { id, _ -> openChat(id) },
     openGuide: (String) -> Unit = {},
     openStatus: () -> Unit = {},
+    openDeveloper: () -> Unit = {},
 ) {
     val p = LocalZb.current
     val online by container.connectivity.online.collectAsStateWithLifecycle()
@@ -87,6 +88,7 @@ fun HomeScreen(
                 current = tab,
                 pick = { tab = it; container.prefs.homeTab = it; scope.launch { drawer.close() } },
                 openMemory = { scope.launch { drawer.close() }; openMemory() },
+                openDeveloper = { scope.launch { drawer.close() }; openDeveloper() },
                 openPrivacy = { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://zerobars-ai.web.app/privacy"))) },
             )
         },
@@ -185,7 +187,7 @@ private fun modeTitle(key: String) = if (key == "trail") "Trail" else site.hamme
 
 /** The side panel, opened from the menu button: every mode (Assistant first, the default), memory and privacy. */
 @Composable
-private fun ModeDrawer(current: String, pick: (String) -> Unit, openMemory: () -> Unit, openPrivacy: () -> Unit) {
+private fun ModeDrawer(current: String, pick: (String) -> Unit, openMemory: () -> Unit, openDeveloper: () -> Unit, openPrivacy: () -> Unit) {
     val p = LocalZb.current
     val modes = site.hammerlimbo.zerobars.feature.assistant.ChatMode.entries
     val rows = listOf(Triple(modes[0].key, modes[0].title, modes[0].icon to modes[0].iconOn) to "Chat with memory, online or on this phone",
@@ -224,6 +226,7 @@ private fun ModeDrawer(current: String, pick: (String) -> Unit, openMemory: () -
             }
             Hairline(Modifier.padding(top = 10.dp))
             DrawerLink(R.drawable.ic_psychology, "Memory", openMemory)
+            DrawerLink(R.drawable.ic_history, "Developer details", openDeveloper)
             DrawerLink(R.drawable.ic_check_circle, "Privacy policy", openPrivacy)
             Spacer(Modifier.weight(1f))
             Text("Coming soon to iOS.", Modifier.padding(20.dp), style = MaterialTheme.typography.bodySmall, color = p.ink3)

@@ -53,7 +53,8 @@ fun BarsMark(
         val gap = w * 0.1f
         val bw = (w - gap * 3) / 4f
         val heights = listOf(0.32f, 0.53f, 0.75f, 0.97f)
-        val sw = stroke.toPx()
+        // The outline scales with the bar: at header size a fixed 2.2 dp line closed up the bars and they looked full.
+        val sw = minOf(stroke.toPx(), bw * 0.22f)
         heights.forEachIndexed { i, f ->
             val bh = h * f
             val x = i * (bw + gap)

@@ -14,6 +14,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -32,6 +34,7 @@ import site.hammerlimbo.zerobars.feature.trail.TrailTab
 @Serializable data class ChatRoute(val chatId: String = "", val mode: String = "assistant")
 @Serializable data class GuideRoute(val id: String)
 @Serializable object StatusRoute
+@Serializable object DevRoute
 @Serializable object MemoryRoute
 
 @Composable
@@ -55,7 +58,14 @@ fun AppRoot(container: AppContainer, showIntro: Boolean) {
                     openModeChat = { id, mode -> nav.navigate(ChatRoute(id.orEmpty(), mode)) },
                     openGuide = { nav.navigate(GuideRoute(it)) },
                     openStatus = { nav.navigate(StatusRoute) },
+                    openDeveloper = { nav.navigate(DevRoute) },
                 )
+            }
+            composable<DevRoute> {
+                val online by container.connectivity.online.collectAsStateWithLifecycle()
+                Box(Modifier.fillMaxSize().background(LocalZb.current.paper).statusBarsPadding()) {
+                    site.hammerlimbo.zerobars.feature.dev.DeveloperScreen(container, online, onBack = { nav.popBackStack() })
+                }
             }
             composable<ChatRoute> { entry ->
                 val r = entry.toRoute<ChatRoute>()
