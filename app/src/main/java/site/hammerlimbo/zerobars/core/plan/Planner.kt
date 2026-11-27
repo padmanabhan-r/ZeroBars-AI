@@ -2,6 +2,8 @@ package site.hammerlimbo.zerobars.core.plan
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -90,12 +92,31 @@ class Planner(private val ai: AiRouter, private val packsDir: File) {
         } finally { c.disconnect() }
     }
 
-    private suspend fun post(url: String, body: String): String = withContext(Dispatchers.IO) {
+    /**
+     * Sends [body] to every host at once; returns the first reply that is JSON, or null if none is. The requests run
+     * in their own scope: a blocking read can't be cancelled, so the slow hosts are left to time out on their own
+     * instead of holding up the answer.
+     */
+    private suspend fun firstAnswer(hosts: List<String>, body: String): String? {
+        val result = kotlinx.coroutines.CompletableDeferred<String?>()
+        val side = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+        val left = java.util.concurrent.atomic.AtomicInteger(hosts.size)
+        hosts.forEach { h ->
+            side.launch {
+                val r = runCatching { post(h, body, readTimeoutMs = 40_000) }.getOrNull()?.takeIf { it.trimStart().startsWith("{") }
+                if (r != null) result.complete(r)
+                if (left.decrementAndGet() == 0) result.complete(null)
+            }
+        }
+        return try { result.await() } finally { side.coroutineContext[kotlinx.coroutines.Job]?.cancel() }
+    }
+
+    private suspend fun post(url: String, body: String, readTimeoutMs: Int = 60_000): String = withContext(Dispatchers.IO) {
         val c = URL(url).openConnection() as HttpURLConnection
         c.requestMethod = "POST"; c.doOutput = true
         c.setRequestProperty("User-Agent", "ZeroBarsAI/0.1 (+https://zerobars-ai.web.app)")
         c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-        c.connectTimeout = 15_000; c.readTimeout = 60_000
+        c.connectTimeout = 10_000; c.readTimeout = readTimeoutMs
         try {
             c.outputStream.use { it.write(("data=" + URLEncoder.encode(body, "UTF-8")).toByteArray()) }
             if (c.responseCode !in 200..299) throw PlanException("The trail service is busy (${c.responseCode}). Try again in a minute.")
@@ -148,22 +169,19 @@ class Planner(private val ai: AiRouter, private val packsDir: File) {
         val q = """[out:json][timeout:60];(way["highway"~"path|footway|track|bridleway"]["name"]($b);way["natural"="water"]($b);
             node["natural"~"peak|spring"]($b);node["amenity"~"drinking_water|shelter|parking"]($b);node["tourism"~"alpine_hut|camp_site|wilderness_hut"]($b);
             node["highway"="trailhead"]($b););out geom;""".trimIndent()
-        // The public Overpass servers are often at capacity: try four mirrors in turn, backing off, for about two minutes.
+        // The public Overpass servers are often at capacity or hang: ask all four at once and take the first real
+        // answer (seen 27 Nov: two hung for 45 s, one said 502, one answered in 8 s). One more round if none did.
         val hosts = listOf(
-            "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter",
-            "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter",
+            "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter",
         )
         var text: String? = null
-        for (round in 0 until 3) {
-            for (host in hosts) {
-                text = runCatching { post(host, q) }.getOrNull()?.takeIf { it.trimStart().startsWith("{") }
-                if (text != null) break
-                delay(2_000)
-            }
+        for (round in 0 until 2) {
+            text = withTimeoutOrNull(45_000) { firstAnswer(hosts, q) }
             if (text != null) break
-            delay(15_000L * (round + 1))
+            delay(5_000)
         }
-        val els = json.parseToJsonElement(text ?: throw PlanException("Couldn't reach the trail service. Try again in a minute.")).jsonObject["elements"]?.jsonArray ?: JsonArray(emptyList())
+        val els = json.parseToJsonElement(text ?: throw PlanException("The map servers are busy right now. Try again in a minute, or search a trail by name.")).jsonObject["elements"]?.jsonArray ?: JsonArray(emptyList())
         val ways = mutableListOf<Triple<String, Boolean, List<LatLon>>>()
         val water = mutableListOf<Pair<String, List<LatLon>>>()
         val pois = mutableListOf<Triple<String, String, LatLon>>()
