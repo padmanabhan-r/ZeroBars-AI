@@ -188,7 +188,7 @@ fun ZbTopBar(
             Spacer(Modifier.width(4.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 1)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 1)
         }
         if (trailing != null) trailing() else SignalChip(online)

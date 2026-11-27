@@ -39,15 +39,20 @@ class AppContainer(private val context: Context) {
     val triageTree by lazy { site.hammerlimbo.zerobars.core.triage.TriageTreeLoader.load(context) }
     val triageRouter by lazy { site.hammerlimbo.zerobars.core.triage.TriageRouter(ai, triageTree) }
 
+    /** Assistant mode: chats and memory on the phone, and the engine that answers them. */
+    val assistantStore = site.hammerlimbo.zerobars.feature.assistant.AssistantStore(context)
+    val assistant by lazy { site.hammerlimbo.zerobars.feature.assistant.AssistantEngine(context, this, assistantStore) }
+
     /** What the last triage found, handed to the SOS draft ("ankle, can't walk"). Kept in memory only. */
     val triageHandoff = kotlinx.coroutines.flow.MutableStateFlow<TriageHandoff?>(null)
 
     /** Load saved trip packs (the demo pack is copied in from the APK on first run). */
     fun loadTrips() {
         scope.launch {
-            trips.load(); journal.load()
+            trips.load(); journal.load(); assistantStore.load()
             // Anything still waiting from a trip goes out as soon as there is a network.
-            if (journal.entries.value.any { it.recheckState == "queued" }) site.hammerlimbo.zerobars.core.recheck.Recheck.schedule(context)
+            val waiting = assistantStore.chats.value.any { ch -> ch.messages.any { it.recheckState == "queued" } }
+            if (waiting || journal.entries.value.any { it.recheckState == "queued" }) site.hammerlimbo.zerobars.core.recheck.Recheck.schedule(context)
         }
     }
 

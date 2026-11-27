@@ -15,6 +15,11 @@ if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google
 val signingFile = file(System.getenv("ZEROBARS_SIGNING") ?: "${System.getProperty("user.home")}/.config/hammerlimbo/keys/zerobars-upload.properties")
 val signing = Properties().apply { if (signingFile.exists()) signingFile.inputStream().use { load(it) } }
 
+// Web search for online assistant answers (Tavily). The key stays out of git: local.properties or TAVILY_API_KEY.
+// Without it the assistant simply has no search tool.
+val localProps = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
+val tavilyKey = (System.getenv("TAVILY_API_KEY") ?: localProps.getProperty("tavily.key") ?: "").trim()
+
 android {
     namespace = "site.hammerlimbo.zerobars"
     compileSdk {
@@ -29,6 +34,7 @@ android {
         versionName = "0.1.0"
         // Builds made on a computer prove themselves to App Check with a debug token; the Play build uses Play Integrity.
         buildConfigField("boolean", "APP_CHECK_DEBUG", "true")
+        buildConfigField("String", "TAVILY_KEY", "\"$tavilyKey\"")
     }
 
     signingConfigs {

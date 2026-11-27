@@ -46,6 +46,8 @@ enum class AiUse(val key: String, val mode: InferenceMode?, val cloudMax: Int, v
     TripPack("pack", InferenceMode.ONLY_IN_CLOUD, 1200, 0),
     /** Re-checking an unsure on-device answer once signal is back. Runs in the background, so cloud only. */
     Recheck("recheck", null, 400, 0),
+    /** Assistant mode: online when there is signal, on this phone when there isn't. The caller picks the mode. */
+    Assistant("assistant", InferenceMode.PREFER_IN_CLOUD, 1024, 256),
 }
 
 enum class Served(val words: String) { ON_DEVICE("On this phone"), CLOUD("Checked online") }
@@ -98,7 +100,8 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
     val log: StateFlow<List<CallRecord>> = _log
 
     /** For JVM screen renders only: show the state a phone with the model would show. */
-    fun injectStatus(s: DeviceStatus) { _status.value = s }
+    fun injectStatus(s: DeviceStatus) { injected = s; _status.value = s }
+    @Volatile private var injected: DeviceStatus? = null
 
     var cloudModelName: String = "gemini-3.5-flash-lite"
         private set
@@ -131,6 +134,7 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
 
     /** Checks whether this phone has the on-device model. Never throws. */
     suspend fun refreshStatus(): DeviceStatus {
+        injected?.let { return it }
         val ext = statusModel?.onDeviceExtension
         val s = when {
             !firebaseReady -> DeviceStatus.NO_FIREBASE
@@ -210,6 +214,49 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
         }
     }
 
+    /**
+     * Like [generate], but streams: [onText] gets the answer so far after each chunk. If streaming fails before any
+     * text arrives (an on-device model that cannot stream), it asks once more without streaming.
+     */
+    suspend fun stream(use: AiUse, prompt: String, mode: InferenceMode?, onText: (String) -> Unit): AiResult {
+        val m = model(use, mode) ?: throw AiException(AiFailure.NO_FIREBASE)
+        val mayRunOnDevice = mode != null && mode != InferenceMode.ONLY_IN_CLOUD
+        val req = content { text(prompt) }
+        val start = SystemClock.elapsedRealtime()
+        val sb = StringBuilder()
+        var source: InferenceSource? = null
+        suspend fun run() {
+            val done = withTimeoutOrNull(STREAM_TIMEOUT_MS) {
+                m.generateContentStream(req).collect { r ->
+                    r.text?.let { sb.append(it); onText(sb.toString()) }
+                    source = r.inferenceSource
+                }
+                true
+            }
+            if (done == null) throw AiException(AiFailure.TIMEOUT)
+        }
+        try {
+            if (mayRunOnDevice) lane.withLock { withBusyRetry { run() } } else withCloudRetry { run() }
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            if (sb.isEmpty() && e !is AiException && !isDeviceBusy(e) && classify(e, mode) == AiFailure.OTHER) {
+                Log.i(TAG, "${use.key} stream failed, asking without streaming: ${e.javaClass.simpleName}")
+                return generate(use, prompt, mode = mode, countBudget = false).also { onText(it.text) }
+            }
+            if (sb.isEmpty()) {
+                val f = if (e is AiException) e.failure else classify(e, mode)
+                Log.w(TAG, "${use.key} stream failed: $f (${e.javaClass.simpleName}: ${e.message})")
+                throw record(use, f, e)
+            }
+            // Text already arrived: keep what came, as a cut-off answer is better than none.
+        }
+        val served = if (source == InferenceSource.ON_DEVICE || (source == null && mode == InferenceMode.ONLY_ON_DEVICE)) Served.ON_DEVICE else Served.CLOUD
+        val ms = SystemClock.elapsedRealtime() - start
+        _log.value = _log.value + CallRecord(use, served, ms, null, System.currentTimeMillis())
+        Log.i(TAG, "${use.key} streamed served=$served ${ms}ms")
+        return AiResult(sb.toString(), served, ms)
+    }
+
     private fun record(use: AiUse, f: AiFailure, cause: Throwable? = null): AiException {
         _log.value = _log.value + CallRecord(use, null, 0, f, System.currentTimeMillis())
         return AiException(f, cause)
@@ -239,6 +286,8 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
     companion object {
         private const val TAG = "ZeroBarsAI"
         const val TIMEOUT_MS = 20_000L
+        /** A streamed chat answer can run longer than a short structured one. */
+        const val STREAM_TIMEOUT_MS = 60_000L
         // Whole words only: every Firebase AI error contains ":generateContent", so a bare "rate" matches everything.
         private val QUOTA = Regex("""quota|\b429\b|resource.?exhausted|rate.?limit|too many requests""", RegexOption.IGNORE_CASE)
         private val CLOUD_BUSY = Regex("""high demand|overloaded|\b50[03]\b|unavailable""", RegexOption.IGNORE_CASE)

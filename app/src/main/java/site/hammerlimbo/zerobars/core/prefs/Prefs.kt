@@ -38,5 +38,20 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("onboarded", false)
         set(v) { sp.edit().putBoolean("onboarded", v).apply() }
 
+    /** The Home tab picked last: "trail" or "assistant". */
+    var homeTab: String
+        get() = sp.getString("home_tab", "trail").orEmpty()
+        set(v) { sp.edit().putString("home_tab", v).apply() }
+
+    private val _model = MutableStateFlow(
+        runCatching { ModelChoice.valueOf(sp.getString("assistant_model", "Auto")!!) }.getOrDefault(ModelChoice.Auto),
+    )
+    /** Which model the assistant uses: picked automatically, or fixed by the person. */
+    val assistantModel: StateFlow<ModelChoice> = _model
+
+    fun setAssistantModel(c: ModelChoice) { sp.edit().putString("assistant_model", c.name).apply(); _model.value = c }
+
+    enum class ModelChoice { Auto, Cloud, Device }
+
     enum class Mode(val title: String) { Flight("Flight"), Disaster("Disaster"), RemoteWork("Remote work") }
 }

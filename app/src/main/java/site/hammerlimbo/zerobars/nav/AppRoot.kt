@@ -29,6 +29,8 @@ import site.hammerlimbo.zerobars.feature.trail.TrailTab
 
 @Serializable object HomeRoute
 @Serializable data class TrailRoute(val tab: String = TrailTab.Trips.name)
+@Serializable data class ChatRoute(val chatId: String = "")
+@Serializable object MemoryRoute
 
 @Composable
 fun AppRoot(container: AppContainer, showIntro: Boolean) {
@@ -46,7 +48,23 @@ fun AppRoot(container: AppContainer, showIntro: Boolean) {
                     container = container,
                     openTrail = { tab -> nav.navigate(TrailRoute(tab.name)) },
                     dialEmergency = dial,
+                    openChat = { id -> nav.navigate(ChatRoute(id.orEmpty())) },
+                    openMemory = { nav.navigate(MemoryRoute) },
                 )
+            }
+            composable<ChatRoute> { entry ->
+                site.hammerlimbo.zerobars.feature.assistant.ChatScreen(
+                    container = container,
+                    chatId = entry.toRoute<ChatRoute>().chatId,
+                    onBack = { nav.popBackStack() },
+                    openTriage = { nav.navigate(TrailRoute(TrailTab.Triage.name)) },
+                    openSos = { nav.navigate(TrailRoute(TrailTab.Sos.name)) },
+                    dialEmergency = dial,
+                    openMemory = { nav.navigate(MemoryRoute) },
+                )
+            }
+            composable<MemoryRoute> {
+                site.hammerlimbo.zerobars.feature.assistant.MemoryScreen(container, onBack = { nav.popBackStack() })
             }
             composable<TrailRoute> { entry ->
                 val route = entry.toRoute<TrailRoute>()

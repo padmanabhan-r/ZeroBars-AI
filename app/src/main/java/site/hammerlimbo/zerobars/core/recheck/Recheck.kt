@@ -82,6 +82,12 @@ class RecheckWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                 }
             }
         }
+        // Assistant answers made on the phone that the person asked to have checked online.
+        try {
+            if (!c.assistant.runQueued()) return Result.failure()
+        } catch (ex: AiException) {
+            return Result.retry()
+        }
         return Result.success()
     }
 }

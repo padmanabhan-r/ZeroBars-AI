@@ -1,0 +1,84 @@
+package site.hammerlimbo.zerobars.feature.assistant
+
+/**
+ * One single-turn prompt per model call (the on-device model has no multi-turn chat): instructions, the tool list,
+ * memory, a short summary of older turns, tool results, then the recent conversation. Sized for each path.
+ */
+object AssistantPrompt {
+    const val DEVICE_MAX_CHARS = 6_400 // about 1,600 tokens, well under the on-device 4,000-token limit
+    const val CLOUD_MAX_CHARS = 24_000
+    const val MESSAGE_MAX = 2_000
+    private const val SUMMARY_MAX = 500
+    private const val MEMORY_DEVICE_MAX = 1_200
+
+    val INSTRUCTIONS = """
+        You are ZeroBars AI, a helpful assistant that runs on the user's phone, often with no internet.
+        Answer the latest user message in plain English, clearly and briefly. Use short paragraphs or "- " bullet lists. No tables, no headings.
+        You have tools that run on the phone. To use one, reply with ONLY one line: CALL tool_name {"arg": value}. You will then get the result and can answer.
+        Use a tool whenever it gives an exact answer: arithmetic, unit conversion, the time, sun times, location, battery, the user's trail, timers, the flashlight. Never guess a number a tool can give.
+        Rules: if no search or weather tool is listed, you cannot see the web or live news, prices, scores or weather: say so plainly and answer what you can. Never say you contacted anyone or that help is coming. You are not a doctor: if someone is hurt, use open_triage and say to call emergency services if in doubt; never diagnose. Never say a wild plant or mushroom is safe to eat.
+    """.trimIndent()
+
+    fun toolList(online: Boolean): String = toolList(Tool.available(online))
+
+    fun toolList(tools: List<Tool>): String = "TOOLS:\n" + tools.joinToString("\n") { "- " + it.usage }
+
+    fun build(
+        history: List<ChatMessage>,
+        userText: String,
+        memory: List<String>,
+        toolResults: List<String>,
+        onDevice: Boolean,
+        finalRound: Boolean = false,
+        withOnlineTools: Boolean = true,
+    ): String {
+        val max = if (onDevice) DEVICE_MAX_CHARS else CLOUD_MAX_CHARS
+        val head = buildString {
+            append(INSTRUCTIONS).append("\n\n").append(toolList(online = !onDevice && withOnlineTools))
+            if (memory.isNotEmpty()) {
+                append("\n\nMEMORY (the user asked you to remember these; the app has saved them):\n")
+                var mem = memory.joinToString("\n") { "- $it" }
+                if (onDevice && mem.length > MEMORY_DEVICE_MAX) mem = mem.take(MEMORY_DEVICE_MAX).substringBeforeLast('\n')
+                append(mem)
+            }
+        }
+        val tail = buildString {
+            if (toolResults.isNotEmpty()) {
+                append("\n\nTOOL RESULTS (exact, from the phone):\n").append(toolResults.joinToString("\n"))
+                append(if (finalRound) "\nNow answer the user in words. Do not call another tool." else "\nUse these to answer, or call one more tool if you must.")
+            }
+            append("\n\nUser: ").append(userText.take(MESSAGE_MAX)).append("\nAssistant:")
+        }
+        // Newest turns first, until the budget is spent; older ones go into a one-line summary.
+        val room = max - head.length - tail.length - SUMMARY_MAX - 40
+        val kept = ArrayDeque<String>()
+        var used = 0
+        var cut = history.size
+        for (i in history.indices.reversed()) {
+            val m = history[i]
+            val line = (if (m.role == "user") "User: " else "Assistant: ") + m.text.take(MESSAGE_MAX)
+            if (used + line.length + 1 > room) break
+            kept.addFirst(line); used += line.length + 1; cut = i
+        }
+        val older = history.take(cut).filter { it.role == "user" }
+        return buildString {
+            append(head)
+            if (older.isNotEmpty()) {
+                val s = older.joinToString("; ") { it.text.replace(Regex("\\s+"), " ").take(70) }
+                append("\n\nEARLIER IN THIS CHAT, the user asked about: ").append(s.take(SUMMARY_MAX))
+            }
+            if (kept.isNotEmpty()) append("\n\nCONVERSATION:\n").append(kept.joinToString("\n"))
+            append(tail)
+        }
+    }
+
+    /** Model text cleaned for display: no stray role labels, no promise of outside help, never empty. */
+    fun clean(text: String): String {
+        var t = text.trim().removePrefix("Assistant:").trim()
+        t = t.substringBefore("\nUser:").trim()
+        t = site.hammerlimbo.zerobars.core.ai.AnswerCheck.stripFalsePromises(t).trim()
+        return t.ifEmpty { "I couldn't answer that. Try asking another way." }
+    }
+
+    fun estimateTokens(prompt: String) = prompt.length / 4
+}

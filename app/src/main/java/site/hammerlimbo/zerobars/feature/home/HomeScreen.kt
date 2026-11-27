@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.PathEffect
@@ -60,11 +61,17 @@ import site.hammerlimbo.zerobars.core.prefs.Prefs
 import site.hammerlimbo.zerobars.feature.trail.TrailTab
 
 @Composable
-fun HomeScreen(container: AppContainer, openTrail: (TrailTab) -> Unit, dialEmergency: () -> Unit) {
+fun HomeScreen(
+    container: AppContainer,
+    openTrail: (TrailTab) -> Unit,
+    dialEmergency: () -> Unit,
+    openChat: (String?) -> Unit = {},
+    openMemory: () -> Unit = {},
+) {
     val p = LocalZb.current
     val online by container.connectivity.online.collectAsStateWithLifecycle()
     val notify by container.prefs.notifyModes.collectAsStateWithLifecycle()
-    val trips by container.trips.trips.collectAsStateWithLifecycle()
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(container.prefs.homeTab) }
     Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding()) {
         Row(
             Modifier.fillMaxWidth().height(60.dp).padding(start = 16.dp, end = 12.dp),
@@ -79,7 +86,12 @@ fun HomeScreen(container: AppContainer, openTrail: (TrailTab) -> Unit, dialEmerg
         HeavyRule()
         AiStatusLine(container.ai)
         Hairline()
+        ModeTabs(tab) { tab = it; container.prefs.homeTab = it }
+        Hairline()
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+            if (tab == "assistant") {
+                site.hammerlimbo.zerobars.feature.assistant.AssistantHome(container, openChat, openMemory)
+            } else {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) {
                 Text("Something wrong out here?", style = MaterialTheme.typography.displaySmall, color = p.ink)
                 Spacer(Modifier.height(10.dp))
@@ -114,6 +126,7 @@ fun HomeScreen(container: AppContainer, openTrail: (TrailTab) -> Unit, dialEmerg
             }
             if (trip != null) TripCard(trip, onOpen = { openTrail(TrailTab.Map) }, Modifier.padding(horizontal = 20.dp))
             else TrailPanel(onOpen = { openTrail(TrailTab.Trips) })
+            }
             Text(
                 "Coming soon", Modifier.padding(start = 20.dp, top = 18.dp, bottom = 8.dp),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight(700)), color = p.ink2,
@@ -135,6 +148,28 @@ fun HomeScreen(container: AppContainer, openTrail: (TrailTab) -> Unit, dialEmerg
                 Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.bodySmall, color = p.ink3,
             )
             Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+/** The two live modes, side by side: Trail (safety first, so it is the default) and Assistant. */
+@Composable
+private fun ModeTabs(tab: String, pick: (String) -> Unit) {
+    val p = LocalZb.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(Triple("trail", "Trail", R.drawable.ic_hiking to R.drawable.ic_hiking_fill), Triple("assistant", "Assistant", R.drawable.ic_chat to R.drawable.ic_chat_fill)).forEach { (key, label, icons) ->
+            val on = tab == key
+            Surface(
+                onClick = { pick(key) }, shape = RoundedCornerShape(12.dp),
+                color = if (on) p.greenTint else p.paper, border = if (on) BorderStroke(1.5.dp, p.moss) else BorderStroke(1.dp, p.rule),
+                modifier = Modifier.weight(1f).heightIn(min = 56.dp).semantics { stateDescription = if (on) "Selected" else "Not selected" },
+            ) {
+                Row(Modifier.heightIn(min = 56.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Sym(if (on) icons.second else icons.first, tint = if (on) (if (p.dark) p.moss else p.forest) else p.ink2)
+                    Spacer(Modifier.width(8.dp))
+                    Text(label + " mode", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight(if (on) 700 else 500)), color = if (on) p.ink else p.ink2)
+                }
+            }
         }
     }
 }

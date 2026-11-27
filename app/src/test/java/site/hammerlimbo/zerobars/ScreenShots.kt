@@ -96,4 +96,53 @@ class ScreenShots {
         container.triageHandoff.value = site.hammerlimbo.zerobars.TriageHandoff("ankle", listOf("Can't walk", "Awake"), System.currentTimeMillis())
         shot("06-sos") { TrailShell(container, TrailTab.Sos, onExit = {}, dialEmergency = {}) }
     }
+
+    @Test fun homeAssistant() {
+        container.prefs.homeTab = "assistant"
+        container.ai.injectStatus(site.hammerlimbo.zerobars.core.ai.DeviceStatus.AVAILABLE)
+        kotlinx.coroutines.runBlocking { seedChat() }
+        shot("10-assistant-home") { HomeScreen(container, openTrail = {}, dialEmergency = {}) }
+        container.prefs.homeTab = "trail"
+    }
+
+    @Test fun chat() {
+        container.ai.injectStatus(site.hammerlimbo.zerobars.core.ai.DeviceStatus.AVAILABLE)
+        kotlinx.coroutines.runBlocking { seedChat() }
+        shot("11-assistant-chat") {
+            site.hammerlimbo.zerobars.feature.assistant.ChatScreen(container, "camp", onBack = {}, openTriage = {}, openSos = {}, dialEmergency = {}, openMemory = {})
+        }
+    }
+
+    @Test fun chatEmpty() {
+        container.ai.injectStatus(site.hammerlimbo.zerobars.core.ai.DeviceStatus.AVAILABLE)
+        shot("12-assistant-new") {
+            site.hammerlimbo.zerobars.feature.assistant.ChatScreen(container, null, onBack = {}, openTriage = {}, openSos = {}, dialEmergency = {}, openMemory = {})
+        }
+    }
+
+    @Test fun memory() {
+        kotlinx.coroutines.runBlocking { seedChat() }
+        shot("13-assistant-memory") { site.hammerlimbo.zerobars.feature.assistant.MemoryScreen(container, onBack = {}) }
+    }
+
+    private suspend fun seedChat() {
+        val store = container.assistant.store
+        if (store.chat("camp") != null) return
+        val now = System.currentTimeMillis()
+        fun m(role: String, text: String, ago: Long, served: String = "", tools: List<site.hammerlimbo.zerobars.feature.assistant.ToolUse> = emptyList(), remembered: String = "") =
+            site.hammerlimbo.zerobars.feature.assistant.ChatMessage(role = role, text = text, atMillis = now - ago, served = served, latencyMs = 1500, tools = tools, remembered = remembered)
+        listOf(
+            m("user", "How do I cook rice on a camp stove?", 240_000),
+            m("assistant", "For 1 cup of rice:\n- Bring 2 cups of water to a boil in your pot.\n- Add the rice and a pinch of salt, stir once, then cover.\n" +
+                "- Turn the stove to its lowest flame and simmer for about **15 minutes**.\n- Take it off the heat and leave it covered for 5 minutes.\n\n" +
+                "A windscreen around the stove saves fuel.", 230_000, "ON_DEVICE"),
+            m("user", "Set a timer for the rice", 120_000),
+            m("assistant", "Done. A 15 minute timer is running for the rice.", 115_000, "ON_DEVICE",
+                listOf(site.hammerlimbo.zerobars.feature.assistant.ToolUse("set_timer", "15 min timer · rice"))),
+            m("user", "Remember that I'm vegetarian", 60_000, remembered = "I'm vegetarian"),
+            m("assistant", "Got it. I'll keep that in mind for meal ideas.", 55_000, "ON_DEVICE"),
+        ).forEach { store.append("camp", it) }
+        store.remember("I'm vegetarian")
+        store.remember("We're camping near Mount Seymour")
+    }
 }

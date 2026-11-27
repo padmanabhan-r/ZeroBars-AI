@@ -7,8 +7,13 @@ import java.time.LocalDate
  * Each install gets a share of the project's free-tier cloud quota per day, so one phone cannot spend the demo's
  * whole allowance during judging. On-device answers are never counted.
  */
-class CloudBudget(context: Context, private val perDay: Int = DEFAULT_PER_DAY, private val today: () -> LocalDate = LocalDate::now) {
-    private val sp = context.getSharedPreferences("zerobars_budget", Context.MODE_PRIVATE)
+class CloudBudget(
+    context: Context,
+    private val perDay: Int = DEFAULT_PER_DAY,
+    name: String = "zerobars_budget",
+    private val today: () -> LocalDate = LocalDate::now,
+) {
+    private val sp = context.getSharedPreferences(name, Context.MODE_PRIVATE)
 
     @Synchronized
     fun tryTake(): Boolean {
@@ -19,7 +24,13 @@ class CloudBudget(context: Context, private val perDay: Int = DEFAULT_PER_DAY, p
         return true
     }
 
+    fun hasLeft(): Boolean = usedToday() < perDay
+
     fun usedToday(): Int = if (sp.getString("day", null) == today().toString()) sp.getInt("used", 0) else 0
 
-    companion object { const val DEFAULT_PER_DAY = 40 }
+    companion object {
+        const val DEFAULT_PER_DAY = 40
+        /** Assistant chats get their own share, so chatting never uses up the trail's online answers. */
+        const val ASSISTANT_PER_DAY = 60
+    }
 }
