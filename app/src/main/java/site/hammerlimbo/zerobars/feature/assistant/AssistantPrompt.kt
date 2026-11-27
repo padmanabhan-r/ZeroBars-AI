@@ -10,6 +10,21 @@ object AssistantPrompt {
     const val MESSAGE_MAX = 2_000
     private const val SUMMARY_MAX = 500
     private const val MEMORY_DEVICE_MAX = 1_200
+    private const val PACK_DEVICE_MAX = 1_400
+
+    /** Asked of the cloud only: a memo the on-device model can pick the chat up from if the signal drops. */
+    const val MEMO_RULE = "When you answer in words, end with one line <memo>...</memo>: at most 400 characters summarising this whole conversation so far (facts, numbers, decisions, what is still open), written for a small offline model that may continue it if the signal drops. The user never sees it."
+
+    private val MEMO = Regex("""<memo>(.*?)(</memo>|$)""", RegexOption.DOT_MATCHES_ALL)
+
+    /** The memo inside a cloud answer, if any. */
+    fun memo(text: String): String = MEMO.find(text)?.groupValues?.get(1)?.trim()?.take(600).orEmpty()
+
+    /** The answer without its memo (also while it is still streaming in). */
+    fun withoutMemo(text: String): String = text.substringBefore("<memo").substringBefore("<mem\n").let { t ->
+        // Hide a half-arrived tag at the very end of a stream ("<", "<m", "<me", "<mem").
+        val i = t.lastIndexOf('<'); if (i >= 0 && "<memo".startsWith(t.substring(i))) t.substring(0, i) else t
+    }
 
     val INSTRUCTIONS = """
         You are ZeroBars AI, a helpful assistant that runs on the user's phone, often with no internet.
@@ -31,10 +46,19 @@ object AssistantPrompt {
         onDevice: Boolean,
         finalRound: Boolean = false,
         withOnlineTools: Boolean = true,
+        mode: ChatMode = ChatMode.Assistant,
+        /** Prepared online for this mode (a destination pack, a manual digest), used offline. */
+        pack: String = "",
+        /** The cloud's handoff memo of this chat, so the phone can carry on after the signal drops. */
+        memo: String = "",
     ): String {
         val max = if (onDevice) DEVICE_MAX_CHARS else CLOUD_MAX_CHARS
         val head = buildString {
-            append(INSTRUCTIONS).append("\n\n").append(toolList(online = !onDevice && withOnlineTools))
+            append(INSTRUCTIONS)
+            if (mode.instructions.isNotBlank()) append("\n").append(mode.instructions)
+            if (!onDevice) append("\n").append(MEMO_RULE)
+            append("\n\n").append(toolList(Tool.available(online = !onDevice && withOnlineTools, mode)))
+            if (pack.isNotBlank()) append("\n\nPREPARED ONLINE FOR THIS MODE:\n").append(pack.take(if (onDevice) PACK_DEVICE_MAX else PACK_DEVICE_MAX * 4))
             if (memory.isNotEmpty()) {
                 append("\n\nMEMORY (the user asked you to remember these; the app has saved them):\n")
                 var mem = memory.joinToString("\n") { "- $it" }
@@ -63,7 +87,9 @@ object AssistantPrompt {
         val older = history.take(cut).filter { it.role == "user" }
         return buildString {
             append(head)
-            if (older.isNotEmpty()) {
+            if (onDevice && memo.isNotBlank() && older.isNotEmpty()) {
+                append("\n\nTHE CONVERSATION SO FAR (summarised online before the signal dropped): ").append(memo.take(SUMMARY_MAX * 2))
+            } else if (older.isNotEmpty()) {
                 val s = older.joinToString("; ") { it.text.replace(Regex("\\s+"), " ").take(70) }
                 append("\n\nEARLIER IN THIS CHAT, the user asked about: ").append(s.take(SUMMARY_MAX))
             }
@@ -74,7 +100,7 @@ object AssistantPrompt {
 
     /** Model text cleaned for display: no stray role labels, no promise of outside help, never empty. */
     fun clean(text: String): String {
-        var t = text.trim().removePrefix("Assistant:").trim()
+        var t = withoutMemo(text).trim().removePrefix("Assistant:").trim()
         t = t.substringBefore("\nUser:").trim()
         t = site.hammerlimbo.zerobars.core.ai.AnswerCheck.stripFalsePromises(t).trim()
         return t.ifEmpty { "I couldn't answer that. Try asking another way." }

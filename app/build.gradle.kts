@@ -30,8 +30,8 @@ android {
         applicationId = "site.hammerlimbo.zerobars"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         // Builds made on a computer prove themselves to App Check with a debug token; the Play build uses Play Integrity.
         buildConfigField("boolean", "APP_CHECK_DEBUG", "true")
         buildConfigField("String", "TAVILY_KEY", "\"$tavilyKey\"")
@@ -112,6 +112,9 @@ dependencies {
     implementation(libs.play.services.location)
     // The re-check queue: runs when the phone has a network, even if the app is closed.
     implementation(libs.androidx.work)
+    // Text from imported equipment manuals (PDF), for Remote Work mode. Apache-2.0.
+    // Bouncy Castle comes along only for encrypted PDFs (about 8 MB of post-quantum tables): left out.
+    implementation(libs.pdfbox.android) { exclude(group = "org.bouncycastle") }
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.ai)
     // On-device inference through Firebase AI Logic. Not in the Firebase BoM, so it carries its own version.

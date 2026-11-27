@@ -41,6 +41,8 @@ class AppContainer(private val context: Context) {
 
     /** Assistant mode: chats and memory on the phone, and the engine that answers them. */
     val assistantStore = site.hammerlimbo.zerobars.feature.assistant.AssistantStore(context)
+    val manuals = site.hammerlimbo.zerobars.feature.field.ManualStore(context)
+    val guides by lazy { site.hammerlimbo.zerobars.feature.disaster.GuideLoader.load(context) }
     val assistant by lazy { site.hammerlimbo.zerobars.feature.assistant.AssistantEngine(context, this, assistantStore) }
 
     /** What the last triage found, handed to the SOS draft ("ankle, can't walk"). Kept in memory only. */
@@ -50,8 +52,10 @@ class AppContainer(private val context: Context) {
     fun loadTrips() {
         scope.launch {
             trips.load(); journal.load(); assistantStore.load()
+            launch { runCatching { manuals.load() } }
             // Anything still waiting from a trip goes out as soon as there is a network.
-            val waiting = assistantStore.chats.value.any { ch -> ch.messages.any { it.recheckState == "queued" } }
+            val waiting = assistantStore.chats.value.any { ch -> ch.messages.any { it.recheckState == "queued" } } ||
+                assistantStore.tasks.value.any { it.state == "waiting" }
             if (waiting || journal.entries.value.any { it.recheckState == "queued" }) site.hammerlimbo.zerobars.core.recheck.Recheck.schedule(context)
         }
     }

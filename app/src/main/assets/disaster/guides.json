@@ -1,0 +1,440 @@
+{
+  "source": "Ready.gov (U.S. Federal Emergency Management Agency). Public domain.",
+  "retrieved": "2026-11-27",
+  "guides": [
+    {
+      "id": "earthquake",
+      "title": "Earthquake",
+      "url": "https://www.ready.gov/earthquakes",
+      "keywords": ["earthquake", "quake", "shaking", "aftershock", "tremor", "seismic"],
+      "phases": [
+        {
+          "title": "Prepare Before an Earthquake",
+          "steps": [
+            "Practice how to protect yourself during earthquakes, with family and coworkers.",
+            "Sign up for earthquake alerts and get notified before an earthquake happens.",
+            "Create a family emergency communications plan that has an out-of-state contact. Plan where to meet if you get separated. Make a supply kit that includes enough food and water for several days, a flashlight, a fire extinguisher and a whistle.",
+            "Secure heavy items in your home like bookcases, refrigerators, water heaters, televisions and objects that hang on walls. Store heavy and breakable objects on low shelves.",
+            "Consider making improvements to your building to fix structural issues that could cause your building to collapse during an earthquake."
+          ]
+        },
+        {
+          "title": "During an Earthquake",
+          "steps": [
+            "If an earthquake happens, protect yourself right away.",
+            "If you are inside, stay and do not run outside; avoid doorways.",
+            "If you are in bed, turn face down and cover your head and neck with a pillow.",
+            "If you are in a car, pull over and stop. Set your parking brake.",
+            "If you're outside, stay there. Move to an open area away from buildings, trees, streetlights and power lines.",
+            "Drop where you are onto hands and knees.",
+            "Cover your head and neck with one arm and hand. If a sturdy table or desk is nearby, crawl underneath it for shelter. If no shelter is nearby, crawl next to an interior wall (away from windows). Stay on your knees; bend over to protect vital organs.",
+            "Hold until the shaking stops. If under shelter, hold on with one hand and be ready to move with it when the shelter moves. If not under shelter, hold on to your head and neck with both arms and hands."
+          ]
+        },
+        {
+          "title": "After an Earthquake",
+          "steps": [
+            "There can be serious hazards after an earthquake, such as damage to the building, leaking gas and water lines or downed power lines.",
+            "Expect aftershocks to follow the main shock of an earthquake. Be ready to Drop, Cover and Hold On if you feel an aftershock.",
+            "If you are in a damaged building, go outside and quickly move away from the building. Do not enter damaged buildings.",
+            "If you are trapped, send a text or bang on a pipe or wall. Cover your mouth with your shirt for protection and instead of shouting, use a whistle.",
+            "If you are in an area that may experience tsunamis, go inland or to higher ground immediately after the shaking stops. Avoid contact with floodwaters as they can contain chemicals, sewage and debris.",
+            "Check yourself to see if you are hurt and help others if you have training. Be the help until help arrives.",
+            "If you are sick or injured and need medical attention, contact your healthcare provider for instructions. If you are experiencing a medical emergency, call 9-1-1.",
+            "Be careful when cleaning up. Wear protective clothing, including a long-sleeved shirt, long pants, work gloves and sturdy thick-soled shoes. Do not try to remove heavy debris by yourself."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flood",
+      "title": "Flood",
+      "url": "https://www.ready.gov/floods",
+      "keywords": ["flood", "flooding", "flash flood", "floodwater", "rising water", "river"],
+      "phases": [
+        {
+          "title": "If you are under a flood warning",
+          "steps": [
+            "Find safe shelter right away.",
+            "Do not walk, swim or drive through flood waters. Turn Around, Don’t Drown!",
+            "Remember, just six inches of moving water can knock you down, and one foot of moving water can sweep your vehicle away.",
+            "Stay off bridges over fast-moving water.",
+            "Evacuate if told to do so.",
+            "Move to higher ground or a higher floor."
+          ]
+        },
+        {
+          "title": "Before a Flood",
+          "steps": [
+            "Where it rains it can flood. Sign up for your community’s warning system.",
+            "Learn and practice evacuation routes, shelter plans and flash flood response.",
+            "Gather supplies, including non-perishable foods, cleaning supplies and water for several days, in case you must leave immediately or if services are cut off in your area.",
+            "In case of emergency, keep documents in a waterproof container.",
+            "Move valuables to higher levels.",
+            "Declutter drains and gutters.",
+            "Install check valves. Consider a sump pump with a battery."
+          ]
+        },
+        {
+          "title": "During a Flood",
+          "steps": [
+            "Evacuate immediately, if told to do so. Never drive around barricades. Local responders use them to safely direct traffic out of flooded areas.",
+            "Contact your healthcare provider if you are sick and need medical attention. Wait for further care instructions and shelter in place, if possible. If you are experiencing a medical emergency, call 9-1-1.",
+            "Listen to EAS, NOAA Weather Radio or local alerting systems for current emergency information and instructions regarding flooding.",
+            "Do not walk, swim or drive through flood waters. Turn Around. Don’t Drown!",
+            "Stay off bridges over fast-moving water. Fast-moving water can wash bridges away without warning.",
+            "Stay inside your car if it is trapped in rapidly moving water. Get on the roof if water is rising inside the car.",
+            "Get to the highest level if trapped in a building. Only get on the roof if necessary and once there, signal for help. Do not climb into a closed attic to avoid getting trapped by rising floodwater."
+          ]
+        },
+        {
+          "title": "After a Flood",
+          "steps": [
+            "Pay attention to authorities for information and instructions. Return home only when authorities say it is safe.",
+            "Avoid driving except in emergencies.",
+            "Wear heavy work gloves, protective clothing and boots during cleanup and use appropriate face coverings or masks if cleaning mold or other debris.",
+            "Be aware that snakes and other animals may be in your house.",
+            "Be aware of the risk of electrocution. Do not touch electrical equipment if it is wet or if you are standing in water. Turn off the electricity to prevent electric shock if it is safe to do so.",
+            "Avoid wading in floodwater, which can be contaminated and contain dangerous debris. Underground or downed power lines can electrically charge the water.",
+            "Use a generator or other gasoline-powered machinery ONLY outdoors and away from windows."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wildfire",
+      "title": "Wildfire",
+      "url": "https://www.ready.gov/wildfires",
+      "keywords": ["wildfire", "fire", "smoke", "bushfire", "forest fire", "embers", "burning"],
+      "phases": [
+        {
+          "title": "Prepare for Wildfires",
+          "steps": [
+            "Have several ways to receive alerts.",
+            "Pay attention to air quality alerts.",
+            "Make sure everyone in your household knows and understands what to do if you need to quickly evacuate.",
+            "Create a fire-resistant zone that is free of leaves, debris or flammable materials for at least 30 feet from your home.",
+            "Designate a room that can be closed off from outside air. Close all doors and windows. Set up a portable air cleaner to keep indoor pollution levels low when smoky conditions exist.",
+            "You may have to evacuate quickly due to a wildfire. Learn your evacuation routes, practice with pets and identify where you will go.",
+            "Follow the instructions from local authorities. They will provide the latest recommendations based on the threat to your community and appropriate safety measures.",
+            "If available, store an N95 mask to protect yourself from smoke inhalation."
+          ]
+        },
+        {
+          "title": "Stay Safe During",
+          "steps": [
+            "Pay attention to emergency alerts and notifications for information and instructions.",
+            "Evacuate immediately if authorities tell you to do so.",
+            "If trapped, call 9-1-1 and give your location, but be aware that emergency response could be delayed or impossible. Turn on lights to help rescuers find you.",
+            "Choose a room to close off from outside air and set up a portable air cleaner or filter to keep the air in this room clean even when it’s smoky in the rest of the building and outdoors.",
+            "Use high efficiency filters in your central air conditioning system to capture fine particles from smoke. If your system has fresh air intake, set the system to “recirculate” mode and close the outdoor intake damper.",
+            "If you are not ordered to evacuate but smoky conditions exist, stay inside in a safe location or go to a community building where smoke levels are lower.",
+            "If you are sick and need medical attention, contact your healthcare provider for further care instructions and shelter in place, if possible."
+          ]
+        },
+        {
+          "title": "Returning Home After a Wildfire",
+          "steps": [
+            "Do not return home until authorities say it is safe to do so.",
+            "Avoid hot ash, charred trees, smoldering debris and live embers. The ground may contain heat pockets that can burn you or spark another fire.",
+            "When cleaning, wear protective clothing – including a long-sleeved shirt, long pants, work gloves and sturdy thick-soled shoes – during clean-up efforts.",
+            "Use a respirator to limit your exposure, and wet debris to minimize breathing dust particles. People with asthma, COPD and/or other lung conditions should take precautions in areas with poor air quality, as it can worsen symptoms.",
+            "Document property damage with photographs. Conduct an inventory and contact your insurance company for assistance.",
+            "Send text messages or use social media to reach out to family and friends. Phone systems are often busy following a disaster. Make calls only in emergencies."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hurricane",
+      "title": "Hurricane",
+      "url": "https://www.ready.gov/hurricanes",
+      "keywords": ["hurricane", "typhoon", "cyclone", "tropical storm", "storm surge", "wind"],
+      "phases": [
+        {
+          "title": "Before a Hurricane/Typhoon",
+          "steps": [
+            "Hurricanes are not just a coastal problem. Find out how rain, wind, water and even tornadoes could happen far inland from where a hurricane or tropical storm makes landfall.",
+            "Make sure everyone in your household knows and understands your hurricane plans.",
+            "You may have to evacuate quickly due to a hurricane if you live in an evacuation zone. Learn your evacuation routes, practice with your household and pets, and identify where you will stay.",
+            "Be sure to have several ways to receive alerts.",
+            "Make sure your insurance policies and personal documents, such as ID, are up to date. Make copies and keep them in a secure password-protected digital space.",
+            "De-clutter drains and gutters, bring in outside furniture and consider hurricane shutters.",
+            "Keep your cell phone charged when you know a hurricane is in the forecast and purchase backup charging devices to power electronics.",
+            "Have enough supplies for your household. Include medication, disinfectant supplies and pet supplies in your go bag or car trunk. You may not have access to these supplies for days or even weeks after a hurricane."
+          ]
+        },
+        {
+          "title": "During a Hurricane/Typhoon",
+          "steps": [
+            "Pay attention to emergency information and alerts.",
+            "If you live in a mandatory evacuation zone and local officials tell you to evacuate, do so immediately.",
+            "Determine how best to protect yourself from high winds and flooding.",
+            "Take refuge in a designated storm shelter or an interior room for high winds.",
+            "Go to the highest level of the building if you are trapped by flooding. Do not climb into a closed attic. You may become trapped by rising flood water.",
+            "Do not walk, swim or drive through flood waters. Turn Around. Don’t Drown! Just six inches of fast-moving water can knock you down, and one foot of moving water can sweep your vehicle away."
+          ]
+        },
+        {
+          "title": "After a Hurricane/Typhoon",
+          "steps": [
+            "Pay attention to local officials for information and special instructions.",
+            "Be careful during cleanup. Wear protective clothing and use appropriate face coverings or masks if cleaning mold or other debris.",
+            "Wear protective clothing and work with someone else.",
+            "Do not touch electrical equipment if it is wet or if you are standing in water. If it is safe to do so, turn off electricity at the main breaker or fuse box to prevent electric shock.",
+            "Do not wade in flood water, which can contain dangerous pathogens that cause illnesses. This water also can contain debris, chemicals, waste and wildlife. Underground or downed power lines can electrically charge the water.",
+            "Save phone calls for emergencies. Phone systems often are down or busy after a disaster. Use text messages or social media to communicate with family and friends.",
+            "Document any property damage with photographs. Contact your insurance company for assistance."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "power-outage",
+      "title": "Power outage",
+      "url": "https://www.ready.gov/power-outages",
+      "keywords": ["power", "outage", "blackout", "electricity", "generator", "no power", "power cut"],
+      "phases": [
+        {
+          "title": "Power Outage Tips",
+          "steps": [
+            "Keep freezers and refrigerators closed.",
+            "Use a generator, but ONLY outdoors and away from windows.",
+            "Do not use a gas stove or oven to heat your home. It increases your risk of carbon monoxide poisoning.",
+            "Disconnect appliances and electronics to avoid damage from electrical surges.",
+            "Have alternate plans for refrigerating medicines or using power-dependent medical devices.",
+            "Check with local officials about heating and cooling locations open near you."
+          ]
+        },
+        {
+          "title": "How to Protect Yourself During A Power Outage",
+          "steps": [
+            "Go to a community location with power if heat or cold is extreme.",
+            "Take an inventory of the items you need that rely on electricity. Plan for batteries and other alternative power sources to meet your needs when the power goes out, such as a portable charger or power bank.",
+            "Have flashlights for every household member.",
+            "Install carbon monoxide detectors with battery backup in central locations on every level of your home.",
+            "Generators, camp stoves or charcoal grills should always be used outdoors and at least 20 feet away from windows.",
+            "Turn off or disconnect appliances, equipment, or electronics. Power may return with momentary surges or spikes that can cause damage.",
+            "The refrigerator will keep food cold for about four hours. A full freezer will keep the temperature for about 48 hours.",
+            "Throw out food if the temperature is 40 degrees or higher."
+          ]
+        },
+        {
+          "title": "Generator Safety",
+          "steps": [
+            "Generators and fuel should always be used outdoors and at least 20 feet away from windows, doors and attached garages.",
+            "Install working carbon monoxide detectors on every level of your home. Carbon monoxide is a colorless, odorless gas that can kill you, your family and pets.",
+            "Keep the generator dry and protected from rain or flooding. Touching a wet generator or devices connected to one can cause electrical shock.",
+            "Always connect the generator to appliances with heavy-duty extension cords.",
+            "Let the generator cool before refueling. Fuel spilled on hot engine parts can ignite."
+          ]
+        },
+        {
+          "title": "Returning After A Power Outage",
+          "steps": [
+            "When in doubt, throw it out! Throw away any food that has been exposed to temperatures 40 degrees or higher for two hours or more, or that has an unusual odor, color or texture.",
+            "If the power is out for more than a day, discard any medication that should be refrigerated, unless the drug’s label says otherwise. Consult your doctor or pharmacist immediately for a new supply."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extreme-heat",
+      "title": "Extreme heat",
+      "url": "https://www.ready.gov/heat",
+      "keywords": ["heat", "heatwave", "heat wave", "hot", "heat stroke", "heat exhaustion", "dehydration"],
+      "phases": [
+        {
+          "title": "Before Extreme Heat",
+          "steps": [
+            "Learn to recognize the signs of heat illnesses.",
+            "Do not rely on a fan as your primary cooling device. Fans create air flow and a false sense of comfort, but do not reduce body temperature or prevent heat-related illnesses.",
+            "Identify places in your community where you can go to get cool such as libraries and shopping malls or contact your local health department to find cooling options in your area.",
+            "Cover windows with drapes or shades.",
+            "Weather-strip doors and windows.",
+            "Use window reflectors specifically designed to reflect heat back outside.",
+            "Add insulation to keep the heat out."
+          ]
+        },
+        {
+          "title": "During Extreme Heat",
+          "steps": [
+            "Never leave people or pets in a closed car on a warm day.",
+            "If air conditioning is not available in your home find a cooling center.",
+            "Wear loose, lightweight, light-colored clothing.",
+            "If you’re outside, find shade. Wear a hat wide enough to protect your face.",
+            "Drink plenty of fluids to stay hydrated.",
+            "Avoid high-energy activities or outdoor work during midday heat if possible.",
+            "Check on family members, older adults and neighbors.",
+            "Watch for heat cramps, heat exhaustion and heat stroke."
+          ]
+        },
+        {
+          "title": "Heat-Related Illnesses",
+          "steps": [
+            "If you are sick and need medical attention, contact your healthcare provider for advice and shelter in place if you can. If you are experiencing a medical emergency call 9-1-1.",
+            "If you suspect heat stroke, call 9-1-1 or take the person to a hospital immediately. If possible, move the person suffering from heat stroke into a cool, shaded area. Remove any outer clothing. Place a cold, wet cloth or ice pack on the head, neck, armpits, and groin. Alternatively, soak the person’s clothing with cool water. Elevate their feet.",
+            "If you have signs of heat cramps or heat exhaustion, go to a cooler location and cool down by removing excess clothing and taking sips of sports drinks or water. Call your healthcare provider if symptoms get worse or last more than an hour."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "winter-storm",
+      "title": "Winter storm",
+      "url": "https://www.ready.gov/winter-weather",
+      "keywords": ["winter", "snow", "blizzard", "ice", "freezing", "cold", "frostbite", "hypothermia"],
+      "phases": [
+        {
+          "title": "How to Protect Yourself from Winter Weather",
+          "steps": [
+            "IF YOU ARE UNDER A WINTER STORM WARNING, FIND SHELTER RIGHT AWAY",
+            "Pay attention to weather reports and warnings of freezing weather and winter storms. Listen for emergency information and alerts."
+          ]
+        },
+        {
+          "title": "Preparing for Winter Weather",
+          "steps": [
+            "Prepare your home to keep out the cold with insulation, caulking and weather stripping.",
+            "Learn how to keep pipes from freezing.",
+            "Install and test smoke alarms and carbon monoxide detectors with battery backups.",
+            "Gather supplies in case you need to stay home for several days without power. Keep in mind each person’s specific needs, including medication. Remember the needs of your pets.",
+            "Have extra batteries for radios and flashlights."
+          ]
+        },
+        {
+          "title": "In Case of Emergency",
+          "steps": [
+            "Be prepared for winter weather at home, at work and in your car.",
+            "Create an emergency supply kit for your car. Include jumper cables, sand, a flashlight, warm clothes, blankets, bottled water and non-perishable snacks.",
+            "Keep a full tank of gas."
+          ]
+        },
+        {
+          "title": "Stay Safe During Winter Weather",
+          "steps": [
+            "Avoid carbon monoxide poisoning. Only use generators and grills outdoors and away from windows and never heat your home with a gas stovetop or oven.",
+            "Stay off roads if at all possible. If trapped in your car, then stay inside.",
+            "Limit your time outside. If you need to go outside, wear layers of warm clothing. Watch for signs of frostbite and hypothermia.",
+            "Reduce the risk of a heart attack by avoiding overexertion when shoveling snow and walking in the snow."
+          ]
+        },
+        {
+          "title": "Learn the signs of, and basic treatments for, frostbite and hypothermia.",
+          "steps": [
+            "Frostbite causes loss of feeling and color around the face, fingers and toes. Signs: Numbness, white or grayish-yellow skin, firm or waxy skin. Actions: Go to a warm room. Soak in warm water. Use body heat to warm. Do not massage or use a heating pad.",
+            "Hypothermia is an unusually low body temperature. A temperature below 95 degrees is an emergency. Signs: Shivering, exhaustion, confusion, fumbling hands, memory loss, slurred speech or drowsiness. Actions: Go to a warm room. Warm the center of the body first—chest, neck, head and groin. Keep dry and wrapped up in warm blankets, including the head and neck."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tornado",
+      "title": "Tornado",
+      "url": "https://www.ready.gov/tornadoes",
+      "keywords": ["tornado", "twister", "funnel", "severe weather", "high wind", "storm"],
+      "phases": [
+        {
+          "title": "If You Are Under A Tornado or Severe Weather Warning",
+          "steps": [
+            "Listen to local weather reports and officials for updated emergency information. Follow their instructions to remain safe.",
+            "Go to a public shelter if you can't stay at home.",
+            "Stay away from windows, doors, and outside walls.",
+            "Use your arms to protect your head and neck.",
+            "Watch out for flying debris that can cause injury or death."
+          ]
+        },
+        {
+          "title": "Before a Tornado",
+          "steps": [
+            "Know your area’s tornado risk. In the U.S., the Midwest and the Southeast have a greater risk for tornadoes.",
+            "Know the signs of a tornado, including a rotating, funnel-shaped cloud, an approaching cloud of debris, or a loud roar like a freight train.",
+            "Sign up for your community’s warning system. The Emergency Alert System (EAS) and NOAA Weather Radio also provide emergency alerts. If your community has sirens, become familiar with the warning tone.",
+            "Pay attention to weather reports. Meteorologists can predict when conditions might be right for a tornado.",
+            "Identify and practice going to a safe shelter such as a safe room built using FEMA criteria or a storm shelter built to ICC 500 standards. The next best protection is a small, interior, windowless room or basement on the lowest level of a sturdy building.",
+            "Prepare for a long-term stay at home or sheltering in place by gathering emergency supplies, cleaning supplies, non-perishable foods, water, medical supplies and medication."
+          ]
+        },
+        {
+          "title": "During a Tornado",
+          "steps": [
+            "Immediately go to a safe location that you have identified.",
+            "Pay attention to EAS, NOAA Weather Radio, or local alerting systems for current emergency information and instructions.",
+            "Protect yourself by covering your head or neck with your arms and putting materials such as furniture and blankets around or on top of you.",
+            "In a car or truck: There is no safe option when caught in a tornado in a car, just slightly less dangerous ones.",
+            "If the tornado is visible, far away, and the traffic is light, you may be able to drive out of its path by moving at right angles to the tornado.",
+            "If you are caught by extreme winds or flying debris, park the car as quickly and safely as possible -- out of the traffic lanes.",
+            "Stay in the car with the seat belt on. Put your head down below the windows; cover your head with your hands and a blanket, coat, or other cushion if possible.",
+            "If you can safely get noticeably lower than the level of the roadway, leave your car and lie in that area, covering your head with your hands.",
+            "Avoid seeking shelter under bridges, which can create deadly traffic hazards while offering little protection against flying debris."
+          ]
+        },
+        {
+          "title": "After a Tornado",
+          "steps": [
+            "Pay attention to EAS, NOAA Weather Radio, and local authorities for updated information.",
+            "Save your phone calls for emergencies and use text messaging or social media to communicate with family and friends.",
+            "Stay clear of fallen power lines or broken utility lines.",
+            "Contact your healthcare provider if you are sick and need medical attention. Wait for further care instructions and continue to shelter in place.",
+            "Wear appropriate gear during clean-up such as thick-soled shoes, long pants, and work gloves. Use appropriate face coverings or masks if cleaning mold or other debris."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "landslide",
+      "title": "Landslide and debris flow",
+      "url": "https://www.ready.gov/landslides-debris-flow",
+      "keywords": ["landslide", "mudslide", "debris flow", "rockslide", "mud", "slope", "rockfall"],
+      "phases": [
+        {
+          "title": "Before a Landslide",
+          "steps": [
+            "Build an emergency kit.",
+            "Make a plan for your household, including your pets, so that you and your family know what to do and where to go in the event of a landslide.",
+            "Sign up for your community’s warning system. The Emergency Alert System (EAS) and National Oceanic and Atmospheric Administration (NOAA) Weather Radio also provide emergency alerts.",
+            "Leave if you have been told to evacuate or you feel it is unsafe to remain in your home.",
+            "Consult a professional for advice on appropriate preventative measures for your home or business, such as flexible pipe fittings, which can resist breakage better.",
+            "You can't stop or change the path of a debris flow. However, you may be able to protect your property from floodwaters or mud by use of sandbags, retaining walls or k-rails (Jersey barriers)."
+          ]
+        },
+        {
+          "title": "Recognize Warning Signs",
+          "steps": [
+            "If you are near a wildfire burn area, sign up for emergency alerts and pay attention to weather forecasts for the burn area.",
+            "Listen and watch for rushing water, mud or unusual sounds.",
+            "Unusual sounds such as trees cracking or boulders knocking together, might indicate moving debris. A faint rumbling sound that increases in volume is noticeable as the landslide nears.",
+            "Doors or windows stick or jam for the first time.",
+            "New cracks appear in plaster, tile, brick or foundations.",
+            "Slowly developing, widening cracks appear on the ground or on paved areas such as streets or driveways.",
+            "Bulging ground appears at the base of a slope.",
+            "Fences, retaining walls, utility poles, or trees tilt or move."
+          ]
+        },
+        {
+          "title": "During a Landslide",
+          "steps": [
+            "Listen to local news stations on a battery-powered radio for warnings.",
+            "Always follow the instructions from local emergency managers. They provide the latest recommendations based on the threat in your community.",
+            "Stay alert and awake during a storm that could cause a landslide. Many deaths from landslides occur while people are sleeping.",
+            "Be aware that by the time you are sure a debris flow is coming, it will be too late to get away safely. Never cross a road with water or mud flowing. Never cross a bridge if you see a flow approaching because it can grow faster and larger too quickly for you to escape.",
+            "If you do get stuck in the path of a landslide move uphill as quickly as possible.",
+            "Avoid river valleys and low-lying areas during times of danger.",
+            "If you are near a stream or channel, be alert for any sudden increase or decrease in water flow or water that changes from clear to muddy. These can be signs that a landslide is coming."
+          ]
+        },
+        {
+          "title": "After a Landslide",
+          "steps": [
+            "Stay away from the slide area. There may be danger coming from additional slides.",
+            "Listen to local radio or television stations for the latest emergency information.",
+            "Watch for flooding. Floods sometimes follow landslides and debris flows because they may both be started by the same conditions.",
+            "Check for injured and trapped persons near the slide, without entering the direct slide area. Direct rescuers to their locations.",
+            "Report broken utility lines and damaged roadways and railways to appropriate authorities. Reporting potential hazards will get the utilities turned off as quickly as possible, preventing further hazard and injury.",
+            "Allow trained professionals to check the building foundation, chimney, and surrounding land for damage."
+          ]
+        }
+      ]
+    }
+  ]
+}

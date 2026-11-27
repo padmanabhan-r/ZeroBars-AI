@@ -31,6 +31,33 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+/** Finds a time zone from a city, country or zone id, offline (the zone database ships with Android). */
+object Zones {
+    private val ALIAS = mapOf(
+        "new york" to "America/New_York", "nyc" to "America/New_York", "washington" to "America/New_York", "boston" to "America/New_York",
+        "san francisco" to "America/Los_Angeles", "los angeles" to "America/Los_Angeles", "seattle" to "America/Los_Angeles", "la" to "America/Los_Angeles",
+        "chicago" to "America/Chicago", "texas" to "America/Chicago", "dallas" to "America/Chicago", "denver" to "America/Denver",
+        "delhi" to "Asia/Kolkata", "new delhi" to "Asia/Kolkata", "mumbai" to "Asia/Kolkata", "bangalore" to "Asia/Kolkata", "bengaluru" to "Asia/Kolkata",
+        "chennai" to "Asia/Kolkata", "india" to "Asia/Kolkata", "beijing" to "Asia/Shanghai", "china" to "Asia/Shanghai", "japan" to "Asia/Tokyo",
+        "uk" to "Europe/London", "england" to "Europe/London", "france" to "Europe/Paris", "germany" to "Europe/Berlin", "spain" to "Europe/Madrid",
+        "italy" to "Europe/Rome", "uae" to "Asia/Dubai", "abu dhabi" to "Asia/Dubai", "australia" to "Australia/Sydney", "melbourne" to "Australia/Melbourne",
+        "canada" to "America/Toronto", "bc" to "America/Vancouver", "british columbia" to "America/Vancouver", "hawaii" to "Pacific/Honolulu",
+        "korea" to "Asia/Seoul", "thailand" to "Asia/Bangkok", "bali" to "Asia/Makassar", "nepal" to "Asia/Kathmandu", "sri lanka" to "Asia/Colombo",
+        "utc" to "UTC", "gmt" to "UTC",
+    )
+
+    fun find(place: String): ZoneId? {
+        val p = place.trim().lowercase().removeSuffix(" time")
+        if (p.isEmpty()) return null
+        ALIAS[p]?.let { return ZoneId.of(it) }
+        runCatching { return ZoneId.of(place.trim()) }
+        val ids = ZoneId.getAvailableZoneIds()
+        ids.firstOrNull { it.substringAfterLast('/').replace('_', ' ').lowercase() == p }?.let { return ZoneId.of(it) }
+        ids.firstOrNull { it.lowercase().replace('_', ' ').contains(p) && !it.startsWith("Etc") && !it.startsWith("SystemV") }?.let { return ZoneId.of(it) }
+        return null
+    }
+}
+
 /** What a tool returned: [result] goes back to the model, [card] is shown under the answer. */
 data class ToolOutcome(val result: String, val card: ToolUse)
 
@@ -40,7 +67,7 @@ class ToolRunner(private val context: Context, private val c: AppContainer, priv
 
     private val hhmm = DateTimeFormatter.ofPattern("HH:mm", Locale.UK)
 
-    suspend fun run(call: ToolCall, onDevice: Boolean): ToolOutcome {
+    suspend fun run(call: ToolCall, onDevice: Boolean, mode: ChatMode = ChatMode.Assistant): ToolOutcome {
         val a = call.args
         val t = call.tool
         return try {
@@ -126,6 +153,39 @@ class ToolRunner(private val context: Context, private val c: AppContainer, priv
                 Tool.Weather -> weather()
                 Tool.Wiki -> wiki(str(a, "query").orEmpty())
                 Tool.Search -> search(str(a, "query").orEmpty())
+                Tool.ZoneTime -> {
+                    val place = str(a, "place").orEmpty()
+                    val zone = Zones.find(place) ?: return out(t, "Unknown place or time zone: \"$place\".", "Couldn't find $place")
+                    val there = ZonedDateTime.now(zone); val here = ZonedDateTime.now()
+                    val diff = (there.offset.totalSeconds - here.offset.totalSeconds) / 60
+                    val d = if (diff == 0) "the same time as here" else "${Math.abs(diff) / 60} h${if (diff % 60 != 0) " ${Math.abs(diff) % 60} min" else ""} ${if (diff > 0) "ahead of" else "behind"} here"
+                    val s = "In ${place.ifBlank { zone.id }} it is ${there.format(DateTimeFormatter.ofPattern("EEEE HH:mm", Locale.UK))} (${zone.id}), $d."
+                    out(t, s, "${place.ifBlank { zone.id }} ${there.format(hhmm)}")
+                }
+                Tool.QueueTask -> {
+                    val kind = str(a, "kind").orEmpty().lowercase().takeIf { it in setOf("email", "message", "search", "reminder") } ?: "reminder"
+                    val text = str(a, "text").orEmpty().trim()
+                    if (text.isEmpty()) return out(t, "Nothing to queue.", "Nothing queued")
+                    c.assistant.queue(LandingTask(kind = kind, to = str(a, "to").orEmpty().take(80), text = text.take(2_000)))
+                    out(t, "Saved to the landing queue: it will be ready as soon as there is signal.", "Queued for landing: ${kind}" + str(a, "to")?.takeIf { it.isNotBlank() }?.let { " to $it" }.orEmpty())
+                        .let { it.copy(card = it.card.copy(link = "landing")) }
+                }
+                Tool.OpenGuide -> {
+                    val g = site.hammerlimbo.zerobars.feature.disaster.GuideLoader.match(c.guides, str(a, "hazard").orEmpty())
+                        ?: return out(t, "No Ready.gov guide for that. Guides: ${c.guides.guides.joinToString { it.title }}.", "No guide for that")
+                    val steps = g.phases.joinToString(" ") { ph -> ph.title + ": " + ph.steps.take(3).joinToString(" ") }
+                    ToolOutcome("The app is showing the official Ready.gov guide \"${g.title}\". It begins: ${steps.take(700)}", ToolUse(t.id, "Ready.gov: ${g.title}", link = "guide:${g.id}"))
+                }
+                Tool.StatusText -> ToolOutcome("The app is showing the \"I'm safe\" text, ready to send.", ToolUse(t.id, "\"I'm safe\" text", link = "status"))
+                Tool.Manual -> {
+                    val q = str(a, "query").orEmpty()
+                    val hits = c.manuals.search(q)
+                    if (hits.isEmpty()) out(t, if (c.manuals.manuals.value.isEmpty()) "No manuals imported yet." else "Nothing in the manuals matches \"$q\".", "Nothing found for \"$q\"")
+                    else ToolOutcome(
+                        "Passages (cite pages):\n" + hits.joinToString("\n") { (m, p, _) -> "[${m.title}, p. ${p.page}] ${p.text.take(if (onDevice) 550 else 1_200)}" },
+                        ToolUse(t.id, hits.joinToString(" · ") { (m, p, _) -> "${m.title.take(28)} p. ${p.page}" }),
+                    )
+                }
             }
         } catch (e: Exception) {
             out(t, "The ${t.label.lowercase()} tool failed: ${e.javaClass.simpleName}.", "${t.label} didn't work")

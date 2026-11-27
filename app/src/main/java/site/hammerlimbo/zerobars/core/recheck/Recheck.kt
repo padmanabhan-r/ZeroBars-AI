@@ -59,6 +59,21 @@ object Recheck {
     }
 }
 
+/** "Back online: 3 things from your flight are ready." */
+fun Recheck.notifyLanding(context: Context, n: Int) {
+    if (Build.VERSION.SDK_INT >= 33 &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+    val nm = context.getSystemService(NotificationManager::class.java)
+    nm.createNotificationChannel(NotificationChannel(CHANNEL, "Re-checked answers", NotificationManager.IMPORTANCE_DEFAULT))
+    val open = PendingIntent.getActivity(context, 1, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+    val n2 = NotificationCompat.Builder(context, CHANNEL)
+        .setSmallIcon(R.drawable.ic_flight)
+        .setContentTitle("Back online: ${if (n == 1) "1 thing" else "$n things"} from your flight ${if (n == 1) "is" else "are"} ready")
+        .setContentText("Open ZeroBars AI to send them.")
+        .setContentIntent(open).setAutoCancel(true).build()
+    nm.notify(7_001, n2)
+}
+
 class RecheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val c = (applicationContext as ZeroBarsApp).container
@@ -85,6 +100,7 @@ class RecheckWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         // Assistant answers made on the phone that the person asked to have checked online.
         try {
             if (!c.assistant.runQueued()) return Result.failure()
+            if (!c.assistant.runLanding()) return Result.failure()
         } catch (ex: AiException) {
             return Result.retry()
         }

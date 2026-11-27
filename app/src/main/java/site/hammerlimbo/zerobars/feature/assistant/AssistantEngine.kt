@@ -13,6 +13,7 @@ import site.hammerlimbo.zerobars.core.ai.DeviceStatus
 import site.hammerlimbo.zerobars.core.ai.Served
 import site.hammerlimbo.zerobars.core.prefs.Prefs.ModelChoice
 import site.hammerlimbo.zerobars.core.recheck.Recheck
+import site.hammerlimbo.zerobars.core.recheck.notifyLanding
 
 /** What the chat screen shows while an answer is being made. */
 sealed interface Progress {
@@ -24,7 +25,7 @@ sealed interface Progress {
 /** A message could not be answered right now; [words] says why in plain English. */
 class Unanswerable(val words: String) : Exception(words)
 
-data class Answer(val text: String, val served: Served, val latencyMs: Long, val tools: List<ToolUse>)
+data class Answer(val text: String, val served: Served, val latencyMs: Long, val tools: List<ToolUse>, val memo: String = "")
 
 class AssistantEngine(private val context: Context, private val c: AppContainer, val store: AssistantStore) {
     val budget = CloudBudget(context, CloudBudget.ASSISTANT_PER_DAY, name = "zerobars_budget_assistant")
@@ -37,11 +38,13 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
      * Sends [text] in chat [chatId]: saves it, handles memory commands in code, then answers with the model and its
      * tools. Throws [Unanswerable] when no model can answer now; the person's message is kept either way.
      */
-    suspend fun send(chatId: String, text: String, onProgress: (Progress) -> Unit) {
-        val history = store.chat(chatId)?.messages.orEmpty()
+    suspend fun send(chatId: String, text: String, mode: ChatMode = ChatMode.Assistant, onProgress: (Progress) -> Unit) {
+        val chat = store.chat(chatId)
+        val history = chat?.messages.orEmpty()
+        val k = mode.key
         when (val cmd = MemoryRules.command(text)) {
             is MemoryRules.Command.Forget -> {
-                store.append(chatId, ChatMessage(role = "user", text = text))
+                store.append(chatId, ChatMessage(role = "user", text = text), k)
                 val n = store.forget(cmd.what)
                 val reply = if (n > 0) "Done. I've forgotten ${if (n == 1) "that" else "$n things"} about \"${cmd.what}\"."
                 else "Nothing in memory mentions \"${cmd.what}\". You can see everything I remember under Memory."
@@ -50,9 +53,9 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
             }
             is MemoryRules.Command.Remember -> {
                 store.remember(cmd.fact)
-                store.append(chatId, ChatMessage(role = "user", text = text, remembered = cmd.fact))
+                store.append(chatId, ChatMessage(role = "user", text = text, remembered = cmd.fact), k)
             }
-            null -> store.append(chatId, ChatMessage(role = "user", text = text))
+            null -> store.append(chatId, ChatMessage(role = "user", text = text), k)
         }
         val choice = c.prefs.assistantModel.value
         var route = route(choice)
@@ -60,39 +63,50 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
         if (route == Route.Cloud && !budget.tryTake()) {
             route = if (choice == ModelChoice.Auto && c.ai.status.value == DeviceStatus.AVAILABLE) Route.Device else throw Unanswerable(Routing.QUOTA)
         }
+        val memo = chat?.memo.orEmpty()
         val a = try {
-            answer(history, text, onDevice = route == Route.Device, onProgress = onProgress)
+            answer(history, text, onDevice = route == Route.Device, mode = mode, memo = memo, onProgress = onProgress)
         } catch (e: AiException) {
             // Auto falls back to the phone when the online answer fails (weak signal, a captive Wi-Fi page, a timeout).
             if (route == Route.Cloud && choice == ModelChoice.Auto && c.ai.status.value == DeviceStatus.AVAILABLE) {
-                answer(history, text, onDevice = true, onProgress = onProgress)
+                answer(history, text, onDevice = true, mode = mode, memo = memo, onProgress = onProgress)
             } else throw Unanswerable(e.failure.words)
         }
-        store.append(chatId, ChatMessage(role = "assistant", text = a.text, served = a.served.name, latencyMs = a.latencyMs, tools = a.tools))
+        store.append(chatId, ChatMessage(role = "assistant", text = a.text, served = a.served.name, latencyMs = a.latencyMs, tools = a.tools), k)
+        // The cloud's handoff memo: if the signal drops, the phone's model picks the chat up from here.
+        if (a.memo.isNotBlank()) store.setMemo(chatId, a.memo)
     }
 
     /** The tool loop: at most two tool calls, then an answer in words. */
-    suspend fun answer(history: List<ChatMessage>, text: String, onDevice: Boolean, onProgress: (Progress) -> Unit = {}): Answer {
-        val mode = if (onDevice) InferenceMode.ONLY_ON_DEVICE else InferenceMode.ONLY_IN_CLOUD
+    suspend fun answer(
+        history: List<ChatMessage>,
+        text: String,
+        onDevice: Boolean,
+        mode: ChatMode = ChatMode.Assistant,
+        memo: String = "",
+        onProgress: (Progress) -> Unit = {},
+    ): Answer {
+        val inference = if (onDevice) InferenceMode.ONLY_ON_DEVICE else InferenceMode.ONLY_IN_CLOUD
         val memory = store.memory.value.map { it.text }
+        val pack = packFor(mode)
         val results = mutableListOf<String>()
         val cards = mutableListOf<ToolUse>()
         var latency = 0L
         for (round in 0..MAX_TOOL_CALLS) {
             val last = round == MAX_TOOL_CALLS
-            val prompt = AssistantPrompt.build(history, text, memory, results, onDevice, finalRound = last)
+            val prompt = AssistantPrompt.build(history, text, memory, results, onDevice, finalRound = last, mode = mode, pack = pack, memo = memo)
             onProgress(Progress.Thinking(onDevice))
-            val r = c.ai.stream(AiUse.Assistant, prompt, mode) { partial ->
+            val r = c.ai.stream(AiUse.Assistant, prompt, inference) { partial ->
                 if (!ToolCalls.mightBeCall(partial)) onProgress(Progress.Text(AssistantPrompt.clean(partial)))
             }
             latency += r.latencyMs
             val call = if (last) null else ToolCalls.parse(r.text)
             if (call == null) {
                 val words = if (ToolCalls.parse(r.text) != null) "I couldn't finish that. Try asking another way." else AssistantPrompt.clean(r.text)
-                return Answer(words, r.served, latency, cards)
+                return Answer(words, r.served, latency, cards, if (r.served == Served.CLOUD) AssistantPrompt.memo(r.text) else "")
             }
             onProgress(Progress.UsingTool(call.tool.label))
-            val o = runner.run(call, onDevice)
+            val o = runner.run(call, onDevice, mode)
             results += "${call.tool.id}: ${o.result}"
             cards += o.card
         }
@@ -116,7 +130,7 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
                 val before = msgs.take(msgs.indexOf(question))
                 if (!budget.tryTake()) return false
                 try {
-                    val a = answer(before, question.text, onDevice = false)
+                    val a = answer(before, question.text, onDevice = false, mode = ChatMode.of(chat.mode))
                     store.updateMessage(chat.id, m.id) { it.copy(recheckState = "done", recheckAnswer = a.text) }
                     Recheck.notify(context, question.text.take(60))
                 } catch (e: AiException) {
@@ -125,6 +139,68 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
                 }
             }
         }
+        return true
+    }
+
+    /** What was prepared online for this mode, for the phone to use offline. */
+    fun packFor(mode: ChatMode): String = buildString {
+        store.packs.value[mode.key]?.let { append(it.title).append(": ").append(it.text) }
+        if (mode == ChatMode.Field) c.manuals.digests().takeIf { it.isNotBlank() }?.let { if (isNotEmpty()) append("\n"); append(it) }
+    }
+
+    /**
+     * Flight mode's offline pack, written by the cloud before take-off: the destination's time zone, money, plugs,
+     * phrases and arrival notes. Gemini Nano reads it mid-air.
+     */
+    suspend fun prepareFlightPack(destination: String): ModePack {
+        val place = destination.trim().take(80)
+        if (!c.connectivity.online.value) throw Unanswerable("Preparing needs signal. Do it before you board.")
+        if (!budget.tryTake()) throw Unanswerable(Routing.QUOTA)
+        val prompt = """
+            Write an offline travel pack for someone flying to $place, for a small offline assistant to use during the flight.
+            Plain text, at most 1,300 characters, these labelled lines only:
+            Time zone: (IANA id and UTC offset)
+            Money: (currency, cash or card)
+            Power: (plug types, voltage)
+            Phrases: (10 short useful phrases with meaning, only if the local language is not English)
+            Arrival: (3 practical arrival tips)
+            Jet lag: (2 tips for this direction of travel)
+            Facts only; if unsure about something, leave that line out.
+        """.trimIndent()
+        val r = try { c.ai.generate(AiUse.Assistant, prompt, mode = InferenceMode.ONLY_IN_CLOUD, countBudget = false) }
+        catch (e: AiException) { throw Unanswerable(e.failure.words) }
+        val pack = ModePack("Flight to $place", AssistantPrompt.clean(r.text).take(1_500))
+        store.setPack(ChatMode.Flight.key, pack)
+        return pack
+    }
+
+    /** Saves a landing-queue task and makes sure it runs as soon as there is a network. */
+    suspend fun queue(task: LandingTask) {
+        store.addTask(task)
+        Recheck.schedule(context)
+    }
+
+    /**
+     * After landing (any network): searches are answered online, messages and emails are marked ready to send. The
+     * app never sends anything itself; the person opens each in their own app.
+     */
+    suspend fun runLanding(): Boolean {
+        if (store.tasks.value.isEmpty()) store.load()
+        val waiting = store.tasks.value.filter { it.state == "waiting" }
+        if (waiting.isEmpty()) return true
+        for (t in waiting) {
+            if (t.kind == "search") {
+                if (!budget.tryTake()) return false
+                try {
+                    val a = answer(emptyList(), t.text, onDevice = false, mode = ChatMode.Flight)
+                    store.updateTask(t.id) { it.copy(state = "ready", result = a.text) }
+                } catch (e: AiException) {
+                    if (e.failure == AiFailure.QUOTA || e.failure == AiFailure.APP_CHECK) return false
+                    throw e
+                }
+            } else store.updateTask(t.id) { it.copy(state = "ready") }
+        }
+        Recheck.notifyLanding(context, waiting.size)
         return true
     }
 
