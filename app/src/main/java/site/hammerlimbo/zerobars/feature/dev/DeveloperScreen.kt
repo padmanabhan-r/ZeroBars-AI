@@ -95,7 +95,7 @@ fun DeveloperScreen(container: AppContainer, online: Boolean, onBack: () -> Unit
             }
             Hairline()
             if (BuildConfig.DEBUG) Playground(container)
-            if (BuildConfig.DEBUG) TestSet(container)
+            TestSet(container)
             Spacer(Modifier.height(16.dp))
             Text("Calls this session", style = MaterialTheme.typography.titleSmall, color = p.ink)
             val done = log.filter { it.served != null }
@@ -172,7 +172,7 @@ private fun Playground(container: AppContainer) {
     Hairline()
 }
 
-/** Debug only: the measured test set (eval/cases.json), on the phone and online, with a CSV to share. */
+/** The measured test set (eval/cases.json), on the phone and online, with a CSV to share. Every build has it. */
 @Composable
 private fun TestSet(container: AppContainer) {
     val p = LocalZb.current
@@ -183,7 +183,7 @@ private fun TestSet(container: AppContainer) {
     val scope = rememberCoroutineScope()
     Spacer(Modifier.height(16.dp))
     Text("Measured test set", style = MaterialTheme.typography.titleSmall, color = p.ink)
-    Text("20 trail questions on the phone and online, 20 triage openings on the phone and by keywords. Keep the app open; about 6 minutes.",
+    Text("Run it yourself: 20 trail questions on the phone and online, 20 triage openings on the phone and by keywords. Keep the app open and the screen on; about 6 minutes. Online answers here do not count against the day's allowance.",
         style = MaterialTheme.typography.bodySmall, color = p.ink2)
     Spacer(Modifier.height(8.dp))
     ZbButton(status ?: "Run the test set", enabled = status == null, onClick = {

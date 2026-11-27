@@ -30,8 +30,8 @@ android {
         applicationId = "site.hammerlimbo.zerobars"
         minSdk = 26
         targetSdk = 36
-        versionCode = 19
-        versionName = "0.4.5"
+        versionCode = 20
+        versionName = "0.4.6"
         // Builds made on a computer prove themselves to App Check with a debug token; the Play build uses Play Integrity.
         buildConfigField("boolean", "APP_CHECK_DEBUG", "true")
         buildConfigField("String", "TAVILY_KEY", "\"$tavilyKey\"")
@@ -70,8 +70,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    // The measured test set ships in debug builds only, for the on-phone runner.
-    sourceSets.getByName("debug").assets.directories.add("../eval")
+    // The measured test set ships in every build, so anyone can run it on their own phone from Developer details.
+    sourceSets.getByName("main").assets.directories.add("../eval")
 
     buildFeatures {
         compose = true

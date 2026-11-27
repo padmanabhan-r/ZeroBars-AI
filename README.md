@@ -153,7 +153,7 @@ flowchart LR
 | Triage tree: every path walked | JVM unit tests | All paths end at an outcome in at most six questions; urgency never drops; "Not sure" never leads somewhere safer than "No" |
 | Trail facts against published figures | JVM unit tests | Route 4.0 km each way (8.2 km return published); sunset on 28 Nov within 3 minutes of the forecast service's 17:17 |
 
-The test set lives in [`eval/cases.json`](eval/cases.json); it was written before any prompt was tuned on a phone. Debug builds run it from Developer details and export a CSV.
+The test set lives in [`eval/cases.json`](eval/cases.json); it was written before any prompt was tuned on a phone. Anyone can run it on their own phone: menu › Developer details › Run the test set (about 6 minutes), then share the CSV.
 
 ## The tech, part by part
 
