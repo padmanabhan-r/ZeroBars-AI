@@ -54,9 +54,12 @@ data class ToolCall(val tool: Tool, val args: JsonObject)
 object ToolCalls {
     private val LINE = Regex("""^\s*(?:`{3}\w*\s*)?CALL\s+([a-z_]+)\s*(\{.*\})?""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
 
+    /** The small on-device model sometimes drops the word CALL: `status_text {...}`, or just `status_text`. */
+    private val BARE = Regex("""^\s*(?:`{3}\w*\s*)?`?([a-z_]+)`?\s*(\{.*\})?\s*`*\s*$""", RegexOption.DOT_MATCHES_ALL)
+
     /** The tool call in a model's reply, if the reply is one. Unknown tools are ignored. */
     fun parse(reply: String): ToolCall? {
-        val m = LINE.find(reply) ?: return null
+        val m = LINE.find(reply) ?: BARE.find(reply)?.takeIf { Tool.byId(it.groupValues[1]) != null } ?: return null
         val tool = Tool.byId(m.groupValues[1].lowercase()) ?: return null
         val args = m.groupValues[2].takeIf { it.isNotBlank() }?.let { ModelJson.objectOrNull(it) } ?: JsonObject(emptyMap())
         return ToolCall(tool, args)
@@ -64,8 +67,15 @@ object ToolCalls {
 
     /** True while a streamed reply could still turn out to be a tool call, so it is not shown as an answer. */
     fun mightBeCall(partial: String): Boolean {
-        val t = partial.trimStart().removePrefix("```").trimStart().uppercase()
-        return t.isEmpty() || "CALL".startsWith(t.take(4)) && (t.length < 4 || t.startsWith("CALL"))
+        val raw = partial.trimStart().removePrefix("```").trimStart().removePrefix("`")
+        val t = raw.uppercase()
+        if (t.isEmpty() || "CALL".startsWith(t.take(4)) && (t.length < 4 || t.startsWith("CALL"))) return true
+        // A tool name without CALL, still being written or followed by its arguments.
+        val word = raw.takeWhile { it.isLowerCase() || it == '_' }
+        if (word.isEmpty()) return false
+        val rest = raw.substring(word.length)
+        return if (rest.isEmpty()) Tool.entries.any { it.id.startsWith(word) }
+        else Tool.byId(word) != null && rest.trimStart().let { it.isEmpty() || it.startsWith("{") || it.startsWith("`") }
     }
 
     fun str(a: JsonObject, k: String) = a[k]?.jsonPrimitive?.contentOrNull

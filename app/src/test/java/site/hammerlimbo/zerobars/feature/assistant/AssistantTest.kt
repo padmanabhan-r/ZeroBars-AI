@@ -48,6 +48,16 @@ class AssistantTest {
         assertTrue(ToolCalls.mightBeCall("CALL tim"))
         assertFalse(ToolCalls.mightBeCall("Can you"))
         assertFalse(ToolCalls.mightBeCall("Rinse the rice"))
+        // Gemini Nano on the S25 answered "Help me tell my family I'm safe" with the call but without CALL.
+        assertEquals(Tool.StatusText, ToolCalls.parse("""status_text {"location": "Unknown", "message": "I am safe."}""")?.tool)
+        assertEquals(Tool.StatusText, ToolCalls.parse("status_text")?.tool)
+        assertEquals(Tool.Time, ToolCalls.parse("`time {}`")?.tool)
+        assertNull(ToolCalls.parse("time to leave is 3 pm"))
+        assertNull(ToolCalls.parse("sun is setting at 17:20, so head back by 16:30."))
+        assertTrue(ToolCalls.mightBeCall("status_te"))
+        assertTrue(ToolCalls.mightBeCall("status_text {\"loc"))
+        assertFalse(ToolCalls.mightBeCall("sun is setting"))
+        assertFalse(ToolCalls.mightBeCall("the rice"))
     }
 
     @Test fun calculatorAndUnitsAreExact() {

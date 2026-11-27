@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -152,7 +153,7 @@ fun ChatScreen(
         Hairline()
         Box(Modifier.weight(1f)) {
             if (messages.isEmpty() && progress == null) {
-                Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp)) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp)) {
                     Text(mode.headline, style = MaterialTheme.typography.headlineMedium, color = p.ink)
                     Spacer(Modifier.height(6.dp))
                     Text(mode.intro, style = MaterialTheme.typography.bodyLarge, color = p.ink2)
