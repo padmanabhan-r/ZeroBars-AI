@@ -1,7 +1,6 @@
 package site.hammerlimbo.zerobars
 
 import android.content.Context
-import android.telephony.TelephonyManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
@@ -10,7 +9,6 @@ import kotlinx.coroutines.flow.stateIn
 import site.hammerlimbo.zerobars.core.ai.AiRouter
 import site.hammerlimbo.zerobars.core.ai.CloudBudget
 import site.hammerlimbo.zerobars.core.connectivity.Connectivity
-import site.hammerlimbo.zerobars.core.emergency.EmergencyNumbers
 import site.hammerlimbo.zerobars.core.prefs.Prefs
 import site.hammerlimbo.zerobars.core.trip.TripStore
 import site.hammerlimbo.zerobars.core.ai.AskEngine
@@ -20,6 +18,8 @@ import site.hammerlimbo.zerobars.core.journal.Journal
 /** Manual dependency wiring: one instance of each shared service for the whole app. */
 class AppContainer(private val context: Context) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    init { site.hammerlimbo.zerobars.core.emergency.EmergencyNumbers.load(context) }
     val connectivity = Connectivity(context, scope)
     val prefs = Prefs(context)
     val budget = CloudBudget(context)
@@ -63,14 +63,13 @@ class AppContainer(private val context: Context) {
     /** Check for the on-device model at start, download it if the phone can have it, and warm it up. */
     fun prepareAi() { scope.launch { ai.prepare() } }
 
-    /** The local emergency number, from the SIM's or network's country, falling back to the locale. */
-    val emergencyNumber: String = run {
-        val tm = context.getSystemService(TelephonyManager::class.java)
-        val iso = tm?.simCountryIso?.takeIf { it.isNotBlank() }
-            ?: tm?.networkCountryIso?.takeIf { it.isNotBlank() }
-            ?: context.resources.configuration.locales[0].country
-        EmergencyNumbers.forCountry(iso)
+    /** Which country the person is in now, and so which emergency number to show. Worked out each time it is read. */
+    val emergencyLocator by lazy {
+        site.hammerlimbo.zerobars.core.emergency.EmergencyNumbers.load(context)
+        site.hammerlimbo.zerobars.core.emergency.EmergencyLocator(context, location) { activeTrip.value }
     }
+    val emergency: site.hammerlimbo.zerobars.core.emergency.LocalEmergency get() = emergencyLocator.current()
+    val emergencyNumber: String get() = emergency.number
 }
 
 data class TriageHandoff(val what: String, val conditions: List<String>, val atMillis: Long)

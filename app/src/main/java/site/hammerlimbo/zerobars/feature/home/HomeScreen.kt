@@ -162,21 +162,6 @@ fun HomeScreen(
             if (trip != null) TripCard(trip, onOpen = { openTrail(TrailTab.Map) }, Modifier.padding(horizontal = 20.dp))
             else TrailPanel(onOpen = { openTrail(TrailTab.Trips) })
             }
-            Text(
-                "Coming soon to iOS.", Modifier.padding(start = 20.dp, top = 22.dp),
-                style = MaterialTheme.typography.bodyMedium, color = p.ink2,
-            )
-            val ctx = androidx.compose.ui.platform.LocalContext.current
-            Text(
-                "Privacy policy", Modifier.padding(start = 20.dp, top = 22.dp).heightIn(min = 48.dp)
-                    .clickable { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://zerobars-ai.web.app/privacy"))) }
-                    .padding(vertical = 12.dp),
-                style = MaterialTheme.typography.bodyMedium.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline), color = p.moss,
-            )
-            Text(
-                "Guidance only — not a diagnosis. Call emergency services if in doubt. Map data © OpenStreetMap contributors.",
-                Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.bodySmall, color = p.ink3,
-            )
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -229,7 +214,10 @@ private fun ModeDrawer(current: String, pick: (String) -> Unit, openMemory: () -
             DrawerLink(R.drawable.ic_history, "Developer details", openDeveloper)
             DrawerLink(R.drawable.ic_check_circle, "Privacy policy", openPrivacy)
             Spacer(Modifier.weight(1f))
-            Text("Coming soon to iOS.", Modifier.padding(20.dp), style = MaterialTheme.typography.bodySmall, color = p.ink3)
+            Text(
+                "Guidance only — not a diagnosis. Call emergency services if in doubt. Map data © OpenStreetMap contributors.",
+                Modifier.padding(20.dp), style = MaterialTheme.typography.bodySmall, color = p.ink3,
+            )
         }
     }
 }

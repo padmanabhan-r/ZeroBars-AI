@@ -213,7 +213,12 @@ fun SosScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, dial
                     ZbButton("Call ${container.emergencyNumber}", dialEmergency, Modifier.weight(1f), ZbButtonStyle.LineAlarm, R.drawable.ic_call)
                 }
             }
-            if (container.emergencyNumber == "911" && trip?.pack?.countryIso == "CA") {
+            val here = container.emergency
+            Text(
+                "${here.number} is the emergency number for ${here.countryName.ifBlank { "this country" }}, going by ${here.from}.",
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp), style = MaterialTheme.typography.bodySmall, color = p.ink2,
+            )
+            if (here.countryIso == "CA") {
                 Text(
                     "In Canada, texting 911 works only if you've registered for Text with 9-1-1. Calling works without it.",
                     Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp),

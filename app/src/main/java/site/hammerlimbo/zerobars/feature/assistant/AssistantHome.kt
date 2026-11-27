@@ -88,24 +88,6 @@ fun AssistantHome(
         Spacer(Modifier.height(14.dp))
         if (extra != null) { extra(); Spacer(Modifier.height(14.dp)) }
         ZbButton(if (mode == ChatMode.Assistant) "New chat" else "New ${mode.title.lowercase()} chat", { openChat(null) }, style = ZbButtonStyle.Primary, icon = R.drawable.ic_edit_square, height = 64.dp)
-        Spacer(Modifier.height(10.dp))
-        Surface(
-            onClick = openMemory, shape = RoundedCornerShape(12.dp), color = p.paper, border = BorderStroke(1.5.dp, p.ink3),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) {
-            Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Sym(R.drawable.ic_psychology, tint = p.moss)
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Memory", style = MaterialTheme.typography.titleSmall, color = p.ink)
-                    Text(
-                        if (memory.isEmpty()) "Say \"Remember that…\" in any chat." else "${memory.size} thing${if (memory.size == 1) "" else "s"} remembered, kept on this phone",
-                        style = MaterialTheme.typography.bodySmall, color = p.ink2,
-                    )
-                }
-                Sym(R.drawable.ic_chevron_right, tint = p.ink2)
-            }
-        }
         if (chats.isNotEmpty()) {
             Text("Recent chats", Modifier.padding(top = 20.dp, bottom = 6.dp), style = MaterialTheme.typography.titleMedium, color = p.ink)
             Hairline()

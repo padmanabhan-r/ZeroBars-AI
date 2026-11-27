@@ -62,7 +62,10 @@ fun TripCard(trip: SavedTrip, onOpen: () -> Unit, modifier: Modifier = Modifier)
             Row(Modifier.padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(trip.pack.name, style = MaterialTheme.typography.titleLarge, color = p.ink)
-                    Text(trip.pack.region.substringBefore(","), style = MaterialTheme.typography.bodyMedium, color = p.ink2)
+                    Text(
+                        trip.pack.region.substringBefore(",") + if (trip.pack.tripId in SAMPLE_TRIPS) " · Sample trail: plan any trail with Plan trip" else "",
+                        style = MaterialTheme.typography.bodyMedium, color = p.ink2,
+                    )
                 }
                 Sym(R.drawable.ic_chevron_right, tint = p.moss, size = 28.dp)
             }
@@ -86,3 +89,6 @@ private fun Fact(value: String, label: String, modifier: Modifier) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = p.ink2)
     }
 }
+
+/** Trip packs that ship with the app so the offline map works on first launch; any trail can be planned. */
+val SAMPLE_TRIPS = setOf("mount-seymour")

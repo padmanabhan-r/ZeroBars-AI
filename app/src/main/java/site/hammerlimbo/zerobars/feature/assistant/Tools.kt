@@ -30,7 +30,7 @@ enum class Tool(val id: String, val usage: String, val label: String, val online
     Triage("open_triage", """open_triage {} - someone is hurt: offer first-aid triage""", "Triage"),
     Sos("open_sos", """open_sos {} - the user needs to send for help""", "SOS"),
     Weather("weather", """weather {} - live forecast where the user is (online only)""", "Live weather", online = true),
-    Wiki("wiki", """wiki {"query":"Mount Seymour"} - look up a topic on Wikipedia (online only)""", "Wikipedia", online = true),
+    Wiki("wiki", """wiki {"query":"Tide"} - look up a topic on Wikipedia (online only)""", "Wikipedia", online = true),
     Search("search", """search {"query":"..."} - search the web for news, prices, opening hours, anything current (online only)""", "Web search", online = true),
     ZoneTime("zone_time", """zone_time {"place":"London"} - the local time now in a city or time zone, and the difference from here""", "World clock"),
     QueueTask("queue_task", """queue_task {"kind":"email|message|search|reminder","to":"who","text":"..."} - save a task for when there is signal again (after landing)""", "Landing queue"),

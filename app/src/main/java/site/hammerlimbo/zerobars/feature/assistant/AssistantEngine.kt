@@ -144,6 +144,9 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
 
     /** What was prepared online for this mode, for the phone to use offline. */
     fun packFor(mode: ChatMode): String = buildString {
+        // The number for where the person is now (never a model's guess), so answers never say 911 in Chennai.
+        val e = c.emergency
+        append("Local emergency number: ").append(e.number).append(" (").append(e.countryName.ifBlank { e.countryIso }).append(").\n")
         store.packs.value[mode.key]?.let { append(it.title).append(": ").append(it.text) }
         if (mode == ChatMode.Field) c.manuals.digests().takeIf { it.isNotBlank() }?.let { if (isNotEmpty()) append("\n"); append(it) }
     }
