@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Atkinson Next"; src: url(AtkinsonNext.woff2) format("woff2"); font-weight: 200 800; }
+* { margin: 0; box-sizing: border-box; }
+html, body { width: 1500px; height: 1000px; overflow: hidden; background: #fff; font-family: "Atkinson Next"; color: #0F1A14; }
+.wrap { display: grid; grid-template-columns: 820px 1fr; height: 1000px; border-bottom: 18px solid #1B4332; }
+.left { padding: 84px 0 0 90px; }
+.mark { display: flex; align-items: center; gap: 18px; }
+.mark b { font-size: 46px; font-weight: 800; letter-spacing: -0.02em; } .mark b em { font-style: normal; color: #2D6A4F; }
+h1 { font-size: 86px; line-height: 1.0; letter-spacing: -0.035em; font-weight: 800; margin-top: 54px; }
+p { font-size: 30px; line-height: 1.38; color: #46524B; margin-top: 24px; max-width: 690px; }
+.get { display: flex; align-items: center; gap: 34px; margin-top: 44px; padding: 26px 30px; border: 3px solid #0F1A14; border-radius: 22px; width: 690px; }
+.get .badge { width: 330px; margin: -22px 0 -22px -22px; display: block; }
+.get .ios { margin-top: 14px; font-size: 22px; font-weight: 700; color: #46524B; }
+.qr { text-align: center; } .qr img { width: 230px; height: 230px; display: block; }
+.qr span { font-size: 19px; font-weight: 700; color: #46524B; }
+.right { position: relative; }
+.phone { position: absolute; width: 330px; border-radius: 34px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,26,20,.18), 0 34px 64px -20px rgba(15,26,20,.45); outline: 2px solid rgba(15,26,20,.12); }
+.phone img { display: block; width: 100%; }
+.p1 { left: 0px; top: 110px; transform: rotate(-4deg); } .p2 { left: 300px; top: 190px; transform: rotate(3deg); }
+</style></head>
+<body><div class="wrap">
+  <div class="left">
+    <div class="mark"><svg width="58" height="50" viewBox="0 0 30 26"><g fill="none" stroke="#1B4332" stroke-width="1.6"><rect x="1.5" y="17" width="5" height="7.5" rx="1"/><rect x="9" y="12" width="5" height="12.5" rx="1"/><rect x="16.5" y="7" width="5" height="17.5" rx="1"/><rect x="24" y="1.5" width="4.5" height="23" rx="1"/></g></svg><b>ZeroBars <em>AI</em></b></div>
+    <h1>The only AI you'll need when you have zero bars.</h1>
+    <p>Gemini runs on your phone with no signal, and in the cloud when you're back in range. On a trail, on a plane, in a disaster, on a remote job.</p>
+    <div class="get">
+      <div><img class="badge" src="google-play-badge.png" alt=""><div class="ios">Coming soon to the App Store</div></div>
+      <div class="qr"><img src="play-qr.svg" alt=""><span>Scan to install</span></div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="phone p1"><img src="../screens/7-assistant-chat.jpg"></div>
+    <div class="phone p2"><img src="../screens/3-triage-result.jpg"></div>
+  </div>
+</div></body></html>
