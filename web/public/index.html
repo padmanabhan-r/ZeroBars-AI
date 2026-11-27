@@ -1,23 +1,58 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZeroBars AI — the AI that works at zero bars</title>
-<meta name="description" content="An Android app for when something goes wrong and there is no signal: first-aid triage, an SOS text with your exact coordinates, and an offline trail map, with AI that runs on the phone.">
-<link rel="stylesheet" href="/style.css"></head>
-<body><main>
-<header><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><g fill="none" stroke="#1B4332" stroke-width="2.2"><rect x="1.5" y="17" width="5" height="7.5" rx="1"/><rect x="9" y="12" width="5" height="12.5" rx="1"/><rect x="16.5" y="7" width="5" height="17.5" rx="1"/><rect x="24" y="1.5" width="4.5" height="23" rx="1"/></g></svg><a href="/">ZeroBars <em>AI</em></a></header>
-<h1>Something wrong out here, and no signal?</h1>
-<p class="lede">ZeroBars AI is an Android app for the moment something goes wrong and your phone shows no bars. It starts with the trail.</p>
-<h2>What it does</h2>
-<ul>
-<li><b>Triage</b>, one question at a time, with first-aid steps quoted from the IFRC International First Aid, Resuscitation and Education Guidelines. It runs on the phone.</li>
-<li><b>SOS</b>: a text message of at most 160 characters with your exact coordinates, ready to send from your Messages app.</li>
-<li><b>Re-check</b>: anything the phone was unsure about is asked again online once you have signal, and shown side by side.</li>
-<li>Before you go, while you have signal, it prepares a <b>trip pack</b>: the trail, an offline map, water, bail-out points and a short brief.</li>
-</ul>
-<p class="stamp">Every answer says where it was made: on this phone, or checked online.</p>
-<p class="meta">Guidance only — not a diagnosis. Call emergency services if in doubt.</p>
-<h2>Get it</h2>
-<p>On Google Play for Android. Coming soon to iOS.</p>
-<p><a href="/privacy">Privacy policy</a></p>
-<footer>Map data © OpenStreetMap contributors. Built with Firebase AI Logic. Made by HammerLimbo.</footer>
+<title>ZeroBars AI — AI that works with no signal</title>
+<meta name="description" content="ZeroBars AI is an AI assistant for Android that keeps working with no signal: Gemini runs on your phone, and the cloud takes over when you're back in range. Assistant, Trail, Flight, Disaster and Field work modes.">
+<meta property="og:title" content="ZeroBars AI — AI that works with no signal">
+<meta property="og:description" content="An AI assistant that keeps working when your phone shows zero bars. Get it on Google Play.">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/home.css"></head>
+<body><main class="wide">
+<header><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><g fill="none" stroke="#1B4332" stroke-width="1.6"><rect x="1.5" y="17" width="5" height="7.5" rx="1"/><rect x="9" y="12" width="5" height="12.5" rx="1"/><rect x="16.5" y="7" width="5" height="17.5" rx="1"/><rect x="24" y="1.5" width="4.5" height="23" rx="1"/></g></svg><a href="/">ZeroBars <em>AI</em></a></header>
+
+<section class="hero">
+  <div class="hero-text">
+    <h1>AI that works with no signal.</h1>
+    <p class="lede">Most AI apps stop the moment you lose coverage. ZeroBars AI runs Gemini on your phone, so it keeps answering on a trail, at a campsite, on a plane or when the network is down, and uses Gemini in the cloud when you're back in range. Every answer says where it was made.</p>
+
+    <div class="get">
+      <div class="get-play">
+        <a class="badge" href="https://play.google.com/store/apps/details?id=site.hammerlimbo.zerobars">
+          <img src="/img/google-play-badge.png" width="646" height="250" alt="Get it on Google Play">
+        </a>
+        <p class="ios">Coming soon to the App Store for iPhone.</p>
+      </div>
+      <figure class="qr">
+        <img src="/img/play-qr.svg" width="180" height="180" alt="QR code: ZeroBars AI on Google Play">
+        <figcaption>Scan to install on Android</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="hero-shots" aria-hidden="true">
+    <img class="s1" src="/img/7-assistant-chat.jpg" alt="">
+    <img class="s2" src="/img/3-triage-result.jpg" alt="">
+  </div>
+</section>
+
+<h2>Five modes</h2>
+<div class="modes">
+  <article><img src="/img/7-assistant-chat.jpg" alt="Assistant mode: how to cook rice on a camp stove, answered on the phone"><h3>Assistant</h3><p>Chat with memory. Ask anything; it does the sums, sets a timer, turns on the flashlight and remembers what you tell it. Auto, Online or On this phone.</p></article>
+  <article><img src="/img/3-triage-result.jpg" alt="Trail mode: a first-aid triage result with steps from the IFRC guidelines"><h3>Trail</h3><p>First aid one question at a time, an SOS text with your exact coordinates, and an offline trail map that warns you when you leave the path.</p></article>
+  <article><img src="/img/10-flight-home.jpg" alt="Flight mode: a destination pack and a landing queue"><h3>Flight</h3><p>Help mid-air. Emails, messages and searches wait in a landing queue and are ready the moment you land; you send each one yourself.</p></article>
+  <article><img src="/img/11-disaster-home.jpg" alt="Disaster mode: Ready.gov guides and an I'm safe text"><h3>Disaster</h3><p>Official Ready.gov guidance, word for word, and an "I'm safe" text with your location for your family, when the towers are down.</p></article>
+  <article><img src="/img/12-field-home.jpg" alt="Field work mode: equipment manuals on the phone"><h3>Field work</h3><p>For technicians on site: import a manual and ask about it with no signal. Every answer cites the page it came from.</p></article>
+</div>
+
+<h2>Two models, working together</h2>
+<ol class="hybrid">
+  <li><b>The cloud prepares, the phone carries it.</b> With signal, Gemini writes a trail brief, a destination pack or a map of your manual. Gemini Nano uses it offline.</li>
+  <li><b>The cloud hands the chat to the phone.</b> Every online answer leaves a short memo, so if the signal drops mid-conversation the phone carries on.</li>
+  <li><b>The phone answers now, the cloud finishes later.</b> Unsure answers are checked again online when you're back in range, and a flight's queued tasks run after landing.</li>
+  <li><b>Auto, both ways.</b> The cloud when it's there, the phone when it isn't. You can fix either one.</li>
+</ol>
+<p class="stamp">Built with Firebase AI Logic: Gemini Nano on the phone, Gemini in the cloud.</p>
+
+<footer>
+  <p><a href="/privacy">Privacy policy</a> · <a href="mailto:hello@hammerlimbo.site">hello@hammerlimbo.site</a></p>
+  <p>Guidance only — not a diagnosis. Call emergency services if in doubt. Map data © OpenStreetMap contributors. Google Play and the Google Play logo are trademarks of Google LLC. Made by HammerLimbo.</p>
+</footer>
 </main></body></html>
