@@ -360,6 +360,8 @@ fun FieldPanel(container: AppContainer) {
             finally { busy = null }
         }
     }
+    SeaPanel(container)
+    Spacer(Modifier.height(14.dp))
     Text("Your manuals (optional)", style = MaterialTheme.typography.titleMedium, color = p.ink)
     Text("Add a manual for a machine you work with and answers about it cite the page. Read on the phone; with signal, the cloud also writes a short digest the phone uses offline.", style = MaterialTheme.typography.bodySmall, color = p.ink2)
     Spacer(Modifier.height(6.dp))
@@ -392,6 +394,61 @@ fun FieldPanel(container: AppContainer) {
                 finally { busy = null }
             }
         }, Modifier.weight(1f), ZbButtonStyle.Line, R.drawable.ic_cloud, enabled = online && busy == null)
+    }
+}
+
+/**
+ * At sea: a sea pack saved before leaving harbour (waves and wind for three days, from Open-Meteo, flags worked out in
+ * code). The field work chat reads it offline, like Flight's destination pack.
+ */
+@Composable
+private fun SeaPanel(container: AppContainer) {
+    val p = LocalZb.current
+    val store = container.assistant.store
+    val packs by store.packs.collectAsStateWithLifecycle()
+    val online by container.connectivity.online.collectAsStateWithLifecycle()
+    val pack = packs[ChatMode.Field.key]
+    var busy by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxWidth().background(p.paper2, RoundedCornerShape(12.dp)).padding(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Sym(R.drawable.ic_cloud, size = 18.dp, tint = p.moss)
+            Spacer(Modifier.width(6.dp))
+            Text("AT SEA · BEFORE YOU LEAVE HARBOUR", style = MaterialTheme.typography.labelSmall, color = p.ink2)
+        }
+        Spacer(Modifier.height(4.dp))
+        if (pack != null) {
+            Text(pack.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
+            Text(pack.text.lines().drop(1).joinToString("\n"), style = MaterialTheme.typography.bodySmall, color = p.ink2)
+            Spacer(Modifier.height(4.dp))
+            Stamp("Saved online · used on this phone at sea")
+        } else {
+            Text("Save three days of waves and wind for where you are, with gale and rough-sea days marked. Then ask about it at sea with no signal.", style = MaterialTheme.typography.bodyMedium, color = p.ink)
+        }
+        Spacer(Modifier.height(10.dp))
+        if (!container.location.granted()) {
+            site.hammerlimbo.zerobars.core.geo.LocationPermissionButton(container.location, "Allow location for the sea forecast", grantedText = "Location on: you can save the forecast")
+            Spacer(Modifier.height(8.dp))
+        }
+        ZbButton(if (busy) "Saving…" else if (pack == null) "Save sea forecast" else "Update sea forecast", {
+            if (busy) return@ZbButton
+            val fix = container.location.recent(60 * 60_000L) ?: run {
+                container.location.start(); problem = "Finding your position… try again in a moment."; return@ZbButton
+            }
+            busy = true; problem = null
+            scope.launch {
+                try {
+                    val days = site.hammerlimbo.zerobars.feature.field.SeaPack.fetch(fix.at.lat, fix.at.lon)
+                    val saved = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm", java.util.Locale.UK))
+                    store.setPack(ChatMode.Field.key, ModePack("Sea forecast", site.hammerlimbo.zerobars.feature.field.SeaPack.text(days, saved)))
+                } catch (e: site.hammerlimbo.zerobars.feature.field.SeaPack.NoSea) { problem = e.message }
+                catch (e: Exception) { problem = "Couldn't get the forecast. Check the signal and try again." }
+                finally { busy = false }
+            }
+        }, Modifier.fillMaxWidth(), ZbButtonStyle.Line, R.drawable.ic_cloud, enabled = online && !busy && container.location.granted())
+        if (!online && pack == null) Text("Needs signal: save it before you leave harbour.", Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = p.modInk)
+        problem?.let { Text(it, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = p.modInk) }
     }
 }
 

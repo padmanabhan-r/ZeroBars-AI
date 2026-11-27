@@ -51,7 +51,7 @@ Three more modes run on the same assistant, each with its own tools:
 
 - **Flight.** Help mid-air on the phone. Emails, messages and searches you ask for wait in a landing queue and are ready the moment you're back online; you send each one yourself. Before boarding, the cloud writes a destination pack (time zone, money, plugs, phrases) that the phone's model uses in the air.
 - **Disaster.** Nine official safety guides (earthquake, flood, wildfire and more) from the US government's Ready.gov, quoted word for word, with the local emergency number wherever you are, and an "I'm safe" text with your exact location for your family.
-- **Field work.** Your guide at work far from signal, on a site, a farm or a boat: ask anything or take a photo, with no signal. Import an equipment manual and answers about it cite the page.
+- **Field work.** Your guide at work far from signal, on a site, a farm or a boat: ask anything or take a photo, with no signal. At sea, save a sea pack before leaving harbour: three days of waves and wind with gale and rough-sea days flagged in code. Import an equipment manual and answers about it cite the page.
 
 Coming soon to iOS.
 
@@ -166,6 +166,7 @@ The test set lives in [`eval/cases.json`](eval/cases.json); it was written befor
 | Trip planning | Nominatim (search and "near me"), Overpass API (four mirrors asked at once, the first answer wins), Open-Meteo, Open Topo Data as the elevation fallback; GPX import | Trails, peaks, water, elevation and the forecast, saved as files. [`Planner.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/plan/Planner.kt) |
 | Assistant | A tool loop in code on both paths; streaming through `generateContentStream` | 20 tools, memory commands in code, prompts sized to 6,400 characters on the phone. [`AssistantEngine.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/assistant/AssistantEngine.kt), [`Tools.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/assistant/Tools.kt) |
 | Disaster guides | Ready.gov (FEMA), 9 pages, 197 steps, verbatim | `app/src/main/assets/disaster/guides.json` and [`Guides.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/disaster/Guides.kt) |
+| Sea pack | Open-Meteo marine and forecast APIs (no key) | Waves, wind and gusts for three days; gale (gusts ≥ 62 km/h) and rough-sea (waves ≥ 2.5 m) days flagged in code, not by a model. [`SeaPack.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/field/SeaPack.kt) |
 | Field work manuals | pdfbox-android (without Bouncy Castle), BM25 search in code | [`ManualStore.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/field/ManualStore.kt) |
 | Modes | One engine, five modes: each has its own instructions, starters and tools | [`ChatMode.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/assistant/ChatMode.kt) |
 | Live data for the assistant | Open-Meteo forecast, Wikipedia REST API, Tavily search (when a key is set at build time) | Online only; the search provider's own AI summary is off, so every answer still comes from Gemini. [`ToolRunner.kt`](app/src/main/java/site/hammerlimbo/zerobars/feature/assistant/ToolRunner.kt) |

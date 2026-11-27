@@ -49,9 +49,9 @@ enum class ChatMode(
     Field(
         "field", "Field work", R.drawable.ic_engineering, R.drawable.ic_engineering_fill,
         "Your guide at work, far from signal.",
-        "For work on a site, a farm or a boat. Ask anything or take a photo. Add your equipment manuals and answers about them cite the page.",
+        "For work on a site, a farm or a boat. Ask anything or take a photo. At sea, save the forecast before you leave harbour; add equipment manuals and answers cite the page.",
         listOf("What knot holds best on a wet rope?", "How much fuel for a 40 km round trip at 6 km per litre?", "How do I set up the hypochlorination unit?", "What are the safety warnings for the pump engine?"),
-        "The user works far from signal: a field technician on site, or a crew on a boat. Help with anything their work needs, like a capable colleague. When the question is about a machine or piece of equipment and manuals are on the phone, call manual first and answer from the passages it returns, citing pages like (p. 12); if no manual covers it, say so plainly, then help in general terms. Never guess a torque value, rating, part number or safety limit.",
+        "The user works far from signal: a field technician on site, or a crew on a boat. Help with anything their work needs, like a capable colleague. When the question is about a machine or piece of equipment and manuals are on the phone, call manual first and answer from the passages it returns, citing pages like (p. 12); if no manual covers it, say so plainly, then help in general terms. Never guess a torque value, rating, part number or safety limit. For sea or weather questions, use the saved sea forecast if there is one, quoting its numbers and flagged days, and say to follow official marine warnings; if none is saved, say so and never make up a forecast.",
         BASE + Tool.Manual,
     );
 
