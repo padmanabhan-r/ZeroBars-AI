@@ -4,7 +4,7 @@
 
 # ZeroBars AI
 
-**The AI that works at zero bars.**
+**The only AI you'll need when you have zero bars.**
 
 [![Privacy](https://img.shields.io/badge/Privacy_policy-2D6A4F?style=for-the-badge)](https://zerobars-ai.web.app/privacy)
 [![Website](https://img.shields.io/badge/zerobars--ai.web.app-1B4332?style=for-the-badge)](https://zerobars-ai.web.app)
