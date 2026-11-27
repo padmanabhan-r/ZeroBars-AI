@@ -114,6 +114,22 @@ class Planner(private val ai: AiRouter, private val packsDir: File) {
         }
     }
 
+    /** The place at a point (OpenStreetMap's Nominatim reverse lookup), for "Trails near me". */
+    suspend fun reverse(at: LatLon): Area {
+        val url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=12&lat=%.3f&lon=%.3f".format(Locale.UK, at.lat, at.lon)
+        val o = runCatching { json.parseToJsonElement(get(url)).jsonObject }.getOrNull()
+        val addr = o?.get("address")?.jsonObject
+        fun a(k: String) = addr?.get(k)?.jsonPrimitive?.contentOrNull
+        val name = a("village") ?: a("town") ?: a("city") ?: a("county") ?: a("state") ?: "Near you"
+        return Area(name, listOfNotNull(a("state"), a("country")).joinToString(", "), at, a("country_code")?.uppercase().orEmpty())
+    }
+
+    /**
+     * A trail from a GPX file (most apps and watches export one): the track or route points and its name. The rest of
+     * the pack (peaks, water, the map, weather, the brief) is built around it online, as for any planned trail.
+     */
+    fun parseGpx(text: String, fallbackName: String): TrailChoice? = Gpx.parse(text, fallbackName)
+
     /** The area's box: about 3 km each way, rounded outward to 0.01° (about 1 km). */
     fun box(at: LatLon): DoubleArray {
         val dLat = 3000 / 110_574.0; val dLon = 3000 / (111_320.0 * cos(Math.toRadians(at.lat)))
@@ -389,3 +405,19 @@ $facts"""
 }
 
 class PlanException(message: String) : Exception(message)
+
+/** GPX reading, kept apart from the network so it can be tested on its own. */
+object Gpx {
+    fun parse(text: String, fallbackName: String): TrailChoice? {
+        val pt = Regex("""<(?:trkpt|rtept)\b[^>]*?\blat\s*=\s*["']([-0-9.]+)["'][^>]*?\blon\s*=\s*["']([-0-9.]+)["']""")
+        val pt2 = Regex("""<(?:trkpt|rtept)\b[^>]*?\blon\s*=\s*["']([-0-9.]+)["'][^>]*?\blat\s*=\s*["']([-0-9.]+)["']""")
+        var line = pt.findAll(text).mapNotNull { m -> m.groupValues[1].toDoubleOrNull()?.let { la -> m.groupValues[2].toDoubleOrNull()?.let { LatLon(la, it) } } }.toList()
+        if (line.size < 2) line = pt2.findAll(text).mapNotNull { m -> m.groupValues[2].toDoubleOrNull()?.let { la -> m.groupValues[1].toDoubleOrNull()?.let { LatLon(la, it) } } }.toList()
+        if (line.size < 2) return null
+        // Keep it light: at most about 1,500 points, evenly spaced.
+        if (line.size > 1_500) { val step = line.size / 1_500.0; line = (0 until 1_500).map { line[(it * step).toInt()] } + line.last() }
+        val name = Regex("""<name>\s*(?:<!\[CDATA\[)?(.*?)(?:]]>)?\s*</name>""", RegexOption.DOT_MATCHES_ALL).find(text)?.groupValues?.get(1)
+            ?.trim()?.take(60)?.takeIf { it.isNotBlank() } ?: fallbackName
+        return TrailChoice(name, line, Geo.length(line), rough = false)
+    }
+}

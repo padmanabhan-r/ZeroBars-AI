@@ -158,4 +158,6 @@ class ScreenShots {
         container.location.inject(site.hammerlimbo.zerobars.core.geo.Fix(site.hammerlimbo.zerobars.core.trip.LatLon(49.381412, -122.942104), 8f, 345f, System.currentTimeMillis()))
         shot("24-status") { site.hammerlimbo.zerobars.feature.assistant.StatusScreen(container, onBack = {}) }
     }
+
+    @Test fun trailHome() = modeHome("trail", "25-trail-home")
 }

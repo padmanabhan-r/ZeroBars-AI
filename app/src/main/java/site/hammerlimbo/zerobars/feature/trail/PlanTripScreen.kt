@@ -35,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
@@ -62,7 +63,7 @@ import java.util.Locale
 
 /** Plan trip, online: find the place, pick the trail, then save everything the phone needs offline. */
 @Composable
-fun PlanTripScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, onDone: () -> Unit) {
+fun PlanTripScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, onDone: () -> Unit, nearMe: Boolean = false) {
     val p = LocalZb.current
     var query by rememberSaveable { mutableStateOf("") }
     var results by remember { mutableStateOf<List<Area>>(emptyList()) }
@@ -73,6 +74,26 @@ fun PlanTripScreen(container: AppContainer, online: Boolean, onBack: () -> Unit,
     var building by remember { mutableStateOf(false) }
     var tomorrow by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val fix by container.location.fix.collectAsStateWithLifecycle()
+    var here by remember { mutableStateOf<site.hammerlimbo.zerobars.core.trip.LatLon?>(null) }
+    androidx.compose.runtime.DisposableEffect(Unit) { container.location.start(); onDispose { container.location.stop() } }
+
+    /** Trails around the person: their GPS position stands in for a search. */
+    fun nearby() {
+        val f = fix ?: run { error = "Waiting for your location. Step into the open, or search by name."; return }
+        busy = "Finding trails near you…"; error = null; area = null; here = f.at
+        scope.launch {
+            try {
+                val a = container.planner.reverse(f.at)
+                val data = container.planner.loadArea(a)
+                // Nearest first: distance from you to the closest point of each trail.
+                area = data.copy(trails = data.trails.sortedBy { t -> t.line.minOf { site.hammerlimbo.zerobars.core.geo.Geo.metres(f.at, it) } })
+                if (data.trails.isEmpty()) error = "No named trails mapped within about 3 km of you. Search by name instead."
+            } catch (e: Exception) { error = e.message ?: "Couldn't load trails near you. Try again." } finally { busy = null }
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(nearMe, fix != null) { if (nearMe && online && fix != null && area == null && busy == null && here == null) nearby() }
 
     fun search() {
         if (query.isBlank() || busy != null) return
@@ -98,6 +119,23 @@ fun PlanTripScreen(container: AppContainer, online: Boolean, onBack: () -> Unit,
                 container.trips.load(); container.prefs.setActiveTrip(id)
                 onDone()
             } catch (e: Exception) { error = e.message ?: "Couldn't save the trip pack. Try again."; building = false }
+        }
+    }
+
+    /** A trail from a GPX file: its own line; the map, water, weather and brief are built around it online. */
+    val gpxPicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        busy = "Reading the GPX file…"; error = null
+        scope.launch {
+            try {
+                val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ctx.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() } }
+                val t = container.planner.parseGpx(text, "My trail") ?: throw IllegalArgumentException("No track or route points in that file.")
+                busy = "Finding what's around ${t.name}…"
+                val a = container.planner.reverse(t.line.first())
+                val data = container.planner.loadArea(a.copy(name = t.name))
+                area = data; busy = null
+                build(t)
+            } catch (e: Exception) { error = e.message ?: "Couldn't read that file."; busy = null }
         }
     }
 
@@ -128,6 +166,16 @@ fun PlanTripScreen(container: AppContainer, online: Boolean, onBack: () -> Unit,
             )
             Spacer(Modifier.size(10.dp))
             ZbButton(busy ?: "Search", { search() }, enabled = busy == null && query.isNotBlank())
+            Spacer(Modifier.size(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ZbButton("Trails near me", { nearby() }, Modifier.weight(1f), ZbButtonStyle.Line, R.drawable.ic_my_location, enabled = busy == null)
+                ZbButton("Import GPX", { gpxPicker.launch(arrayOf("application/gpx+xml", "application/xml", "text/xml", "application/octet-stream")) },
+                    Modifier.weight(1f), ZbButtonStyle.Line, R.drawable.ic_add, enabled = busy == null)
+            }
+            if (fix == null) {
+                Spacer(Modifier.size(8.dp))
+                site.hammerlimbo.zerobars.core.geo.LocationPermissionButton(container.location, "Use my location")
+            }
             error?.let { Text(it, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium, color = p.modInk) }
             val a = area
             if (a == null) {
@@ -141,7 +189,7 @@ fun PlanTripScreen(container: AppContainer, online: Boolean, onBack: () -> Unit,
                     Hairline()
                 }
             } else {
-                Text("Pick your trail near ${a.area.name}", Modifier.padding(top = 18.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall, color = p.ink)
+                Text(if (here != null) "Trails near you, nearest first" else "Pick your trail near ${a.area.name}", Modifier.padding(top = 18.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall, color = p.ink)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(false to "Today", true to "Tomorrow").forEach { (v, label) ->
                         Surface(onClick = { tomorrow = v }, shape = RoundedCornerShape(8.dp), color = if (tomorrow == v) p.ink else p.paper,
@@ -158,7 +206,8 @@ fun PlanTripScreen(container: AppContainer, online: Boolean, onBack: () -> Unit,
                         Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(t.name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight(700)), color = p.ink)
-                                Text(String.format(Locale.UK, "%.1f km one way", t.lengthM / 1000) + if (t.rough) " · demanding sections" else "",
+                                Text(String.format(Locale.UK, "%.1f km one way", t.lengthM / 1000) + (if (t.rough) " · demanding sections" else "") +
+                                    (here?.let { h -> String.format(Locale.UK, " · %.1f km from you", t.line.minOf { site.hammerlimbo.zerobars.core.geo.Geo.metres(h, it) } / 1000) } ?: ""),
                                     style = MaterialTheme.typography.bodySmall, color = p.ink2)
                             }
                             Sym(R.drawable.ic_chevron_right, tint = p.moss)
@@ -167,10 +216,10 @@ fun PlanTripScreen(container: AppContainer, online: Boolean, onBack: () -> Unit,
                     Hairline()
                 }
                 Spacer(Modifier.size(12.dp))
-                ZbButton("Search somewhere else", { area = null }, style = ZbButtonStyle.Line)
+                ZbButton("Search somewhere else", { area = null; here = null }, style = ZbButtonStyle.Line)
             }
             Spacer(Modifier.size(12.dp))
-            Text("Map data © OpenStreetMap contributors. Elevation and weather: Open-Meteo.", style = MaterialTheme.typography.bodySmall, color = p.ink3)
+            Text("Works anywhere OpenStreetMap has trails. Or import a GPX file from another app or a watch. Map data © OpenStreetMap contributors. Elevation and weather: Open-Meteo.", style = MaterialTheme.typography.bodySmall, color = p.ink3)
             Spacer(Modifier.size(20.dp))
         }
     }

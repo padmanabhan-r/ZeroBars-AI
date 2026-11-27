@@ -161,6 +161,32 @@ fun HomeScreen(
             }
             if (trip != null) TripCard(trip, onOpen = { openTrail(TrailTab.Map) }, Modifier.padding(horizontal = 20.dp))
             else TrailPanel(onOpen = { openTrail(TrailTab.Trips) })
+            // Every saved trip, and two ways to add one: by name or by where you are.
+            val allTrips by container.trips.trips.collectAsStateWithLifecycle()
+            val others = allTrips.filter { it.pack.tripId != trip?.pack?.tripId }
+            if (others.isNotEmpty()) {
+                Text("Your other trips", Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.titleSmall, color = p.ink)
+                others.forEach { t ->
+                    Surface(onClick = { container.prefs.setActiveTrip(t.pack.tripId) }, color = androidx.compose.ui.graphics.Color.Transparent,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                        Row(Modifier.padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(t.pack.name, style = MaterialTheme.typography.bodyLarge, color = p.ink, maxLines = 1)
+                                Text(t.pack.region.substringBefore(",") + " · tap to use this trip", style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 1)
+                            }
+                            Sym(R.drawable.ic_chevron_right, tint = p.ink3)
+                        }
+                    }
+                }
+            }
+            Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ZbButton("Trails near me", { openTrail(TrailTab.NearMe) }, Modifier.weight(1f), ZbButtonStyle.Line, R.drawable.ic_my_location)
+                ZbButton("Plan a trip", { openTrail(TrailTab.Plan) }, Modifier.weight(1f), ZbButtonStyle.Line, R.drawable.ic_add)
+            }
+            Text(
+                "Any trail OpenStreetMap knows, anywhere, or your own from a GPX file. Planning needs signal; the trip works without.",
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp), style = MaterialTheme.typography.bodySmall, color = p.ink2,
+            )
             }
             Spacer(Modifier.height(24.dp))
         }
