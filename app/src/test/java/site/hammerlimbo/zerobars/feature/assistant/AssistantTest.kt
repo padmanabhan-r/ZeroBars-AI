@@ -117,4 +117,10 @@ class AssistantTest {
         // "Also remember…" is caught by code, not left to the model.
         assertEquals(MemoryRules.Command.Remember("I am a vegetarian"), MemoryRules.command("Also remember that I am a vegetarian"))
     }
+
+    @Test fun everyToolBecomesAnSdkFunctionDeclaration() {
+        // Built from each tool's own example call, so the SDK's function calling and the CALL line never drift apart.
+        val decls = Tool.declarations(Tool.entries)
+        assertEquals(Tool.entries.size, decls.size)
+    }
 }

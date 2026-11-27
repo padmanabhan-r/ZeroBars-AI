@@ -138,11 +138,18 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
             val last = round == MAX_TOOL_CALLS || forceFinal
             val prompt = AssistantPrompt.build(history, text, memory, results, onDevice, finalRound = last, mode = mode, pack = pack, memo = memo)
             onProgress(Progress.Thinking(onDevice))
-            val r = c.ai.stream(AiUse.Assistant, prompt, inference) { partial ->
-                if (!ToolCalls.mightBeCall(partial)) onProgress(Progress.Text(AssistantPrompt.clean(partial)))
-            }
+            // On a phone whose on-device model serves the SDK's function calling, tool rounds use it; the CALL line
+            // in the reply is still understood, and any failure falls back to the app's own loop for this round.
+            val native = if (onDevice && !last && c.ai.functionCallingOnDevice.value == true) try {
+                c.ai.generateWithTools(AiUse.Assistant, prompt, Tool.declarations(Tool.available(online = false, mode)), inference)
+            } catch (e: AiException) { null } else null
+            val r = native?.first?.takeIf { native.second != null || it.text.isNotBlank() }
+                ?: c.ai.stream(AiUse.Assistant, prompt, inference) { partial ->
+                    if (!ToolCalls.mightBeCall(partial)) onProgress(Progress.Text(AssistantPrompt.clean(partial)))
+                }
             latency += r.latencyMs
-            val call = if (last) null else ToolCalls.parse(r.text)
+            val sdkCall = native?.second?.let { f -> Tool.byId(f.name)?.let { ToolCall(it, f.args) } }
+            val call = if (last) null else sdkCall ?: ToolCalls.parse(r.text)
             if (call == null) {
                 val words = if (ToolCalls.parse(r.text) != null) "I couldn't finish that. Try asking another way." else AssistantPrompt.clean(r.text)
                 return Answer(words, r.served, latency, cards, if (r.served == Served.CLOUD) AssistantPrompt.memo(r.text) else "")

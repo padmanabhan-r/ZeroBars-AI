@@ -64,10 +64,19 @@ object AnswerCheck {
     }
 }
 
+/** Ask's answer shape for the SDK's structured output: {"a": answer, "c": high|medium|low, "s": safety}. */
+val SCHEMA: com.google.firebase.ai.type.JsonSchema<kotlinx.serialization.json.JsonObject> by lazy {
+    com.google.firebase.ai.type.JsonSchema.obj(mapOf(
+        "a" to com.google.firebase.ai.type.JsonSchema.string(),
+        "c" to com.google.firebase.ai.type.JsonSchema.enumeration(listOf("high", "medium", "low")),
+        "s" to com.google.firebase.ai.type.JsonSchema.boolean(),
+    ))
+}
+
 /** Ask: one question at a time over the trip brief, on the phone first. */
 class AskEngine(private val ai: AiRouter) {
     suspend fun ask(question: String, prompt: String, online: Boolean): Answer {
-        val r = ai.generate(AiUse.Ask, prompt)
+        val r = ai.generateJson(AiUse.Ask, prompt, SCHEMA)
         AnswerCheck.parse(r.text)?.let { return AnswerCheck.finish(question, prompt, it, r.served, r.latencyMs) }
         // An on-device answer that did not fit (often cut off at the output cap) goes online once, when there is signal.
         if (r.served == Served.ON_DEVICE && online) {

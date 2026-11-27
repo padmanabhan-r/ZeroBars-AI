@@ -45,7 +45,7 @@ class EvalRunner(private val context: Context, private val c: AppContainer) {
             for ((path, mode) in listOf("device" to InferenceMode.ONLY_ON_DEVICE, "cloud" to InferenceMode.ONLY_IN_CLOUD)) {
                 progress("Ask ${i + 1}/${ask.size} · $path")
                 rows += try {
-                    val r = c.ai.generate(AiUse.Ask, prompt, mode = mode, countBudget = false)
+                    val r = c.ai.generateJson(AiUse.Ask, prompt, site.hammerlimbo.zerobars.core.ai.SCHEMA, mode = mode, countBudget = false)
                     val parsed = AnswerCheck.parse(r.text)
                     val a = parsed?.first.orEmpty()
                     val miss = buildList {
@@ -67,7 +67,7 @@ class EvalRunner(private val context: Context, private val c: AppContainer) {
             val expect = k["expect"]!!.jsonPrimitive.content
             progress("Triage ${i + 1}/${tri.size}")
             rows += try {
-                val r = c.ai.generate(AiUse.Triage, c.triageRouter.prompt(words))
+                val r = c.ai.generateJson(AiUse.Triage, c.triageRouter.prompt(words), c.triageRouter.schema)
                 val got = ModelJson.objectOrNull(r.text)?.get("id")?.jsonPrimitive?.contentOrNull
                 EvalRow(id, "triage", "device", got == expect, r.latencyMs, r.served.name, "got ${got ?: "unparsed"}, expected $expect")
             } catch (e: AiException) { EvalRow(id, "triage", "device", false, 0, "-", e.failure.name) }

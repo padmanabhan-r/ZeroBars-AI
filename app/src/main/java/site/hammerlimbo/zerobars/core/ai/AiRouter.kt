@@ -16,7 +16,9 @@ import com.google.firebase.ai.OnDeviceConfig
 import com.google.firebase.ai.OnDeviceModelOption
 import com.google.firebase.ai.OnDeviceModelStatus
 import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.FunctionDeclaration
 import com.google.firebase.ai.type.GenerativeBackend
+import com.google.firebase.ai.type.JsonSchema
 import com.google.firebase.ai.type.PublicPreviewAPI
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
@@ -27,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonObject
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -174,6 +177,7 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
             }
         }
         warmUp()
+        probeFunctionCalling()
     }
 
     /** Loads the model into memory ahead of the first question (cold start is several seconds). */
@@ -182,6 +186,118 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
     }
 
     suspend fun deviceModelName(): String? = try { statusModel?.onDeviceExtension?.getModelName() } catch (_: Exception) { null }
+
+    // ---------------------------------------------------------------- the SDK's newer on-device features
+
+    /** A tool call the model made through the SDK's own function calling. */
+    data class FunctionCall(val name: String, val args: JsonObject)
+
+    /**
+     * Whether this phone's on-device model serves function calling through Firebase AI Logic (new in
+     * firebase-ai-ondevice 16.0.0-beta08). null until tested; tested once, on the phone, by [probeFunctionCalling].
+     */
+    private val _fcOnDevice = MutableStateFlow<Boolean?>(null)
+    val functionCallingOnDevice: StateFlow<Boolean?> = _fcOnDevice
+
+    /** How often this session used the SDK's structured output and function calling (Developer details). */
+    private val _structured = MutableStateFlow(0)
+    val structuredCalls: StateFlow<Int> = _structured
+    private val _functionCalls = MutableStateFlow(0)
+    val functionCalls: StateFlow<Int> = _functionCalls
+
+    private fun toolModel(use: AiUse, mode: InferenceMode, decls: List<FunctionDeclaration>): GenerativeModel? {
+        if (!firebaseReady) return null
+        val key = "${use.key}|$mode|$preview|fc|" + decls.joinToString(",") { it.hashCode().toString() }
+        return models.getOrPut(key) {
+            Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
+                modelName = cloudModelName,
+                generationConfig = generationConfig { maxOutputTokens = use.cloudMax.coerceAtLeast(64) },
+                tools = listOf(com.google.firebase.ai.type.Tool.functionDeclarations(decls)),
+                onDeviceConfig = OnDeviceConfig(
+                    mode = mode,
+                    maxOutputTokens = use.deviceMax,
+                    modelOption = if (preview) OnDeviceModelOption.PREVIEW else OnDeviceModelOption.STABLE,
+                ),
+            )
+        }
+    }
+
+    /**
+     * Asks the on-device model once, with one harmless declared function, whether it answers with a real function
+     * call. The result decides whether the assistant uses the SDK's function calling on this phone. Never throws.
+     */
+    suspend fun probeFunctionCalling(): Boolean? {
+        _fcOnDevice.value?.let { return it }
+        if (refreshStatus() != DeviceStatus.AVAILABLE) return null
+        val decl = FunctionDeclaration("get_time", "Returns the current local time.", emptyMap())
+        val m = toolModel(AiUse.Assistant, InferenceMode.ONLY_ON_DEVICE, listOf(decl)) ?: return null
+        val ok = try {
+            lane.withLock {
+                withTimeoutOrNull(15_000) { m.generateContent("What time is it right now? Call the get_time function.") }
+            }?.functionCalls?.any { it.name == "get_time" } ?: false
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.i(TAG, "function-calling probe: ${e.javaClass.simpleName}: ${e.message}")
+            false
+        }
+        Log.i(TAG, "on-device function calling: $ok")
+        _fcOnDevice.value = ok
+        return ok
+    }
+
+    /**
+     * One on-device or cloud request with [decls] declared as SDK functions. Returns the text and, if the model chose
+     * a function, the call. Throws [AiException] like [generate].
+     */
+    suspend fun generateWithTools(use: AiUse, prompt: String, decls: List<FunctionDeclaration>, mode: InferenceMode): Pair<AiResult, FunctionCall?> {
+        val m = toolModel(use, mode, decls) ?: throw AiException(AiFailure.NO_FIREBASE)
+        val onDevice = mode != InferenceMode.ONLY_IN_CLOUD
+        val start = SystemClock.elapsedRealtime()
+        try {
+            val r = if (onDevice) lane.withLock { withBusyRetry { timed { m.generateContent(prompt) } } }
+            else withCloudRetry { timed { m.generateContent(prompt) } }
+            val served = if (r.inferenceSource == InferenceSource.ON_DEVICE || (r.inferenceSource == null && mode == InferenceMode.ONLY_ON_DEVICE)) Served.ON_DEVICE else Served.CLOUD
+            val ms = SystemClock.elapsedRealtime() - start
+            val call = r.functionCalls.firstOrNull()?.let { FunctionCall(it.name, JsonObject(it.args)) }
+            if (call != null) _functionCalls.value += 1
+            _log.value = _log.value + CallRecord(use, served, ms, null, System.currentTimeMillis())
+            Log.i(TAG, "${use.key} tools served=$served ${ms}ms call=${call?.name}")
+            return AiResult(runCatching { r.text }.getOrNull().orEmpty(), served, ms) to call
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            val f = if (e is AiException) e.failure else classify(e, mode)
+            throw record(use, f, e)
+        }
+    }
+
+    /**
+     * Structured output through the SDK's generateObject: the model fills [schema], and the object comes back as JSON
+     * text so the existing checks read it unchanged. If structured output fails (a model or path that does not
+     * support it), it asks once more as plain text with [generate].
+     */
+    suspend fun generateJson(use: AiUse, prompt: String, schema: JsonSchema<JsonObject>, mode: InferenceMode? = use.mode, countBudget: Boolean = true): AiResult {
+        val m = model(use, mode) ?: throw AiException(AiFailure.NO_FIREBASE)
+        val mayRunOnDevice = mode != null && mode != InferenceMode.ONLY_IN_CLOUD
+        if (!mayRunOnDevice && countBudget && !budget.tryTake()) throw record(use, AiFailure.QUOTA)
+        val start = SystemClock.elapsedRealtime()
+        return try {
+            val r = if (mayRunOnDevice) lane.withLock { withBusyRetry { timed { m.generateObject(schema, prompt) } } }
+            else withCloudRetry { timed { m.generateObject(schema, prompt) } }
+            val obj = r.getObject(0)
+            val served = if (r.response.inferenceSource == InferenceSource.ON_DEVICE) Served.ON_DEVICE else Served.CLOUD
+            if (served == Served.CLOUD && mayRunOnDevice && countBudget) budget.tryTake()
+            val ms = SystemClock.elapsedRealtime() - start
+            _structured.value += 1
+            _log.value = _log.value + CallRecord(use, served, ms, null, System.currentTimeMillis())
+            Log.i(TAG, "${use.key} structured served=$served ${ms}ms")
+            AiResult(obj.toString(), served, ms)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            if (e is AiException && e.failure == AiFailure.QUOTA) throw e
+            Log.i(TAG, "${use.key} structured output failed, asking as text: ${e.javaClass.simpleName}: ${e.message}")
+            generate(use, prompt, mode = mode, countBudget = mayRunOnDevice && countBudget)
+        }
+    }
 
     /**
      * Asks one single-turn question. [mode] overrides the use's default (the developer playground uses this).

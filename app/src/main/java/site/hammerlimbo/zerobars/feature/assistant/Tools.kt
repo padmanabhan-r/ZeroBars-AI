@@ -47,6 +47,26 @@ enum class Tool(val id: String, val usage: String, val label: String, val online
 
         fun available(online: Boolean, mode: ChatMode = ChatMode.Assistant) =
             entries.filter { it in mode.tools && (online || !it.online) && (it != Search || searchEnabled) }
+
+        /**
+         * The tools as SDK function declarations, built from each tool's own example call, so the two ways of calling
+         * a tool (the SDK's function calling and the app's CALL line) can never drift apart. Every argument is optional:
+         * the tool runner already copes with missing ones.
+         */
+        fun declarations(tools: List<Tool>): List<com.google.firebase.ai.type.FunctionDeclaration> = tools.map { t ->
+            val example = Regex("""\{.*\}""").find(t.usage.substringBefore(" - "))?.value
+            val args = example?.let { ModelJson.objectOrNull(it) } ?: JsonObject(emptyMap())
+            val params = args.mapValues { (_, v) ->
+                val S = com.google.firebase.ai.type.Schema
+                when {
+                    v is kotlinx.serialization.json.JsonArray -> S.array(S.string())
+                    v is kotlinx.serialization.json.JsonPrimitive && v.isString -> S.string()
+                    v is kotlinx.serialization.json.JsonPrimitive && v.booleanOrNull != null -> S.boolean()
+                    else -> S.double()
+                }
+            }
+            com.google.firebase.ai.type.FunctionDeclaration(t.id, t.usage.substringAfter(" - ", t.label), params, params.keys.toList())
+        }
     }
 }
 

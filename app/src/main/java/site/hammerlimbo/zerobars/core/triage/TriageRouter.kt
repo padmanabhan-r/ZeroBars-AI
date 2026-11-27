@@ -1,5 +1,7 @@
 package site.hammerlimbo.zerobars.core.triage
 
+import com.google.firebase.ai.type.JsonSchema
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import site.hammerlimbo.zerobars.core.ai.AiException
@@ -24,9 +26,17 @@ class TriageRouter(private val ai: AiRouter, private val tree: TriageTree) {
         append("WORDS\n").append(words.trim().take(300))
     }
 
+    /** The answer's shape, for the SDK's structured output: the id can only be one of the tree's situations. */
+    val schema: JsonSchema<JsonObject> by lazy {
+        JsonSchema.obj(mapOf(
+            "id" to JsonSchema.enumeration(tree.situations.map { it.id } + "unknown"),
+            "said" to JsonSchema.string(),
+        ))
+    }
+
     suspend fun route(words: String): Route? {
         try {
-            val r = ai.generate(AiUse.Triage, prompt(words))
+            val r = ai.generateJson(AiUse.Triage, prompt(words), schema)
             val o = ModelJson.objectOrNull(r.text)
             val id = o?.get("id")?.jsonPrimitive?.contentOrNull
             val s = id?.let(tree::situation)

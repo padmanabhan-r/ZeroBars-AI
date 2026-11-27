@@ -67,6 +67,16 @@ fun DeveloperScreen(container: AppContainer, online: Boolean, onBack: () -> Unit
             Fact("On-device model", statusWords(status, bytes))
             Fact("On-device model name", modelName ?: "not reported")
             Fact("Cloud model", ai.cloudModelName)
+            val fc by ai.functionCallingOnDevice.collectAsStateWithLifecycle()
+            val fcCalls by ai.functionCalls.collectAsStateWithLifecycle()
+            val structured by ai.structuredCalls.collectAsStateWithLifecycle()
+            LaunchedEffect(status) { if (fc == null) ai.probeFunctionCalling() }
+            Fact("On-device function calling (SDK)", when (fc) {
+                true -> "Served by this phone's model · used for the assistant's tools ($fcCalls calls this session)"
+                false -> "Not served by this phone's model · the app's own tool loop runs the tools"
+                null -> "Not tested yet (needs the on-device model)"
+            })
+            Fact("Structured output (SDK generateObject)", "Triage routing and Ask · $structured answers this session")
             val appCheck by site.hammerlimbo.zerobars.AppCheckStatus.state.collectAsStateWithLifecycle()
             Fact("App Check", appCheck)
             val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as site.hammerlimbo.zerobars.ZeroBarsApp
