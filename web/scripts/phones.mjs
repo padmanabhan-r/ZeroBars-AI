@@ -1,6 +1,6 @@
 // Pulls the devices Google lists for Gemini Nano (ML Kit GenAI, "Custom generation and agent device support") and
 // writes them into web/public/index.html between the phones markers, plus web/public/phones.json.
-// Run: node web/scripts/phones.mjs  (the daily GitHub Action runs it, then deploys Hosting if anything changed).
+// Run by hand now and then: node web/scripts/phones.mjs, then deploy Hosting. The list on the site is static between runs.
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -48,7 +48,7 @@ const nice = new Date(checked + "T00:00:00Z").toLocaleDateString("en-GB", { day:
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const rows = list.map((b) => `    <tr><th scope="row">${esc(b.brand)}</th><td>${esc(b.models.join(", "))}</td></tr>`).join("\n");
 const block = `<!-- phones:start (written by web/scripts/phones.mjs) -->
-<p><b>Answers with no signal need Gemini Nano on the phone.</b> These ${total} devices are on <a href="${SOURCE}#device-support">Google's list</a>, checked ${nice}; the list is pulled from Google every day and grows with updates.</p>
+<p><b>Answers with no signal need Gemini Nano on the phone.</b> These ${total} devices are on <a href="${SOURCE}#device-support">Google's list</a>, checked ${nice}. Google adds phones with updates: <a href="${SOURCE}#device-support">see the full, current list</a>.</p>
 <div class="phones"><table>
 ${rows}
 </table></div>
