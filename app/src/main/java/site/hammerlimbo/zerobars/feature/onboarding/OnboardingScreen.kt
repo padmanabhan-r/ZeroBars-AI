@@ -37,12 +37,12 @@ fun OnboardingScreen(container: AppContainer, onDone: () -> Unit) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Spacer(Modifier.size(28.dp))
             Row { BarsMark(Modifier.size(width = 30.dp, height = 26.dp), color = if (p.dark) p.mint else p.forest); Spacer(Modifier.width(10.dp)); Wordmark() }
-            Text("The AI that works at zero bars.", Modifier.padding(top = 20.dp).semantics { heading() }, style = MaterialTheme.typography.displaySmall, color = p.ink)
+            Text("The only AI you'll need when you have zero bars.", Modifier.padding(top = 20.dp).semantics { heading() }, style = MaterialTheme.typography.displaySmall, color = p.ink)
             Spacer(Modifier.size(20.dp))
             HeavyRule()
-            Point("1", "When something goes wrong out here", "Triage walks you through first aid one question at a time, and drafts an SOS text with your exact spot. Both work with no signal.")
-            Point("2", "It stays on this phone", "Triage, your location and your SOS drafts never leave the phone. A question goes online only when the phone can't answer it, and every answer says where it was made.")
-            Point("3", "Prepare while you have signal", "A trip pack saves the trail, an offline map, water, bail-out points and the weather before you go.")
+            Point("1", "Ask anything, with or without signal", "It answers online when you have signal and on this phone when you don't. Take a photo and ask what it is.")
+            Point("2", "Five modes, in the menu", "Trail, Flight, Disaster and Field work add their own tools: first aid and an SOS text, a landing queue, safety guides, your manuals.")
+            Point("3", "It stays on this phone", "Triage, your location and your SOS drafts never leave the phone, and every answer says where it was made.")
             Spacer(Modifier.size(8.dp))
             AiStatusLine(container.ai, inset = 0.dp)
             Hairline()

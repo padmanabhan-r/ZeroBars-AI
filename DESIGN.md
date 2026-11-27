@@ -1,6 +1,6 @@
 ---
 name: ZeroBars AI
-description: The AI that works at zero bars. Every screen is an issued mountain bulletin.
+description: The only AI you'll need when you have zero bars. Every screen is an issued mountain bulletin.
 colors:
   paper: "#FFFFFF"
   paper-band: "#F3F5F2"

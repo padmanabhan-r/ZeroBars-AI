@@ -1,6 +1,6 @@
 # Devlog: ZeroBars AI
 
-- **Project:** ZeroBars AI, the AI that works at zero bars
+- **Project:** ZeroBars AI, the only AI you'll need when you have zero bars
 - **Event:** #BuildHybridAI 2026 (Devpost, Google / Firebase)
 - **Team:** Padmanabhan (Representative), Sharmila
 - **Platforms:** Android (coming soon to iOS)

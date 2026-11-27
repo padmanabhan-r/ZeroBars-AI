@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.jpg" width="100%" alt="ZeroBars AI: AI that works with no signal. An assistant chat about cooking rice on a camp stove answered On this phone, and a first-aid triage result" />
+<img src="assets/banner.jpg" width="100%" alt="ZeroBars AI: the only AI you'll need when you have zero bars. Five modes: Assistant, Trail, Flight, Disaster, Field work. An assistant chat answered On this phone, and a first-aid triage result" />
 
 # ZeroBars AI
 
@@ -72,12 +72,12 @@ Built for **#BuildHybridAI 2026** (Google and Firebase) with Firebase AI Logic h
 
 ## Flight, Disaster and Field work
 
-| Flight | Disaster | A Ready.gov guide | "I'm safe" | Field work |
+| Flight | Disaster | A safety guide | "I'm safe" | Field work |
 |:--:|:--:|:--:|:--:|:--:|
-| <img src="assets/screens/10-flight-home.jpg" width="160" alt="Flight mode: a destination pack for London written online, and a landing queue with an email and a search waiting for signal" /> | <img src="assets/screens/11-disaster-home.jpg" width="160" alt="Disaster mode: Send an I'm safe text, and nine Ready.gov guides" /> | <img src="assets/screens/13-guide.jpg" width="160" alt="The Ready.gov earthquake guide, quoted word for word, with a Call 911 button" /> | <img src="assets/screens/14-status.jpg" width="160" alt="An I'm safe text with coordinates to five decimals, built on the phone" /> | <img src="assets/screens/12-field-home.jpg" width="160" alt="Field work mode: manuals on this phone, import a manual, get the sample" /> |
+| <img src="assets/screens/10-flight-home.jpg" width="160" alt="Flight mode: a destination pack for London written online, and a landing queue with an email and a search waiting for signal" /> | <img src="assets/screens/11-disaster-home.jpg" width="160" alt="Disaster mode: an I'm safe text and nine safety guides that hold anywhere" /> | <img src="assets/screens/13-guide.jpg" width="160" alt="The earthquake safety guide, quoted word for word, with a button to call the local emergency number" /> | <img src="assets/screens/14-status.jpg" width="160" alt="An I'm safe text with coordinates to five decimals, built on the phone" /> | <img src="assets/screens/12-field-home.jpg" width="160" alt="Field work mode: a new field work chat first, with your manuals below as an option" /> |
 
-- **Disaster guidance is never written by a model.** The steps are 197 sentences from nine Ready.gov pages (FEMA, public domain), checked word for word against the saved pages, like triage and the IFRC guidelines. In Disaster mode the assistant opens the right guide and only summarises it.
-- **Field work answers come from the manual.** The PDF is read on the phone (pdfbox-android), split into passages that never cross a page, and searched with BM25 in code; the model gets the best passages with their page numbers and must cite them. The sample is a U.S. Army technical manual, approved for public release.
+- **Disaster guidance is never written by a model.** The steps are 197 sentences from nine Ready.gov pages (FEMA, public domain), checked word for word against the saved pages, like triage and the IFRC guidelines. The steps hold anywhere; outside the US each guide says to call the local number where a step says 9-1-1. In Disaster mode the assistant opens the right guide and only summarises it.
+- **Field work is a chat first; manuals are optional.** With no manual it is a general guide for work far from signal, on a site, a farm or a boat, and it never guesses torque, ratings, part numbers or safety limits. Add a manual and it is read on the phone (pdfbox-android), split into passages that never cross a page, and searched with BM25 in code; the model gets the best passages with their page numbers and must cite them. The sample is a U.S. Army technical manual, approved for public release.
 
 ## How the two models work together
 
@@ -157,8 +157,8 @@ The test set lives in [`eval/cases.json`](eval/cases.json); it was written befor
 | Part | Built with | What it does |
 |---|---|---|
 | Model routing | Firebase AI Logic `firebase-ai` 18.2.0 and `firebase-ai-ondevice` 16.0.0-beta08 | One `GenerativeModel` per use; a single on-device lane behind a mutex, 20 s timeout, BUSY backoff; 40 cloud answers per install per day. [`AiRouter.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/ai/AiRouter.kt) |
-| On-device model | Gemini Nano through Android AICore (STABLE, PREVIEW switchable) | Ask, triage routing, the SOS rewording, photo check |
-| Cloud model | `gemini-3.5-flash-lite` (free tier) | Trip brief, Ask fallback, re-checks |
+| On-device model | Gemini Nano through Android AICore (STABLE, PREVIEW switchable) | Chat in every mode with no signal, photos, trail Ask, triage routing, the SOS rewording |
+| Cloud model | `gemini-3.5-flash-lite` (free tier) | Chat and photos with signal, trip briefs, destination packs, manual page maps, re-checks, the landing queue |
 | App integrity | Firebase App Check: Play Integrity in release, debug provider in debug | Every cloud call carries a token. [`ZeroBarsApp.kt`](app/src/main/java/site/hammerlimbo/zerobars/ZeroBarsApp.kt) |
 | Triage | A fixed tree built from the IFRC Guidelines 2025 by [`tools/triage/build_tree.py`](tools/triage/build_tree.py) | 7 situations, 42 nodes; the build fails if any step is not verbatim. [`TriageTree.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/triage/TriageTree.kt) |
 | Answer checks | Code | Every number in an answer must be in the prompt; wild food and injuries are always safety questions; promises of help are dropped. [`AskEngine.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/ai/AskEngine.kt) |
@@ -195,9 +195,8 @@ For the cloud half, create a Firebase project, enable **Firebase AI Logic** with
 
 ## Status and limits
 
-- Assistant mode works with no network on a phone with Gemini Nano: chat, memory and the offline tools. On-device answers are capped at 256 tokens, so they are short.
-- The offline loop (map, Ask, triage, SOS, the log) works with no network; the cloud half (planning, re-checks, Ask fallback) needs App Check to accept the build.
-- Gemini Nano answers are short by design: the on-device output cap is 256 tokens, so answers ask for compact JSON and an answer that does not parse is asked online once when there is signal.
+- Every mode's chat, memory and offline tools work with no network on a phone with Gemini Nano, as do the map, Ask, triage, SOS, the safety guides and saved manuals. The cloud half (planning, packs, re-checks) needs App Check to accept the build.
+- Gemini Nano answers are short by design: the on-device output cap is 256 tokens, so structured answers ask for compact JSON, and one that does not parse is asked online once when there is signal.
 - The map is drawn from a 32 × 32 elevation grid per area, so contours are smooth rather than detailed.
 - English only, as the on-device model is validated for English.
 
@@ -212,7 +211,7 @@ For the cloud half, create a Firebase project, enable **Firebase AI Logic** with
 | Path | What it is |
 |---|---|
 | `app/src/main/java/site/hammerlimbo/zerobars/core/` | AI routing, triage, SOS, re-check, geo, trip packs, planning |
-| `app/src/main/java/site/hammerlimbo/zerobars/feature/` | Home and the menu, the chat modes (`assistant/`: Assistant, Flight, Disaster, Field work), Trail mode (`trail/`), Ready.gov guides (`disaster/`), manuals (`field/`), onboarding, developer details |
+| `app/src/main/java/site/hammerlimbo/zerobars/feature/` | Home and the menu, the chat modes (`assistant/`: Assistant, Flight, Disaster, Field work), Trail mode (`trail/`), safety guides (`disaster/`), manuals (`field/`), onboarding, developer details |
 | `app/src/main/assets/` | The demo trip pack (Mount Seymour Trail) and the triage tree |
 | `app/src/test/` | Unit tests, screen renders, store screenshots |
 | `eval/cases.json` | The measured test set |

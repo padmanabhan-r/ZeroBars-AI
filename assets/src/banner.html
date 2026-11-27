@@ -5,18 +5,18 @@
 * { margin: 0; box-sizing: border-box; }
 html, body { width: 2000px; height: 800px; overflow: hidden; background: #fff; font-family: "Atkinson Next"; color: #0F1A14; }
 .wrap { display: grid; grid-template-columns: 1040px 1fr; height: 800px; border-bottom: 16px solid #1B4332; }
-.left { padding: 96px 0 0 110px; }
+.left { padding: 110px 0 0 110px; }
 .mark { display: flex; align-items: center; gap: 20px; }
 .mark b { font-size: 50px; font-weight: 800; letter-spacing: -0.02em; }
 .mark b em { font-style: normal; color: #2D6A4F; }
-h1 { font-size: 100px; line-height: 1.0; letter-spacing: -0.035em; font-weight: 800; margin-top: 52px; }
+h1 { font-size: 76px; line-height: 1.04; letter-spacing: -0.035em; font-weight: 800; margin-top: 56px; }
 p { font-size: 34px; line-height: 1.35; color: #46524B; margin-top: 26px; max-width: 840px; }
 .chips { display: flex; gap: 14px; margin-top: 34px; }
 .chip { font-size: 26px; font-weight: 700; padding: 12px 22px; border: 3px solid #0F1A14; border-radius: 12px; }
 .chip.g { background: #E3F1E8; border-color: #2D6A4F; color: #1B4332; }
-.modes { display: flex; flex-direction: column; gap: 14px; margin-top: 34px; }
-.mode { font-size: 29px; line-height: 1.25; color: #0F1A14; display: flex; gap: 16px; align-items: baseline; }
-.mode b { flex: none; width: 196px; font-weight: 800; color: #1B4332; }
+.modes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; max-width: 880px; }
+.mode { font-size: 27px; font-weight: 800; padding: 10px 20px; border: 3px solid #0F1A14; border-radius: 12px; }
+.mode.g { background: #E3F1E8; border-color: #2D6A4F; color: #1B4332; }
 .right { position: relative; }
 .phone { position: absolute; width: 380px; border-radius: 34px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,26,20,.18), 0 30px 60px -18px rgba(15,26,20,.45); outline: 2px solid rgba(15,26,20,.15); }
 .phone img { display: block; width: 100%; }
@@ -26,11 +26,10 @@ p { font-size: 34px; line-height: 1.35; color: #46524B; margin-top: 26px; max-wi
 <body><div class="wrap">
   <div class="left">
     <div class="mark"><svg width="64" height="56" viewBox="0 0 30 26"><g fill="none" stroke="#1B4332" stroke-width="2.2"><rect x="1.5" y="17" width="5" height="7.5" rx="1"/><rect x="9" y="12" width="5" height="12.5" rx="1"/><rect x="16.5" y="7" width="5" height="17.5" rx="1"/><rect x="24" y="1.5" width="4.5" height="23" rx="1"/></g></svg><b>ZeroBars <em>AI</em></b></div>
-    <h1>AI that works<br>with no signal.</h1>
-    <p>Gemini runs on your phone, so ZeroBars AI answers at zero bars, and goes online when you're back in range.</p>
+    <h1>The only AI you'll need<br>when you have zero bars.</h1>
+    <p>Gemini on your phone answers with no signal. Gemini in the cloud takes over when you're back in range.</p>
     <div class="modes">
-      <div class="mode"><b>Assistant</b><span>Chat with memory: cooking, sums, timers, sunset.</span></div>
-      <div class="mode"><b>Trail</b><span>First aid step by step, an SOS text, an offline map.</span></div>
+      <span class="mode g">Assistant</span><span class="mode">Trail</span><span class="mode">Flight</span><span class="mode">Disaster</span><span class="mode">Field work</span>
     </div>
   </div>
   <div class="right">
