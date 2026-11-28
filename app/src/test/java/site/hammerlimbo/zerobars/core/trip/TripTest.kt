@@ -49,5 +49,11 @@ class TripTest {
         assertTrue(!TrailFacts.compute(t, LatLon(49.36751, -122.94921), null).offRoute)
         // 400 m west of Brockton Point is off the trail.
         assertTrue(TrailFacts.compute(t, LatLon(49.38100, -122.94800), null).offRoute)
+        // On the trail, or a few km away in the car park: on the trip. From Chennai: not on it yet (28 Nov, 11R test).
+        assertEquals(null, TrailFacts.awayM(t, LatLon(49.38138, -122.94211)))
+        assertEquals(null, TrailFacts.awayM(t, LatLon(49.33, -122.95)))
+        val fromChennai = TrailFacts.awayM(t, LatLon(12.93734, 80.25339)) ?: error("Chennai counted as on the trail")
+        assertTrue(fromChennai > 12_000_000)
+        assertTrue(TrailFacts.awayLine(t, fromChennai).startsWith("The person is not on the trail yet"))
     }
 }

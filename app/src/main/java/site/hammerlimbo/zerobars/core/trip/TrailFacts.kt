@@ -28,6 +28,17 @@ data class TrailFacts(
         /** A walking pace for the way back, with a safety margin before sunset. Stated as an estimate. */
         const val PACE_KMH = 3.0
         const val MARGIN_MIN = 15L
+        /** Further than this from the trailhead, the person is not on the trip yet (planning from home, say). */
+        const val AWAY_M = 20_000.0
+
+        /** How far the person is from the trailhead when they are not on the trip yet; null when on or near it. */
+        fun awayM(trip: SavedTrip, at: LatLon): Double? =
+            Geo.metres(at, LatLon(trip.pack.trailhead.lat, trip.pack.trailhead.lon)).takeIf { it > AWAY_M }
+
+        /** "Not on the trip yet" line for prompts, so a model never treats the drive there as trail to walk. */
+        fun awayLine(trip: SavedTrip, awayM: Double): String =
+            "The person is not on the trail yet: ${site.hammerlimbo.zerobars.core.geo.Measure.dist(awayM)} from the trailhead of ${trip.pack.name}, " +
+                "so there is no walked distance or turn-back time yet; answer for when they start the walk."
 
         fun compute(trip: SavedTrip, at: LatLon, sunset: Instant?): TrailFacts {
             val snap = Geo.snap(at, trip.trail)

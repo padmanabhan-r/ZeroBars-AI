@@ -69,7 +69,7 @@ object AssistantPrompt {
         val tail = buildString {
             if (toolResults.isNotEmpty()) {
                 append("\n\nTOOL RESULTS (exact, from the phone):\n").append(toolResults.joinToString("\n"))
-                append(if (finalRound) "\nNow answer the user in words. Do not call another tool." else "\nUse these to answer, or call one more tool if you must.")
+                append(if (finalRound) "\nNow answer the user in words, saying plainly what was just done (e.g. \"Timer set: 12 minutes for the rice.\"). Do not call another tool." else "\nUse these to answer, or call one more tool if you must.")
             }
             append("\n\nUser: ").append(userText.take(MESSAGE_MAX)).append("\nAssistant:")
         }

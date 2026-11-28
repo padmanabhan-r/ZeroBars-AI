@@ -115,7 +115,7 @@ class ToolRunner(private val context: Context, private val c: AppContainer, priv
                     val zone = trip.zone()
                     val sunset = Sun.sunset(trip.pack.trailhead.lat, trip.pack.trailhead.lon, LocalDate.now(zone))
                     val fix = c.location.recent()
-                    val live = fix?.let { TrailFacts.compute(trip, it.at, sunset).contextLines(zone, trip.pack.summit?.name) }
+                    val live = fix?.let { f -> TrailFacts.awayM(trip, f.at)?.let { TrailFacts.awayLine(trip, it) } ?: TrailFacts.compute(trip, f.at, sunset).contextLines(zone, trip.pack.summit?.name) }
                         ?: "No GPS fix yet, so distances from here are unknown."
                     val p = trip.pack
                     val s = "${p.name}, ${p.region}: ${site.hammerlimbo.zerobars.core.geo.Measure.dist(p.distanceKm * 1000)}, ${site.hammerlimbo.zerobars.core.geo.Measure.height(p.elevationGainM)} climb, about ${p.estHours} h. " +

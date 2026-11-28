@@ -97,14 +97,14 @@ fun PlanTripScreen(container: AppContainer, online: Boolean, onBack: () -> Unit,
 
     fun search() {
         if (query.isBlank() || busy != null) return
-        busy = "Searching…"; error = null; area = null
+        busy = "Searching…"; error = null; area = null; here = null
         scope.launch {
             try { results = container.planner.search(query.trim()); if (results.isEmpty()) error = "Nothing found. Try the trail's or park's name." }
             catch (e: Exception) { error = e.message ?: "Couldn't search. Check your signal." } finally { busy = null }
         }
     }
     fun open(a: Area) {
-        busy = "Finding trails near ${a.name}…"; error = null
+        busy = "Finding trails near ${a.name}…"; error = null; here = null
         scope.launch {
             try { area = container.planner.loadArea(a); if (area!!.trails.isEmpty()) error = "No named trails mapped near ${a.name}." }
             catch (e: Exception) { error = e.message ?: "Couldn't load trails. Try again." } finally { busy = null }

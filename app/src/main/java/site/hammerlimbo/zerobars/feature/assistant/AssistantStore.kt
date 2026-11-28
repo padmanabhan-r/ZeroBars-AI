@@ -55,7 +55,7 @@ data class MemoryItem(val id: String = UUID.randomUUID().toString(), val text: S
 @Serializable
 data class LandingTask(
     val id: String = UUID.randomUUID().toString(),
-    val kind: String, // email | message | search | reminder
+    val kind: String, // email | message | search | reminder | question (asked with no signal and no on-device model)
     val to: String = "",
     val text: String,
     val createdMillis: Long = System.currentTimeMillis(),

@@ -138,7 +138,12 @@ fun RouteBand(route: Route) {
     val (icon, words, bg) = when (route) {
         Route.Cloud -> Triple(R.drawable.ic_cloud, "Online now: answers come from Gemini in the cloud.", p.paper2)
         Route.Device -> Triple(R.drawable.ic_smartphone, "No signal needed: answers are made on this phone.", p.greenTint)
-        is Route.Unavailable -> Triple(R.drawable.ic_signal_cellular_off, route.words, p.modTint)
+        // Before anything is sent, so not the "your message is kept" wording used after a message.
+        is Route.Unavailable -> Triple(
+            R.drawable.ic_signal_cellular_off,
+            if (route.words == Routing.OFFLINE_NO_DEVICE) "No signal, and this phone has no on-device AI: chat answers come once there is signal." else route.words,
+            p.modTint,
+        )
     }
     Row(Modifier.fillMaxWidth().background(bg, RoundedCornerShape(10.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Sym(icon, size = 20.dp, tint = p.ink)

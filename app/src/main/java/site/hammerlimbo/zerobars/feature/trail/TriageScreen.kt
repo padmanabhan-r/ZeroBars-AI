@@ -232,7 +232,7 @@ internal fun TriageResult(
 ) {
     val p = LocalZb.current
     val active = container.activeTrip.value
-    val zone = active?.zone() ?: ZoneId.systemDefault()
+    val zone = ZoneId.systemDefault() // the phone's own clock, wherever the trip is
     val decidedAt = remember(node.id) { Instant.now() }
     // Hand what was found to the SOS draft, and log the session (on this phone only; never re-checked online).
     LaunchedEffect(node.id) {

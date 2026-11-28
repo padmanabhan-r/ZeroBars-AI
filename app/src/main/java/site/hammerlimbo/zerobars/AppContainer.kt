@@ -28,9 +28,15 @@ class AppContainer(private val context: Context) {
     val trips = TripStore(context)
     val location = LocationSource(context)
 
-    /** The trip in use: the one picked last, else the first saved. */
+    /**
+     * The trip in use: the one picked last, else the first trip the person saved. The bundled sample trail is used only
+     * once someone opens it, so a fresh install never names a trail the person isn't on (in an SOS text, for one).
+     */
     val activeTrip: kotlinx.coroutines.flow.StateFlow<site.hammerlimbo.zerobars.core.trip.SavedTrip?> =
-        kotlinx.coroutines.flow.combine(trips.trips, prefs.activeTrip) { list, id -> list.firstOrNull { it.pack.tripId == id } ?: list.firstOrNull() }
+        kotlinx.coroutines.flow.combine(trips.trips, prefs.activeTrip) { list, id ->
+            list.firstOrNull { it.pack.tripId == id }
+                ?: list.firstOrNull { it.pack.tripId !in site.hammerlimbo.zerobars.feature.trail.SAMPLE_TRIPS }
+        }
             .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, null)
     val planner by lazy { site.hammerlimbo.zerobars.core.plan.Planner(ai, trips.packsDir) }
     val journal = Journal(context)

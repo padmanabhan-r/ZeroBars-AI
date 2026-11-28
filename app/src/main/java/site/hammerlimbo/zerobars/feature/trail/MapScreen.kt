@@ -99,9 +99,11 @@ fun MapScreen(container: AppContainer, online: Boolean, openSos: () -> Unit) {
 
     val zone = trip.zone()
     val sunset = remember(trip) { Sun.sunset(trip.pack.trailhead.lat, trip.pack.trailhead.lon, LocalDate.now(zone)) }
-    val facts = fix?.let { TrailFacts.compute(trip, it.at, sunset) }
-    // Centre on the hiker the first time a fix arrives.
-    LaunchedEffect(fix != null) { if (fix != null && !followed) { view.centreOn(fix!!.at); followed = true } }
+    // Far from the trail (planning at home, say): keep the trail in view and show how far away it is, not trail progress.
+    val awayM = fix?.let { f -> TrailFacts.awayM(trip, f.at) }
+    val facts = fix?.takeIf { awayM == null }?.let { TrailFacts.compute(trip, it.at, sunset) }
+    // Centre on the hiker the first time a fix arrives on or near the trail.
+    LaunchedEffect(fix != null, awayM == null) { if (fix != null && awayM == null && !followed) { view.centreOn(fix!!.at); followed = true } }
 
     // Off route: more than 50 m from the line for more than 20 s gives a banner and one buzz.
     var offSince by remember { mutableLongStateOf(0L) }
@@ -110,7 +112,7 @@ fun MapScreen(container: AppContainer, online: Boolean, openSos: () -> Unit) {
         if (facts?.offRoute == true) {
             if (offSince == 0L) offSince = System.currentTimeMillis()
             delay(20_000)
-            if (container.location.fix.value?.let { TrailFacts.compute(trip, it.at, sunset).offRoute } == true && !offBanner) {
+            if (container.location.fix.value?.let { TrailFacts.awayM(trip, it.at) == null && TrailFacts.compute(trip, it.at, sunset).offRoute } == true && !offBanner) {
                 offBanner = true
                 runCatching {
                     ctx.getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 180, 120, 180), -1))
@@ -186,7 +188,7 @@ fun MapScreen(container: AppContainer, online: Boolean, openSos: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Sheet(trip, facts, fix != null, container)
+            Sheet(trip, facts, fix != null, container, awayM)
         }
     }
 }
@@ -222,7 +224,7 @@ private fun ScaleBar(mpp: Float) {
 }
 
 @Composable
-private fun Sheet(trip: site.hammerlimbo.zerobars.core.trip.SavedTrip, facts: TrailFacts?, hasFix: Boolean, container: AppContainer) {
+private fun Sheet(trip: site.hammerlimbo.zerobars.core.trip.SavedTrip, facts: TrailFacts?, hasFix: Boolean, container: AppContainer, awayM: Double? = null) {
     val p = LocalZb.current
     Column(
         Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
@@ -232,7 +234,11 @@ private fun Sheet(trip: site.hammerlimbo.zerobars.core.trip.SavedTrip, facts: Tr
         Spacer(Modifier.height(10.dp))
         if (facts == null) {
             Text(
-                if (hasFix) "Finding where you are on the trail…" else "Turn on location to see where you are on the trail. GPS works with no signal.",
+                when {
+                    awayM != null -> "You're ${site.hammerlimbo.zerobars.core.geo.Measure.dist(awayM)} from the trailhead. This map, triage and SOS work with no signal once you're there."
+                    hasFix -> "Finding where you are on the trail…"
+                    else -> "Turn on location to see where you are on the trail. GPS works with no signal."
+                },
                 style = MaterialTheme.typography.bodyMedium, color = p.ink2,
             )
             if (!container.location.granted()) { Spacer(Modifier.height(10.dp)); LocationPermissionButton(container.location) }

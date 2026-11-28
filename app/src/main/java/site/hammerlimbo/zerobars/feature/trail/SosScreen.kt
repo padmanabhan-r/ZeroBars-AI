@@ -94,14 +94,17 @@ fun SosScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, dial
 
     DisposableEffect(Unit) { container.location.start(); onDispose { container.location.stop() } }
 
-    val zone = trip?.zone() ?: java.time.ZoneId.systemDefault()
-    val time = DateTimeFormatter.ofPattern("HH:mm", Locale.UK).format((fix?.atMillis?.let(Instant::ofEpochMilli) ?: Instant.now()).atZone(zone))
+    // The phone's own clock: the person reading the text is near the sender, not near wherever the trip was planned.
+    val time = DateTimeFormatter.ofPattern("HH:mm", Locale.UK).format((fix?.atMillis?.let(Instant::ofEpochMilli) ?: Instant.now()).atZone(java.time.ZoneId.systemDefault()))
+    // Name the trail only when the GPS fix is near it (or there is no fix yet), never a trail the person is far from.
+    val here = fix
+    val nearTrip = trip?.takeIf { t -> here == null || Geo.metres(here.at, LatLon(t.pack.trailhead.lat, t.pack.trailhead.lon)) < 50_000 }
     val place = fix?.let { f ->
-        val named = trip?.let { t -> t.pois.map { it.name to it.at } + t.pack.bailoutPoints.map { it.name to LatLon(it.lat, it.lon) } }.orEmpty()
+        val named = nearTrip?.let { t -> t.pois.map { it.name to it.at } + t.pack.bailoutPoints.map { it.name to LatLon(it.lat, it.lon) } }.orEmpty()
         named.map { it.first to Geo.metres(f.at, it.second) }.filter { it.second < 400 }.minByOrNull { it.second }?.first
     }
     val facts = SosFacts(
-        lat = fix?.at?.lat, lon = fix?.at?.lon, time = time, trail = trip?.pack?.name, place = place,
+        lat = fix?.at?.lat, lon = fix?.at?.lon, time = time, trail = nearTrip?.pack?.name, place = place,
         what = handoff?.what, conditions = CONDITIONS.filter { it in conds && it != "Awake" }.map { it.lowercase(Locale.UK) } +
             (if ("Awake" in conds) listOf("awake") else emptyList()),
         people = people, hurt = 1,

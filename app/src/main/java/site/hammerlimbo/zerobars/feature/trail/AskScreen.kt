@@ -89,9 +89,11 @@ fun askPrompt(container: AppContainer, trip: SavedTrip, history: List<Entry>, qu
     val now = Instant.now()
     val sunset = Sun.sunset(trip.pack.trailhead.lat, trip.pack.trailhead.lon, LocalDate.now(zone))
     val fix = container.location.recent()
-    val facts = fix?.let { TrailFacts.compute(trip, it.at, sunset) }
+    val away = fix?.let { TrailFacts.awayM(trip, it.at) }
+    val facts = fix?.takeIf { away == null }?.let { TrailFacts.compute(trip, it.at, sunset) }
     val position = when {
         fix == null -> "unknown (no GPS fix yet)"
+        away != null -> TrailFacts.awayLine(trip, away)
         else -> "GPS fix ±${fix.accuracyM.toInt()} m"
     }
     val summary = history.takeLast(3).joinToString(" ") { "Q: ${it.question} A: ${it.answer}" }

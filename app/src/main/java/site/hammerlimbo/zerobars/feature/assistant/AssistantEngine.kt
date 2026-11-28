@@ -63,6 +63,16 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
         }
         val choice = c.prefs.assistantModel.value
         var route = route(choice)
+        // Mid-flight with no signal and no on-device model: the question waits in the landing queue and is answered
+        // online after landing, instead of asking the person to send it again.
+        if (route is Route.Unavailable && mode == ChatMode.Flight && route.words == Routing.OFFLINE_NO_DEVICE) {
+            queue(LandingTask(kind = "question", text = text.take(2_000)))
+            store.append(chatId, ChatMessage(
+                role = "assistant", text = "No signal, so this waits in your landing queue. It's answered online as soon as there is signal.",
+                tools = listOf(ToolUse(Tool.QueueTask.id, "Queued for landing", link = "landing")),
+            ))
+            return
+        }
         if (route is Route.Unavailable) throw Unanswerable(route.words)
         if (route == Route.Cloud && !budget.tryTake()) {
             route = if (choice == ModelChoice.Auto && c.ai.status.value == DeviceStatus.AVAILABLE) Route.Device else throw Unanswerable(Routing.QUOTA)
@@ -280,7 +290,7 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
         val waiting = store.tasks.value.filter { it.state == "waiting" }
         if (waiting.isEmpty()) return true
         for (t in waiting) {
-            if (t.kind == "search") {
+            if (t.kind == "search" || t.kind == "question") {
                 if (!budget.tryTake()) return false
                 try {
                     val a = answer(emptyList(), t.text, onDevice = false, mode = ChatMode.Flight)
