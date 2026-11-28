@@ -61,11 +61,19 @@ class TriageRouter(private val ai: AiRouter, private val tree: TriageTree) {
 
 /** The fallback router: plain keyword overlap, deterministic and testable. */
 object KeywordMatcher {
+    /**
+     * The situation whose keywords appear most often. A keyword matches at the start of a word ("dehydrat" finds
+     * "dehydrated"); one of four letters or fewer must be the whole word, so "head" never matches "headache", "arm"
+     * never matches "warm" and "hot" never matches "photo".
+     */
     fun match(tree: TriageTree, words: String): Situation? {
         val w = words.lowercase()
         return tree.situations
-            .map { s -> s to s.keywords.count { k -> w.contains(k.lowercase()) } }
+            .map { s -> s to s.keywords.count { k -> hits(w, k.lowercase()) } }
             .filter { it.second > 0 }
             .maxByOrNull { it.second }?.first
     }
+
+    private fun hits(text: String, k: String): Boolean =
+        Regex("\\b" + Regex.escape(k) + if (k.length <= 4) "\\b" else "").containsMatchIn(text)
 }

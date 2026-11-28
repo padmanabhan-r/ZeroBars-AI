@@ -199,7 +199,33 @@ fun AskScreen(container: AppContainer, online: Boolean, openTriage: () -> Unit =
     }
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        ZbTopBar("Ask", online, subtitle = trip?.let { "About ${it.pack.name}" })
+        var confirmClear by remember { mutableStateOf(false) }
+        ZbTopBar("Ask", online, subtitle = trip?.let { "About ${it.pack.name}" }, trailing = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (entries.isNotEmpty() && pending == null) {
+                    Surface(
+                        onClick = { confirmClear = true }, shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color.Transparent,
+                        modifier = Modifier.size(48.dp).semantics { contentDescription = "Clear questions" },
+                    ) { Box(contentAlignment = Alignment.Center) { Sym(R.drawable.ic_delete, size = 22.dp, tint = LocalZb.current.ink2) } }
+                }
+                site.hammerlimbo.zerobars.core.design.SignalChip(online)
+            }
+        })
+        if (confirmClear) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { confirmClear = false },
+                title = { Text("Clear these questions?") },
+                text = { Text("Every question and answer about ${trip?.pack?.name ?: "this trail"} is removed from this phone. Triage and SOS history stay.") },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = {
+                        val id = trip?.pack?.tripId
+                        scope.launch { container.journal.removeAll { it.kind == "ask" && it.tripId == id } }
+                        confirmClear = false
+                    }) { Text("Clear") }
+                },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmClear = false }) { Text("Keep") } },
+            )
+        }
         Hairline()
         if (trip == null) {
             EmptyState("Ask about your trail", "Answers come from your trip pack, on this phone. Save a trip pack first.")

@@ -12,6 +12,7 @@ object AskPrompt {
 Rules:
 - At most 3 short sentences, plain words.
 - Use only numbers, places and times that appear in the TRIP BRIEF or CONTEXT. If the answer is not there, say so in one sentence and name what is missing (for example: no forecast was saved for this trail), then give any general advice that needs no numbers.
+- If the question is about the dark, daylight, time left or turning back, give the sunset time and any turn-back time from CONTEXT.
 - Never say a plant, mushroom or berry is safe to eat.
 - Never discourage calling emergency services. For any injury, end with when to get help.
 - Never promise that help is coming.

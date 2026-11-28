@@ -103,6 +103,26 @@ class TriageTreeTest {
         assertEquals("my words", TriageRouter.cleanRestatement("You should apply ice now", "my words"))
     }
 
+    /**
+     * The keyword fallback (phones with no on-device model) sent three test-set openings to the wrong first question on
+     * the Galaxy S25 run of 28 Nov 2026; they are fixed here, with new phrasings of the same collisions.
+     */
+    @Test fun keywordFallbackAvoidsWordCollisions() {
+        fun id(w: String) = KeywordMatcher.match(tree, w)?.id
+        // The three misses: "headache" is not a head injury, a nosebleed after a fall is, and a creek fall is cold.
+        assertEquals("heat", id("too much sun, she feels sick and has a headache"))
+        assertEquals("head-injury", id("tripped, face first into the ground, nose bleeding and dazed"))
+        assertEquals("hypothermia", id("fell in the creek, it's getting dark and we're so cold"))
+        // New phrasings, not in the test set.
+        assertEquals("heat", id("he has a bad headache after hours in the sun"))
+        assertEquals("hypothermia", id("slipped into the river and can't stop shaking, so cold"))
+        assertEquals("head-injury", id("she fell and hit her face on a rock, now confused"))
+        // Short keywords match whole words only: "warm" is not "arm", "photo" is not "hot".
+        assertEquals(null, id("we are warm and took a photo"))
+        // Prefixes still match: "dehydrated" finds "dehydrat".
+        assertEquals("heat", id("I think he's dehydrated"))
+    }
+
     @Test fun sourceIsNamed() {
         assertTrue(tree.source.short.startsWith("IFRC International First Aid"))
     }

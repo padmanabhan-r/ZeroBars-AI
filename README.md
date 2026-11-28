@@ -171,7 +171,7 @@ flowchart LR
 | Run | Phone | Result |
 |---|---|---|
 | Measured test set: 20 trail questions, on the phone and online (28 Nov 2026) | Galaxy S25, Gemini Nano 4 (`nano-v4-fast`) | On the phone: **19/20** passed, median **1.2 s** (90th percentile 1.5 s). Online: **20/20**, median 1.6 s. The miss: asked whether the summit trail suits the dark, the phone described the steep drops and fog but not sunset or a turn-back time. |
-| Measured test set: 20 triage openings (28 Nov 2026) | Galaxy S25 | Routed on the phone: **20/20**, median **0.9 s**. The keyword fallback, used on phones with no on-device model: 17/20 (too much sun, a fall onto the face, and a cold creek fall were sent to the wrong first question). |
+| Measured test set: 20 triage openings (28 Nov 2026) | Galaxy S25 | Routed on the phone: **20/20**, median **0.9 s**. The keyword fallback, used on phones with no on-device model: 17/20 (too much sun, a fall onto the face, and a cold creek fall were sent to the wrong first question). Those three were then fixed in 0.5.2 and are now unit tests with new phrasings, so the fallback's score on this set is no longer held out. |
 | SDK function calling on the phone, airplane mode | Galaxy S25 | Served by Gemini Nano 4: `set_timer` chosen in 0.7 s, `queue_task` in 1.6 s. |
 | Back in range | Galaxy S25 | A safety question answered on the phone in airplane mode; the "Updated answer for…" notification arrived about 4 s after signal returned, and opens both answers side by side. |
 | Every mode with no on-device model | OnePlus 11R | Online answers and tools (timer, live weather, manual pages cited), a trip pack for a new trail in under a minute, a flight destination pack, a sea forecast; in airplane mode, triage and SOS by the keyword matcher and template. |
@@ -239,7 +239,7 @@ debug secret: [SETUP.md, section C](SETUP.md#c-build-with-your-own-firebase-proj
 
 ## Next steps
 
-- **A stronger keyword fallback** for phones with no on-device model: the three triage openings it sent to the wrong first question (too much sun, a fall onto the face, a cold creek fall) become test cases it must pass.
+- **A held-out second test set** for the keyword fallback, written fresh, since its three misses here were used to fix it.
 - **More phones measured**: the test set on other Gemini Nano phones, each run's results published in `eval/results/`.
 - **Field work, deeper**: search across manuals with diagrams, and more sample manuals.
 - **iOS**, with Apple's Foundation Models running on the phone through Firebase AI Logic.

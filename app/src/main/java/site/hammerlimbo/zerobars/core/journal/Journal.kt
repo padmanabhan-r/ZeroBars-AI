@@ -46,6 +46,9 @@ class Journal(context: Context) {
 
     suspend fun update(id: String, change: (Entry) -> Entry) = save(_entries.value.map { if (it.id == id) change(it) else it })
 
+    /** Removes every entry [drop] matches (clearing Ask's questions for one trip). */
+    suspend fun removeAll(drop: (Entry) -> Boolean) = save(_entries.value.filterNot(drop))
+
     private suspend fun save(list: List<Entry>) = withContext(Dispatchers.IO) {
         _entries.value = list
         val tmp = File(file.parentFile, "journal.json.tmp")

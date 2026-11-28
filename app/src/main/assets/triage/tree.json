@@ -54,7 +54,11 @@
     "heatstroke",
     "dehydrat",
     "cramp",
-    "dizzy in the sun"
+    "dizzy in the sun",
+    "sun",
+    "too much sun",
+    "sunburn",
+    "heat exhaustion"
    ],
    "start": "heat-q0"
   },
@@ -70,7 +74,13 @@
     "concussion",
     "fell",
     "fall",
-    "bump"
+    "bump",
+    "face first",
+    "face",
+    "dazed",
+    "confused",
+    "nose",
+    "knocked out"
    ],
    "start": "head-injury-q0"
   },
@@ -100,7 +110,14 @@
     "soaked",
     "wet",
     "numb",
-    "frozen"
+    "frozen",
+    "creek",
+    "river",
+    "lake",
+    "stream",
+    "fell in the water",
+    "in the water",
+    "soaking"
    ],
    "start": "hypothermia-q0"
   },
