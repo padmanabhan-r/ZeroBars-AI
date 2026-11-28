@@ -178,6 +178,7 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
         }
         warmUp()
         probeFunctionCalling()
+        probeStructuredOutput()
     }
 
     /** Loads the model into memory ahead of the first question (cold start is several seconds). */
@@ -245,6 +246,24 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
         }
         Log.i(TAG, "on-device function calling: $ok")
         _fcOnDevice.value = ok
+        return ok
+    }
+
+    /** Whether this phone's model serves generateObject: one tiny on-device request, once, so Developer details can say. */
+    suspend fun probeStructuredOutput(): Boolean? {
+        _structuredOnDevice.value?.let { return it }
+        if (refreshStatus() != DeviceStatus.AVAILABLE) return null
+        val schema = JsonSchema.obj(mapOf("ok" to JsonSchema.boolean()))
+        val m = model(AiUse.Triage, InferenceMode.ONLY_ON_DEVICE) ?: return null
+        val ok = try {
+            lane.withLock { withTimeoutOrNull(15_000) { m.generateObject(schema, "Reply with ok set to true.") } } != null
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.i(TAG, "structured-output probe: ${e.javaClass.simpleName}: ${e.message}")
+            false
+        }
+        Log.i(TAG, "on-device structured output: $ok")
+        _structuredOnDevice.value = ok
         return ok
     }
 

@@ -224,7 +224,7 @@ class ToolRunner(private val context: Context, private val c: AppContainer, priv
             "precipitation ${n(raw("precipitation"))} mm. Today ${tmp(raw("temperature_2m_min", 0))} to ${tmp(raw("temperature_2m_max", 0))}, " +
             "rain chance ${n(raw("precipitation_probability_max", 0))}%, wind up to ${spd(raw("wind_speed_10m_max", 0))}. " +
             "Tomorrow ${tmp(raw("temperature_2m_min", 1))} to ${tmp(raw("temperature_2m_max", 1))}, rain chance ${n(raw("precipitation_probability_max", 1))}%."
-        return out(t, s, "Now ${tmp(raw("temperature_2m"))} · rain ${n(raw("precipitation_probability_max", 0))}%")
+        return out(t, s, "Now ${tmp(raw("temperature_2m"))} · rain chance today ${n(raw("precipitation_probability_max", 0))}%, tomorrow ${n(raw("precipitation_probability_max", 1))}%")
     }
 
     private suspend fun wiki(query: String): ToolOutcome {

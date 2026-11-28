@@ -6,6 +6,13 @@
 
 **The only AI you'll need when you have zero bars.**
 
+<table align="center">
+<tr>
+<td align="center" valign="middle" width="260"><a href="https://play.google.com/store/apps/details?id=site.hammerlimbo.zerobars"><img src="assets/play/google-play-badge.png" width="230" alt="Get it on Google Play" /></a><br /><sub>Free on Google Play. Coming soon to the App Store for iPhone.</sub></td>
+<td align="center" valign="middle" width="180"><a href="https://play.google.com/store/apps/details?id=site.hammerlimbo.zerobars"><img src="assets/play/play-qr.svg" width="130" height="130" alt="QR code: ZeroBars AI on Google Play" /></a><br /><sub>Scan to install on Android</sub></td>
+</tr>
+</table>
+
 [![Privacy](https://img.shields.io/badge/Privacy_policy-2D6A4F?style=for-the-badge)](https://zerobars-ai.web.app/privacy)
 [![Website](https://img.shields.io/badge/zerobars--ai.web.app-1B4332?style=for-the-badge)](https://zerobars-ai.web.app)
 [![Set up and run](https://img.shields.io/badge/Set_up_and_run-2D6A4F?style=for-the-badge)](SETUP.md)
@@ -14,6 +21,7 @@
 
 ![BuildHybridAI](https://img.shields.io/badge/%23BuildHybridAI-2026-2D6A4F?style=flat-square&labelColor=0F1A14)
 ![Platform](https://img.shields.io/badge/platform-Android-2D6A4F?style=flat-square&labelColor=0F1A14)
+[![Google Play](https://img.shields.io/badge/Google_Play-live-2D6A4F?style=flat-square&labelColor=0F1A14)](https://play.google.com/store/apps/details?id=site.hammerlimbo.zerobars)
 ![Inference](https://img.shields.io/badge/inference-on--device_first-2D6A4F?style=flat-square&labelColor=0F1A14)
 ![License](https://img.shields.io/badge/license-Apache--2.0-2D6A4F?style=flat-square&labelColor=0F1A14)
 
@@ -153,13 +161,15 @@ Gemini Nano 4 (`nano-v4-fast`) ready on the phone, App Check passed with Play In
 
 | Run | Phone | Result |
 |---|---|---|
-| Measured test set: 20 trail questions, on the phone and online | Galaxy S25 | Pending: runs on 28 Nov 2026 |
-| Measured test set: 20 triage openings, on the phone and by keywords | Galaxy S25 | Pending: runs on 28 Nov 2026 |
-| The same prompt with no on-device model | OnePlus 11R | Pending: runs on 28 Nov 2026 |
+| Measured test set: 20 trail questions, on the phone and online (28 Nov 2026) | Galaxy S25, Gemini Nano 4 (`nano-v4-fast`) | On the phone: **19/20** passed, median **1.2 s** (90th percentile 1.5 s). Online: **20/20**, median 1.6 s. The miss: asked whether the summit trail suits the dark, the phone described the steep drops and fog but not sunset or a turn-back time. |
+| Measured test set: 20 triage openings (28 Nov 2026) | Galaxy S25 | Routed on the phone: **20/20**, median **0.9 s**. The keyword fallback, used on phones with no on-device model: 17/20 (too much sun, a fall onto the face, and a cold creek fall were sent to the wrong first question). |
+| SDK function calling on the phone, airplane mode | Galaxy S25 | Served by Gemini Nano 4: `set_timer` chosen in 0.7 s, `queue_task` in 1.6 s. |
+| Back in range | Galaxy S25 | A safety question answered on the phone in airplane mode; the "Updated answer for…" notification arrived about 4 s after signal returned, and opens both answers side by side. |
+| Every mode with no on-device model | OnePlus 11R | Online answers and tools (timer, live weather, manual pages cited), a trip pack for a new trail in under a minute, a flight destination pack, a sea forecast; in airplane mode, triage and SOS by the keyword matcher and template. |
 | Triage tree: every path walked | JVM unit tests | All paths end at an outcome in at most six questions; urgency never drops; "Not sure" never leads somewhere safer than "No" |
 | Trail facts against published figures | JVM unit tests | Route 4.0 km each way (8.2 km return published); sunset on 28 Nov within 3 minutes of the forecast service's 17:17 |
 
-The test set lives in [`eval/cases.json`](eval/cases.json); it was written before any prompt was tuned on a phone. Anyone can run it on their own phone: menu › Developer details › Run the test set (about 6 minutes), then share the CSV.
+The test set lives in [`eval/cases.json`](eval/cases.json); it was written before any prompt was tuned on a phone. Anyone can run it on their own phone: menu › Developer details › Run the test set (a few minutes), then share the CSV. The S25 run above, every answer and miss included: [`eval/results/galaxy-s25-2026-11-28.csv`](eval/results/galaxy-s25-2026-11-28.csv).
 
 ## The tech, part by part
 
