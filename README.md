@@ -60,7 +60,7 @@ Five modes, picked from the menu at the top left. The first two:
 
 Three more modes run on the same assistant, each with its own tools:
 
-- **Flight.** Help mid-air on the phone. Emails, messages and searches you ask for wait in a landing queue and are ready the moment you're back online; you send each one yourself. Before boarding, the cloud writes a destination pack (time zone, money, plugs, phrases) that the phone's model uses in the air.
+- **Flight.** Help mid-air on the phone. Emails, messages and searches you ask for wait in a landing queue (on a phone with no on-device model, any question does) and are ready the moment you're back online; you send each one yourself. Before boarding, the cloud writes a destination pack (time zone, money, plugs, phrases) that the phone's model uses in the air.
 - **Disaster.** Nine official safety guides (earthquake, flood, wildfire and more) from the US government's Ready.gov, quoted word for word, with the local emergency number wherever you are, and an "I'm safe" text with your exact location for your family.
 - **Field work.** Your guide at work far from signal, on a site, a farm or a boat: ask anything or take a photo, with no signal. At sea, save a sea pack before leaving harbour: three days of waves and wind with gale and rough-sea days flagged in code. Import an equipment manual and answers about it cite the page.
 
@@ -233,13 +233,14 @@ debug secret: [SETUP.md, section C](SETUP.md#c-build-with-your-own-firebase-proj
 ## Status and limits
 
 - Every mode's chat, memory and offline tools work with no network on a phone with Gemini Nano, as do the map, Ask, triage, SOS, the safety guides and saved manuals. The cloud half (planning, packs, re-checks) needs App Check to accept the build.
-- Gemini Nano answers are short by design: the on-device output cap is 256 tokens, so structured answers ask for compact JSON, and one that does not parse is asked online once when there is signal.
+- Gemini Nano answers are short by design: the on-device output cap is 256 tokens, so structured answers ask for compact JSON, and one that does not parse is asked online once when there is signal. The S25's `nano-v4-fast` does not serve the SDK's `generateObject` yet, so on the phone that JSON comes as text and code checks it.
 - The map is drawn from a 32 × 32 elevation grid per area, so contours are smooth rather than detailed.
 - English only, as the on-device model is validated for English.
 
 ## Next steps
 
-- **Measured runs** of the test set on the Galaxy S25 and the OnePlus 11R, with the misses published here.
+- **A stronger keyword fallback** for phones with no on-device model: the three triage openings it sent to the wrong first question (too much sun, a fall onto the face, a cold creek fall) become test cases it must pass.
+- **More phones measured**: the test set on other Gemini Nano phones, each run's results published in `eval/results/`.
 - **Field work, deeper**: search across manuals with diagrams, and more sample manuals.
 - **iOS**, with Apple's Foundation Models running on the phone through Firebase AI Logic.
 
