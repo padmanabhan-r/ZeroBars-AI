@@ -60,4 +60,18 @@ class LocationSource(private val context: Context) {
 
     /** A fix younger than [maxAgeMs], or null. */
     fun recent(maxAgeMs: Long = 10 * 60_000L): Fix? = _fix.value?.takeIf { System.currentTimeMillis() - it.atMillis < maxAgeMs }
+
+    /** A recent fix, or GPS started and up to [timeoutMs] waited for one (GPS works with no signal). Null without permission. */
+    suspend fun await(timeoutMs: Long = 8_000, maxAgeMs: Long = 10 * 60_000L): Fix? {
+        recent(maxAgeMs)?.let { return it }
+        if (!granted()) return null
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { start() }
+        return try {
+            kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
+                var f = recent(maxAgeMs)
+                while (f == null) { kotlinx.coroutines.delay(300); f = recent(maxAgeMs) }
+                f
+            }
+        } finally { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.Main) { stop() } }
+    }
 }

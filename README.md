@@ -153,11 +153,20 @@ flowchart LR
 
 ## Real runs
 
-<img src="assets/screens/real-s25-developer-details.jpg" width="230" align="right" alt="An unretouched Galaxy S25 screenshot in airplane mode: Developer details shows AI ready on this phone, on-device model nano-v4-fast, cloud model gemini-3.5-flash-lite, App Check passed with Play Integrity, and 0 online answers used" />
+**On a real phone.** Unretouched screenshots from a Galaxy S25 in airplane mode, 28 Nov 2026 (status bar cropped):
 
-**On a real phone:** an unretouched Galaxy S25 screenshot in airplane mode (27 Nov 2026). Developer details shows
-Gemini Nano 4 (`nano-v4-fast`) ready on the phone, App Check passed with Play Integrity, and 0 online answers used.
-
+<table align="center">
+<tr>
+<td align="center" valign="top" width="33%"><img src="assets/real/real-s25-assistant-airplane.jpg" width="230" alt="Galaxy S25 in airplane mode: How do I cook rice on a camp stove? answered On this phone with a 1 to 2 ratio, boil, cover and simmer; then a 12 minute timer set by Gemini Nano's function call" /><br /><sub>Answered on the phone; the timer set by an on-device function call.</sub></td>
+<td align="center" valign="top" width="33%"><img src="assets/real/real-s25-triage-result.jpg" width="230" alt="Galaxy S25: triage result, urgency High, Access emergency services now, decided on this phone, with IFRC steps" /><br /><sub>Triage decided on the phone; steps quoted from the IFRC guidelines.</sub></td>
+<td align="center" valign="top" width="33%"><img src="assets/real/real-s25-recheck.jpg" width="230" alt="Galaxy S25: a question about stream water answered on this phone with medium confidence, then the re-checked online answer beside it" /><br /><sub>The phone's answer, and the cloud's re-check once signal returned.</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><img src="assets/real/real-s25-map.jpg" width="230" alt="Galaxy S25 with no signal: the offline Mount Seymour Trail map with peaks, and the distance to the trailhead" /><br /><sub>The offline trail map, with no signal.</sub></td>
+<td align="center" valign="top" width="33%"><img src="assets/real/real-s25-flight-queue.jpg" width="230" alt="Galaxy S25 in Flight mode with no signal: an email to the team queued for landing by an on-device function call" /><br /><sub>Mid-flight: an email waits in the landing queue.</sub></td>
+<td align="center" valign="top" width="33%"><img src="assets/real/real-s25-developer-details-0.5.0.jpg" width="230" alt="Galaxy S25 Developer details: nano-v4-fast, function calling served by this phone's model, generateObject not served on the phone, App Check passed with Play Integrity, version 0.5.0" /><br /><sub>Gemini Nano 4, function calling served, App Check passed.</sub></td>
+</tr>
+</table>
 
 | Run | Phone | Result |
 |---|---|---|

@@ -202,8 +202,9 @@ class ToolRunner(private val context: Context, private val c: AppContainer, priv
     private fun out(t: Tool, result: String, summary: String) = ToolOutcome(result, ToolUse(t.id, summary))
 
     /** Where the user is: a fresh GPS fix, else the saved trip's trailhead. */
-    private fun position(): Triple<LatLon, ZoneId, String>? {
-        c.location.recent()?.let { return Triple(it.at, ZoneId.systemDefault(), "here") }
+    /** Where the person is: the phone's GPS (waited for briefly), else the saved trip's trailhead. */
+    private suspend fun position(): Triple<LatLon, ZoneId, String>? {
+        c.location.await()?.let { return Triple(it.at, ZoneId.systemDefault(), "here") }
         val trip = c.activeTrip.value ?: return null
         return Triple(LatLon(trip.pack.trailhead.lat, trip.pack.trailhead.lon), trip.zone(), "at ${trip.pack.trailhead.name.ifBlank { trip.pack.name }}")
     }

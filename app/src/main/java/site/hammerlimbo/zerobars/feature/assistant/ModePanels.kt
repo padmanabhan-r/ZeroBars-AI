@@ -433,12 +433,18 @@ private fun SeaPanel(container: AppContainer) {
         }
         ZbButton(if (busy) "Saving…" else if (pack == null) "Save sea forecast" else "Update sea forecast", {
             if (busy) return@ZbButton
-            val fix = container.location.recent(60 * 60_000L) ?: run {
-                container.location.start(); problem = "Finding your position… try again in a moment."; return@ZbButton
-            }
             busy = true; problem = null
             scope.launch {
                 try {
+                    // No recent fix yet: start GPS and wait up to 20 s for one, instead of asking the person to tap again.
+                    val fix = container.location.recent(60 * 60_000L) ?: run {
+                        container.location.start()
+                        kotlinx.coroutines.withTimeoutOrNull(20_000) {
+                            var f = container.location.recent(60 * 60_000L)
+                            while (f == null) { kotlinx.coroutines.delay(500); f = container.location.recent(60 * 60_000L) }
+                            f
+                        }
+                    } ?: run { problem = "Couldn't find your position. Step outside or near a window and try again."; return@launch }
                     val days = site.hammerlimbo.zerobars.feature.field.SeaPack.fetch(fix.at.lat, fix.at.lon)
                     val saved = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm", java.util.Locale.UK))
                     store.setPack(ChatMode.Field.key, ModePack("Sea forecast", site.hammerlimbo.zerobars.feature.field.SeaPack.text(days, saved)))
