@@ -15,6 +15,11 @@ object AssistantPrompt {
     /** Asked of the cloud only: a memo the on-device model can pick the chat up from if the signal drops. */
     const val MEMO_RULE = "When you answer in words, end with one line <memo>...</memo>: at most 400 characters summarising this whole conversation so far (facts, numbers, decisions, what is still open), written for a small offline model that may continue it if the signal drops. The user never sees it."
 
+    /** Today's date and time, so "is it out yet?" and "how long until…" are answered against the real calendar. */
+    fun today(now: java.time.ZonedDateTime): String =
+        "Today is " + now.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, HH:mm", java.util.Locale.UK)) +
+            " (" + now.zone.id + "). Dates before today are in the past."
+
     /** Online answers: the cloud model otherwise reads "often with no internet" as "offline now" and skips the weather tool. */
     const val ONLINE_NOW = "You are online now: the tools marked (online only) work. For weather, news, prices, opening hours or anything current, call the tool first instead of saying you can't check."
 
@@ -54,10 +59,13 @@ object AssistantPrompt {
         pack: String = "",
         /** The cloud's handoff memo of this chat, so the phone can carry on after the signal drops. */
         memo: String = "",
+        /** Now, on the phone's clock: models don't know today's date, and called a past release date "the future". */
+        now: java.time.ZonedDateTime = java.time.ZonedDateTime.now(),
     ): String {
         val max = if (onDevice) DEVICE_MAX_CHARS else CLOUD_MAX_CHARS
         val head = buildString {
             append(INSTRUCTIONS)
+            append("\n").append(today(now))
             if (mode.instructions.isNotBlank()) append("\n").append(mode.instructions)
             if (!onDevice) append("\n").append(MEMO_RULE)
             if (!onDevice && withOnlineTools) append("\n").append(ONLINE_NOW)
@@ -78,7 +86,7 @@ object AssistantPrompt {
             append("\n\nUser: ").append(userText.take(MESSAGE_MAX)).append("\nAssistant:")
         }
         // Newest turns first, until the budget is spent; older ones go into a one-line summary.
-        val room = max - head.length - tail.length - SUMMARY_MAX - 40
+        val room = max - head.length - tail.length - SUMMARY_MAX - 80 // the summary line's own heading and spacing
         val kept = ArrayDeque<String>()
         var used = 0
         var cut = history.size

@@ -14,4 +14,13 @@ class OnlinePromptTest {
         assertFalse(device.contains(AssistantPrompt.ONLINE_NOW))
         assertFalse(device.contains("weather {}"))
     }
+
+    /** Both paths are told today's date (28 Nov 2026: online, a 19 Nov 2026 release was called "in the future"). */
+    @Test fun everyPromptSaysTodaysDate() {
+        val now = java.time.ZonedDateTime.of(2026, 11, 28, 20, 46, 0, 0, java.time.ZoneId.of("Asia/Kolkata"))
+        for (onDevice in listOf(true, false)) {
+            val p = AssistantPrompt.build(emptyList(), "Is GTA 6 out yet?", emptyList(), emptyList(), onDevice = onDevice, now = now)
+            assertTrue(p.contains("Today is Saturday 28 November 2026, 20:46 (Asia/Kolkata)"))
+        }
+    }
 }
