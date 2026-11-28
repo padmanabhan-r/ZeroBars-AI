@@ -14,7 +14,12 @@ object Measure {
     /** Miles where people use them for distances; everywhere else kilometres. */
     fun defaultImperial(countryIso: String?): Boolean = countryIso?.uppercase() in setOf("US", "LR", "MM", "GB")
 
-    fun dist(m: Double): String = if (imperial) String.format(Locale.UK, "%.1f mi", m / 1609.344) else String.format(Locale.UK, "%.1f km", m / 1000)
+    fun dist(m: Double): String {
+        val v = if (imperial) m / 1609.344 else m / 1000
+        val unit = if (imperial) "mi" else "km"
+        // Whole numbers with separators from 100 up ("12,723 km"), one decimal below ("4.2 km").
+        return if (v >= 100) String.format(Locale.UK, "%,d %s", v.roundToInt(), unit) else String.format(Locale.UK, "%.1f %s", v, unit)
+    }
 
     /** For short distances: metres or feet below about a third of a mile / half a kilometre. */
     fun near(m: Double): String = when {

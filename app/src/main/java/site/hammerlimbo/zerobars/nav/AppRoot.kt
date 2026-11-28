@@ -52,6 +52,15 @@ private fun AppContent(container: AppContainer, showIntro: Boolean) {
     val dial: () -> Unit = {
         ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${container.emergencyNumber}")))
     }
+    // Back never pops the home screen itself: a double tap on ← (or a keyboard's Space on a focused ←) left a blank app.
+    val back: () -> Unit = { if (nav.previousBackStackEntry != null) nav.popBackStack() }
+    val open by site.hammerlimbo.zerobars.MainActivity.pendingOpen.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(open) {
+        if (open == site.hammerlimbo.zerobars.MainActivity.OPEN_ASK) {
+            nav.navigate(TrailRoute(TrailTab.Ask.name)) { popUpTo<HomeRoute> { inclusive = false } }
+            site.hammerlimbo.zerobars.MainActivity.pendingOpen.value = null
+        }
+    }
     Box(Modifier.fillMaxSize().background(LocalZb.current.paper)) {
         NavHost(nav, startDestination = HomeRoute) {
             composable<HomeRoute> {
@@ -70,7 +79,7 @@ private fun AppContent(container: AppContainer, showIntro: Boolean) {
             composable<DevRoute> {
                 val online by container.connectivity.online.collectAsStateWithLifecycle()
                 Box(Modifier.fillMaxSize().background(LocalZb.current.paper).statusBarsPadding()) {
-                    site.hammerlimbo.zerobars.feature.dev.DeveloperScreen(container, online, onBack = { nav.popBackStack() })
+                    site.hammerlimbo.zerobars.feature.dev.DeveloperScreen(container, online, onBack = back)
                 }
             }
             composable<ChatRoute> { entry ->
@@ -81,7 +90,7 @@ private fun AppContent(container: AppContainer, showIntro: Boolean) {
                     mode = site.hammerlimbo.zerobars.feature.assistant.ChatMode.of(r.mode),
                     openGuide = { nav.navigate(GuideRoute(it)) },
                     openStatus = { nav.navigate(StatusRoute) },
-                    onBack = { nav.popBackStack() },
+                    onBack = back,
                     openTriage = { nav.navigate(TrailRoute(TrailTab.Triage.name)) },
                     openSos = { nav.navigate(TrailRoute(TrailTab.Sos.name)) },
                     dialEmergency = dial,
@@ -89,20 +98,20 @@ private fun AppContent(container: AppContainer, showIntro: Boolean) {
                 )
             }
             composable<GuideRoute> { entry ->
-                site.hammerlimbo.zerobars.feature.assistant.GuideScreen(container, entry.toRoute<GuideRoute>().id, onBack = { nav.popBackStack() }, dialEmergency = dial)
+                site.hammerlimbo.zerobars.feature.assistant.GuideScreen(container, entry.toRoute<GuideRoute>().id, onBack = back, dialEmergency = dial)
             }
             composable<StatusRoute> {
-                site.hammerlimbo.zerobars.feature.assistant.StatusScreen(container, onBack = { nav.popBackStack() })
+                site.hammerlimbo.zerobars.feature.assistant.StatusScreen(container, onBack = back)
             }
             composable<MemoryRoute> {
-                site.hammerlimbo.zerobars.feature.assistant.MemoryScreen(container, onBack = { nav.popBackStack() })
+                site.hammerlimbo.zerobars.feature.assistant.MemoryScreen(container, onBack = back)
             }
             composable<TrailRoute> { entry ->
                 val route = entry.toRoute<TrailRoute>()
                 TrailShell(
                     container = container,
                     startTab = TrailTab.valueOf(route.tab),
-                    onExit = { nav.popBackStack() },
+                    onExit = back,
                     dialEmergency = dial,
                 )
             }

@@ -15,6 +15,9 @@ object AssistantPrompt {
     /** Asked of the cloud only: a memo the on-device model can pick the chat up from if the signal drops. */
     const val MEMO_RULE = "When you answer in words, end with one line <memo>...</memo>: at most 400 characters summarising this whole conversation so far (facts, numbers, decisions, what is still open), written for a small offline model that may continue it if the signal drops. The user never sees it."
 
+    /** Online answers: the cloud model otherwise reads "often with no internet" as "offline now" and skips the weather tool. */
+    const val ONLINE_NOW = "You are online now: the tools marked (online only) work. For weather, news, prices, opening hours or anything current, call the tool first instead of saying you can't check."
+
     private val MEMO = Regex("""<memo>(.*?)(</memo>|$)""", RegexOption.DOT_MATCHES_ALL)
 
     /** The memo inside a cloud answer, if any. */
@@ -57,6 +60,7 @@ object AssistantPrompt {
             append(INSTRUCTIONS)
             if (mode.instructions.isNotBlank()) append("\n").append(mode.instructions)
             if (!onDevice) append("\n").append(MEMO_RULE)
+            if (!onDevice && withOnlineTools) append("\n").append(ONLINE_NOW)
             append("\n\n").append(toolList(Tool.available(online = !onDevice && withOnlineTools, mode)))
             if (pack.isNotBlank()) append("\n\nPREPARED ONLINE FOR THIS MODE:\n").append(pack.take(if (onDevice) PACK_DEVICE_MAX else PACK_DEVICE_MAX * 4))
             if (memory.isNotEmpty()) {

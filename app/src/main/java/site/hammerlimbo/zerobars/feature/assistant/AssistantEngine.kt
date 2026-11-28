@@ -168,6 +168,9 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
             }
             // The same call twice (a model repeating itself) runs once; then it must answer in words.
             if (!seen.add(call.tool.id + call.args.toString())) { forceFinal = true; continue }
+            // Tools that change something on the phone run once per message, even if the model asks again with
+            // different words (Gemini Nano set a "rice" and a "rice timer" timer for one request).
+            if (call.tool in ONCE_PER_MESSAGE && !seen.add(call.tool.id)) { forceFinal = true; continue }
             onProgress(Progress.UsingTool(call.tool.label))
             val o = runner.run(call, onDevice, mode)
             results += "${call.tool.id}: ${o.result}"
@@ -307,5 +310,8 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
         return true
     }
 
-    companion object { const val MAX_TOOL_CALLS = 2 }
+    companion object {
+        const val MAX_TOOL_CALLS = 2
+        val ONCE_PER_MESSAGE = setOf(Tool.Timer, Tool.Flashlight, Tool.Remember, Tool.QueueTask, Tool.StatusText)
+    }
 }

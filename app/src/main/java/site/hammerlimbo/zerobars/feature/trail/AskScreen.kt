@@ -70,6 +70,7 @@ import site.hammerlimbo.zerobars.core.trip.SavedTrip
 import site.hammerlimbo.zerobars.core.trip.TrailFacts
 import site.hammerlimbo.zerobars.core.geo.Sun
 import java.time.Instant
+import java.time.ZoneId
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -282,7 +283,7 @@ private fun Turn(e: Entry, trip: SavedTrip) {
     val p = LocalZb.current
     val conf = runCatching { Confidence.valueOf(e.confidence) }.getOrDefault(Confidence.LOW)
     val served = runCatching { Served.valueOf(e.served) }.getOrDefault(Served.ON_DEVICE)
-    val time = HHMM.format(Instant.ofEpochMilli(e.atMillis).atZone(trip.zone()))
+    val time = HHMM.format(Instant.ofEpochMilli(e.atMillis).atZone(ZoneId.systemDefault()))
     Column(Modifier.animateContentSize()) {
         Question(e.question)
         if (e.imagePath.isNotBlank()) {
@@ -347,7 +348,7 @@ private fun DashedNote(icon: Int, bold: String, rest: String) {
 private fun RecheckedCard(e: Entry, trip: SavedTrip) {
     val p = LocalZb.current
     Column(Modifier.padding(top = 10.dp).fillMaxWidth().background(p.greenTint, RoundedCornerShape(10.dp)).padding(12.dp)) {
-        Stamp("Re-checked online · ${HHMM.format(Instant.ofEpochMilli(e.recheckAtMillis).atZone(trip.zone()))}", color = if (p.dark) p.moss else p.forest)
+        Stamp("Re-checked online · ${HHMM.format(Instant.ofEpochMilli(e.recheckAtMillis).atZone(ZoneId.systemDefault()))}", color = if (p.dark) p.moss else p.forest)
         Spacer(Modifier.size(6.dp))
         Text(e.recheckAnswer, style = MaterialTheme.typography.bodyLarge, color = p.ink)
     }
