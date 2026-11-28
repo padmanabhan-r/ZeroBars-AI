@@ -202,6 +202,9 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
     /** How often this session used the SDK's structured output and function calling (Developer details). */
     private val _structured = MutableStateFlow(0)
     val structuredCalls: StateFlow<Int> = _structured
+    /** Whether this phone's on-device model serves generateObject: null until tried. Text with code-checked JSON otherwise. */
+    private val _structuredOnDevice = MutableStateFlow<Boolean?>(null)
+    val structuredOnDevice: StateFlow<Boolean?> = _structuredOnDevice
     private val _functionCalls = MutableStateFlow(0)
     val functionCalls: StateFlow<Int> = _functionCalls
 
@@ -278,6 +281,8 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
     suspend fun generateJson(use: AiUse, prompt: String, schema: JsonSchema<JsonObject>, mode: InferenceMode? = use.mode, countBudget: Boolean = true): AiResult {
         val m = model(use, mode) ?: throw AiException(AiFailure.NO_FIREBASE)
         val mayRunOnDevice = mode != null && mode != InferenceMode.ONLY_IN_CLOUD
+        // This phone's model already refused generateObject this session: ask for the same JSON as text straight away.
+        if (mode == InferenceMode.ONLY_ON_DEVICE && _structuredOnDevice.value == false) return generate(use, prompt, mode = mode, countBudget = countBudget)
         if (!mayRunOnDevice && countBudget && !budget.tryTake()) throw record(use, AiFailure.QUOTA)
         val start = SystemClock.elapsedRealtime()
         return try {
@@ -287,6 +292,7 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
             val served = if (r.response.inferenceSource == InferenceSource.ON_DEVICE) Served.ON_DEVICE else Served.CLOUD
             if (served == Served.CLOUD && mayRunOnDevice && countBudget) budget.tryTake()
             val ms = SystemClock.elapsedRealtime() - start
+            if (served == Served.ON_DEVICE) _structuredOnDevice.value = true
             _structured.value += 1
             _log.value = _log.value + CallRecord(use, served, ms, null, System.currentTimeMillis())
             Log.i(TAG, "${use.key} structured served=$served ${ms}ms")
@@ -295,6 +301,7 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
             if (e is CancellationException) throw e
             if (e is AiException && e.failure == AiFailure.QUOTA) throw e
             Log.i(TAG, "${use.key} structured output failed, asking as text: ${e.javaClass.simpleName}: ${e.message}")
+            if (mode == InferenceMode.ONLY_ON_DEVICE && _structuredOnDevice.value == null) _structuredOnDevice.value = false
             generate(use, prompt, mode = mode, countBudget = mayRunOnDevice && countBudget)
         }
     }

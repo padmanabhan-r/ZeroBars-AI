@@ -153,7 +153,9 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
             val native = if (onDevice && !last && c.ai.functionCallingOnDevice.value == true) try {
                 c.ai.generateWithTools(AiUse.Assistant, prompt, Tool.declarations(Tool.available(online = false, mode)), inference)
             } catch (e: AiException) { null } else null
-            val r = native?.first?.takeIf { native.second != null || it.text.isNotBlank() }
+            // The tool round is used only for its call: with the tools attached, Gemini Nano's plain answers come out
+            // thin ("follow the package directions"), so with no call the answer is streamed from the normal prompt.
+            val r = native?.first?.takeIf { native.second != null }
                 ?: c.ai.stream(AiUse.Assistant, prompt, inference) { partial ->
                     if (!ToolCalls.mightBeCall(partial)) onProgress(Progress.Text(AssistantPrompt.clean(partial)))
                 }

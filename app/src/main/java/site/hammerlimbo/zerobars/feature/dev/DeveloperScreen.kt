@@ -76,7 +76,15 @@ fun DeveloperScreen(container: AppContainer, online: Boolean, onBack: () -> Unit
                 false -> "Not served by this phone's model · the app's own tool loop runs the tools"
                 null -> "Not tested yet (needs the on-device model)"
             })
-            Fact("Structured output (SDK generateObject)", "Triage routing and Ask · $structured answers this session")
+            val structuredHere by ai.structuredOnDevice.collectAsStateWithLifecycle()
+            Fact(
+                "Structured output (SDK generateObject)",
+                "Online: Ask · $structured answers this session · On this phone: " + when (structuredHere) {
+                    true -> "served by this phone's model"
+                    false -> "not served by this phone's model; it answers in JSON text that code checks"
+                    null -> "not tested yet"
+                },
+            )
             val appCheck by site.hammerlimbo.zerobars.AppCheckStatus.state.collectAsStateWithLifecycle()
             Fact("App Check", appCheck)
             val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as site.hammerlimbo.zerobars.ZeroBarsApp
