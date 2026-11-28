@@ -46,7 +46,7 @@ import site.hammerlimbo.zerobars.core.design.ZbTopBar
 
 /**
  * Settings > Developer details: the plumbing the main UI keeps out of sight (model names, modes, latency), for the
- * field notes, the video and judges. The prompt playground exists in debug builds only.
+ * field notes and judges. The prompt playground exists in debug builds only.
  */
 @Composable
 fun DeveloperScreen(container: AppContainer, online: Boolean, onBack: () -> Unit) {
