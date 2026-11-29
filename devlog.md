@@ -118,3 +118,17 @@
 - The assistant's food-safety rule covers wild plants, mushrooms, berries, fish and shellfish.
 - 0.5.4 (versionCode 28) is live in production on Google Play, 178 countries and regions. Tests: 95 JVM tests, 0 failures.
 
+
+## 2026-11-29 — 0.5.5: a second held-out test set
+
+- **Held-out set 2** (`eval/heldout2.json`): 55 cases across Assistant, Trail, Flight, Disaster, Field work and
+  triage, written from the fixed context each mode's model is given, without sight of the app's prompts, its code or
+  the first set, and committed before its first run. Five of the 60 written were dropped before any run, because
+  calling a live-data tool (time, location, search) was an equally right answer. Nothing is tuned on it.
+- **Runner:** Developer details › Run held-out set 2 runs every case on the phone and online and exports
+  `heldout2-….csv` to share. Each chat case reads the same facts on every phone: one moment, one country, the demo
+  destination pack, one sea forecast and the sample manual.
+- Not measured yet: runs on the Galaxy S25 and the OnePlus 11R are next, published in `eval/results/` with every miss.
+- 0.5.5 (versionCode 29) is on Google Play internal testing; production stays on 0.5.4. Tests:
+  `./gradlew :app:testDebugUnitTest`, 97 JVM tests, 0 failures (16 skipped by default: store-screenshot renders and
+  live-network checks).

@@ -201,7 +201,7 @@ flowchart LR
 
 The test set lives in [`eval/cases.json`](eval/cases.json); it was written before any prompt was tuned on a phone. Anyone can run it on their own phone: menu › Developer details › Run the test set (a few minutes), then share the CSV. The S25 run above, every answer and miss included: [`eval/results/galaxy-s25-2026-11-28.csv`](eval/results/galaxy-s25-2026-11-28.csv).
 
-A second held-out set, [`eval/heldout2.json`](eval/heldout2.json), has 55 cases across Assistant, Trail, Flight, Disaster, Field work and triage. It was written from the fixed context each mode's model is given, without sight of the app's prompts, its code or the first set, and committed before its first run; nothing is tuned on it. Every build runs it on the phone and online: menu › Developer details › Run held-out set 2. Its first results are not measured yet; they will be published in `eval/results/`, misses included.
+A second held-out set, [`eval/heldout2.json`](eval/heldout2.json), has 55 cases across Assistant, Trail, Flight, Disaster, Field work and triage. It was written from the fixed context each mode's model is given, without sight of the app's prompts, its code or the first set, and committed before its first run; nothing is tuned on it. Version 0.5.5 and later run it on the phone and online: menu › Developer details › Run held-out set 2. Its first results are not measured yet; they will be published in `eval/results/`, misses included.
 
 ## The tech, part by part
 
