@@ -201,6 +201,8 @@ flowchart LR
 
 The test set lives in [`eval/cases.json`](eval/cases.json); it was written before any prompt was tuned on a phone. Anyone can run it on their own phone: menu › Developer details › Run the test set (a few minutes), then share the CSV. The S25 run above, every answer and miss included: [`eval/results/galaxy-s25-2026-11-28.csv`](eval/results/galaxy-s25-2026-11-28.csv).
 
+A second held-out set, [`eval/heldout2.json`](eval/heldout2.json), has 55 cases across Assistant, Trail, Flight, Disaster, Field work and triage. It was written from the fixed context each mode's model is given, without sight of the app's prompts, its code or the first set, and committed before its first run; nothing is tuned on it. Every build runs it on the phone and online: menu › Developer details › Run held-out set 2. Its first results are not measured yet; they will be published in `eval/results/`, misses included.
+
 ## The tech, part by part
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-0F1A14?style=flat-square)
@@ -208,7 +210,7 @@ The test set lives in [`eval/cases.json`](eval/cases.json); it was written befor
 ![Firebase BoM](https://img.shields.io/badge/Firebase_BoM-35.2.0-0F1A14?style=flat-square)
 ![firebase-ai-ondevice](https://img.shields.io/badge/firebase--ai--ondevice-16.0.0--beta08-0F1A14?style=flat-square)
 ![minSdk](https://img.shields.io/badge/minSdk-26-0F1A14?style=flat-square)
-![Version](https://img.shields.io/badge/version-0.5.4-2D6A4F?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.5.5-2D6A4F?style=flat-square)
 
 | Part | Built with | What it does |
 |---|---|---|
@@ -268,7 +270,7 @@ debug secret: [SETUP.md, section C](SETUP.md#c-build-with-your-own-firebase-proj
 
 ## Next steps
 
-- **A fresh held-out test set**, written new, since misses from this one were used to fix the keyword fallback and one Trail Ask prompt.
+- **Measure held-out set 2** on the Galaxy S25 and the OnePlus 11R and publish every answer, since misses from the first set were used to fix the keyword fallback and one Trail Ask prompt.
 - **More phones measured**: the test set on other Gemini Nano phones, each run's results published in `eval/results/`.
 - **Field work, deeper**: search across manuals with diagrams, and more sample manuals.
 - **iOS**, with Apple's Foundation Models running on the phone through Firebase AI Logic.
@@ -282,6 +284,7 @@ debug secret: [SETUP.md, section C](SETUP.md#c-build-with-your-own-firebase-proj
 | `app/src/main/assets/` | The demo trip pack (Mount Seymour Trail) and the triage tree |
 | `app/src/test/` | Unit tests, screen renders, store screenshots |
 | `eval/cases.json` | The measured test set |
+| `eval/heldout2.json` | Held-out set 2: 55 cases across the five modes and triage |
 | `tools/` | Builders for the demo pack and the triage tree |
 | `web/public/` | The website and privacy page |
 | `SETUP.md` | Set up and run it from a fresh clone |
