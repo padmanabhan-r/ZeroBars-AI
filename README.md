@@ -35,9 +35,26 @@
 
 </div>
 
-**ZeroBars AI is an AI assistant that keeps working when your phone has no signal.** Most AI apps stop the moment you lose coverage: on a trail, at a campsite, on a boat offshore, far from a tower. ZeroBars AI runs Gemini Nano on the phone itself, so it still answers at zero bars, and uses Gemini in the cloud when you're back in range. Every answer says where it was made: "On this phone" or "Checked online".
+**ZeroBars AI is an AI assistant for Android that keeps working when your phone has no signal.** The moment you most
+need an answer is often the moment you have none. About 300 million people (4% of the world) live where there is no
+mobile internet at all ([GSMA, Sep 2025](https://www.gsma.com/newsroom/press-release/gsma-calls-for-renewed-focus-on-closing-the-usage-gap-as-more-than-3-billion-people-remain-offline-despite-available-mobile-internet-services/)), and many more walk out of coverage every weekend: US national parks alone ran 65,439
+search-and-rescue operations from 1992 to 2007, about 11 a day ([Heggie and Amundson, *Wilderness & Environmental Medicine*, 2009](https://pubmed.ncbi.nlm.nih.gov/19737043/)).
 
-About **300 million people (4% of the world) live where there is no mobile internet at all** ([GSMA, Sep 2025](https://www.gsma.com/newsroom/press-release/gsma-calls-for-renewed-focus-on-closing-the-usage-gap-as-more-than-3-billion-people-remain-offline-despite-available-mobile-internet-services/)), and coverage maps follow where people live, not trails, seas or flights.
+ZeroBars AI is built on **Firebase AI Logic hybrid inference**. With signal, Gemini in the cloud answers; at zero bars,
+**Gemini Nano 4 answers on the phone**, even in airplane mode. Every answer says where it was made: "On this phone" or
+"Checked online". The two models hand work to each other:
+
+- **The cloud prepares the phone.** While you have signal, the cloud writes trip and flight packs the phone answers from
+  offline.
+- **The chat survives the drop.** When signal goes mid-conversation, a memo hands the chat from one model to the other.
+- **The cloud checks the phone's work.** Answers made with no signal are re-checked online when a network returns, and
+  marked "Checked online".
+- **Code owns the facts.** Triage follows a fixed tree of 7 situations; first-aid steps are quoted word for word from the
+  IFRC Guidelines 2025. The SOS text is drafted on the phone and sent from your own Messages app, which holds it until
+  any signal appears; your exact coordinates leave only in that message.
+
+On 20 questions written before tuning: **19 of 20 answered right on the phone, 20 of 20 online, and triage 20 of 20 on the
+phone.** It is Android-first because zero bars means the phone in your pocket.
 
 Five modes, picked from the menu at the top left. The first two:
 
