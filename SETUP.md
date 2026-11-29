@@ -50,7 +50,7 @@ Without this, the first command stops with `SDK location not found`.
 **Build, test and install** (phone plugged in and unlocked; tap Allow on the USB debugging prompt):
 
 ```bash
-./gradlew :app:testDebugUnitTest   # about 90 JVM tests, no model calls: BUILD SUCCESSFUL
+./gradlew :app:testDebugUnitTest   # 95 JVM tests, no model calls: BUILD SUCCESSFUL (store-screenshot renders and live-network tests are skipped unless asked for)
 ./gradlew :app:installDebug        # builds and installs ZeroBars AI on the phone
 ```
 
@@ -82,7 +82,7 @@ Do B first (clone, Java and SDK). Then:
    ```
    In the console: App Check › Apps › the Android app › ⋮ › **Manage debug tokens** › Add, paste the secret, Save.
    Debug tokens are secrets: never commit or share them.
-7. **Restart the app.** Open the menu (☰, top left) › **Developer details**. It should show **App Check: Passed (debug)**, and on a Gemini Nano phone
+7. **Restart the app.** Open the menu (☰, top left) › **Developer details**. It should show **App Check: Passed (debug provider)**, and on a Gemini Nano phone
    **On-device model: AI ready on this phone** (the first download can take a few minutes on Wi-Fi).
 8. **Optional: enforce App Check** for Firebase AI Logic (App Check › APIs › Firebase AI Logic › Enforce), so only
    your app can call your project.

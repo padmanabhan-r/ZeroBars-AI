@@ -5,7 +5,7 @@
 <body><main>
 <header><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><g fill="none" stroke="#1B4332" stroke-width="2.2"><rect x="1.5" y="17" width="5" height="7.5" rx="1"/><rect x="9" y="12" width="5" height="12.5" rx="1"/><rect x="16.5" y="7" width="5" height="17.5" rx="1"/><rect x="24" y="1.5" width="4.5" height="23" rx="1"/></g></svg><a href="/">ZeroBars <em>AI</em></a></header>
 <h1>Privacy policy</h1>
-<p class="meta">Last updated 27 November 2026 (Assistant, Flight, Disaster and Field work modes). Applies to the ZeroBars AI app for Android (package site.hammerlimbo.zerobars), published by HammerLimbo.</p>
+<p class="meta">Last updated 29 November 2026 (Trails near me and the sea forecast). Applies to the ZeroBars AI app for Android (package site.hammerlimbo.zerobars), published by HammerLimbo.</p>
 
 <p class="note">Short version: there is no account, no ads and no tracking. Your chats, memory and trips are stored only on your phone. Triage and SOS never go online. In the chat modes, "Auto" answers online when you have signal and on the phone when you don't; choose "On this phone" and nothing you type goes online. Your exact location leaves the phone only inside an SOS or "I'm safe" text that you send yourself.</p>
 
@@ -25,6 +25,8 @@
 <tr><td>You take a "What's this?" photo of a plant, an animal or the ground and your phone has no on-device AI model</td><td>That one photo and your question about it</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
 <tr><td>An answer the phone was unsure about, or one about safety, is re-checked once you have signal</td><td>The same question, context and photo (if there was one) as above</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
 <tr><td>You plan a trip while online</td><td>The place name you search for, the area of the trip rounded to about 1 km, and public map, elevation and weather data for it</td><td>Google's Gemini models through Firebase AI Logic; OpenStreetMap (Nominatim and the Overpass API); Open-Meteo; Open Topo Data</td></tr>
+<tr><td>You tap "Trails near me"</td><td>Your location rounded to about 1 km, to name the area around you and find its trails</td><td>OpenStreetMap (Nominatim and the Overpass API)</td></tr>
+<tr><td>You save a sea forecast in Field work mode</td><td>Your location rounded to about 1 km</td><td>Open-Meteo (marine and weather forecasts)</td></tr>
 <tr><td>You chat in Assistant, Flight, Disaster or Field work mode and the answer is made online (Auto with signal, or "Online")</td><td>Your message, the recent conversation and a short summary of it, the things you asked it to remember, the results of any tool it used (for example a calculation, the time, distances on your trail, or your location rounded to about 1 km), any photo you take in the chat, and for Field work, passages from your manuals</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>
 <tr><td>An online answer uses live weather, Wikipedia or web search</td><td>Your location rounded to about 1 km (weather); the topic or search words the assistant chose (Wikipedia, web search)</td><td>Open-Meteo; Wikipedia; Tavily (web search)</td></tr>
 <tr><td>You ask for an on-phone answer to be asked again online, or a Flight landing-queue search runs after landing</td><td>The same as an online chat answer, sent once you have signal</td><td>Google's Gemini models, through Firebase AI Logic</td></tr>

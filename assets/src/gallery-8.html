@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="gallery.css"><style>
+.top { position: absolute; left: 90px; top: 64px; right: 90px; }
+.top h1 { margin-top: 10px; font-size: 58px; }
+.top p.lede { margin-top: 14px; font-size: 24px; }
+table { position: absolute; left: 90px; right: 90px; top: 330px; width: 1320px; border-collapse: collapse; }
+th { text-align: left; font-size: 19px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #46524B; padding: 0 18px 12px 0; border-bottom: 3px solid #0F1A14; }
+td { font-size: 24px; line-height: 1.3; padding: 16px 18px 16px 0; border-bottom: 1px solid #D5DBD7; vertical-align: top; }
+td.big { font-size: 34px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.big small { display: block; font-size: 19px; font-weight: 600; color: #46524B; margin-top: 2px; }
+td.where { white-space: nowrap; }
+td .miss { display: block; font-size: 19px; color: #46524B; margin-top: 4px; }
+.foot { position: absolute; left: 90px; right: 90px; bottom: 56px; font-size: 21px; color: #46524B; display: flex; justify-content: space-between; }
+.foot b { color: #0F1A14; }
+</style></head><body><div class="page">
+<div class="top"><div class="mark"><svg width="38" height="33" viewBox="0 0 30 26"><g fill="none" stroke="#1B4332" stroke-width="1.8"><rect x="1.5" y="17" width="5" height="7.5" rx="1"/><rect x="9" y="12" width="5" height="12.5" rx="1"/><rect x="16.5" y="7" width="5" height="17.5" rx="1"/><rect x="24" y="1.5" width="4.5" height="23" rx="1"/></g></svg><b>ZeroBars <em>AI</em></b></div><div class="kicker" style="margin-top:26px">Measured on a Galaxy S25, 28 Nov 2026</div><h1>A held-out test set, run on the phone and online.</h1><p class="lede">Written before any prompt was tuned on the phone; these are the first, held-out results. Every answer, every miss and the re-run after fixes are in the repository.</p></div>
+<table>
+  <tr><th>Test</th><th>On this phone</th><th>Online</th></tr>
+  <tr><td>20 trail questions<span class="miss">The phone's miss: asked whether the summit trail suits the dark, it gave the drops and fog but no sunset or turn-back time. Fixed in 0.5.2.</span></td><td class="big">19/20<small>median 1.2 s</small></td><td class="big">20/20<small>median 1.6 s</small></td></tr>
+  <tr><td>20 triage openings, routed to the first-aid tree<span class="miss">Injury details never leave the phone, so triage has no online column.</span></td><td class="big">20/20<small>median 0.9 s</small></td><td class="where">never sent</td></tr>
+  <tr><td>A tool chosen by on-device function calling, airplane mode</td><td class="big">0.7 s<small>set_timer, Gemini Nano 4</small></td><td class="where">not needed</td></tr>
+  <tr><td>Back in range: the "Updated answer" notice after signal returns</td><td class="where">answered first</td><td class="big">~4 s<small>re-checked online</small></td></tr>
+</table>
+<div class="foot"><span><b>Gemini Nano 4</b> (nano-v4-fast) on the phone, Gemini in the cloud, both through Firebase AI Logic.</span><span>eval/ in the repository</span></div>
+</div></body></html>

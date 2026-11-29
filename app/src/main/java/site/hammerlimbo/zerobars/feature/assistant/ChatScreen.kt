@@ -235,8 +235,8 @@ private fun ModelPicker(choice: ModelChoice, route: Route, online: Boolean, devi
             val cloudBlock = Routing.cloudBlocked(online, engine.budget.hasLeft(), device)
             val deviceBlock = Routing.deviceBlocked(device)
             ModelOption("Auto", "Online with signal, on this phone without. Recommended.", choice == ModelChoice.Auto, null) { pick(ModelChoice.Auto); open = false }
-            ModelOption("Online", "Gemini in the cloud. Longer answers, live weather" + (if (Tool.searchEnabled) ", web search." else " and Wikipedia."), choice == ModelChoice.Cloud, cloudBlock) { pick(ModelChoice.Cloud); open = false }
-            ModelOption("On this phone", "Gemini Nano. Works with no signal, and nothing leaves the phone.", choice == ModelChoice.Device, deviceBlock) { pick(ModelChoice.Device); open = false }
+            ModelOption("Online", "Made online. Longer answers, live weather" + (if (Tool.searchEnabled) ", web search." else " and Wikipedia."), choice == ModelChoice.Cloud, cloudBlock) { pick(ModelChoice.Cloud); open = false }
+            ModelOption("On this phone", "Made on this phone. Works with no signal, and nothing leaves the phone.", choice == ModelChoice.Device, deviceBlock) { pick(ModelChoice.Device); open = false }
         }
     }
 }

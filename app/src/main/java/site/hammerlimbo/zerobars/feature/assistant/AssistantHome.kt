@@ -136,7 +136,7 @@ fun AssistantHome(
 fun RouteBand(route: Route) {
     val p = LocalZb.current
     val (icon, words, bg) = when (route) {
-        Route.Cloud -> Triple(R.drawable.ic_cloud, "Online now: answers come from Gemini in the cloud.", p.paper2)
+        Route.Cloud -> Triple(R.drawable.ic_cloud, "Online now: answers are made online.", p.paper2)
         Route.Device -> Triple(R.drawable.ic_smartphone, "No signal needed: answers are made on this phone.", p.greenTint)
         // Before anything is sent, so not the "your message is kept" wording used after a message.
         is Route.Unavailable -> Triple(

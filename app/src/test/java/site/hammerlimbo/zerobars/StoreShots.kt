@@ -67,14 +67,14 @@ class StoreShots {
                     "Time zone: Europe/London (UTC+0)\nMoney: pound sterling; cards almost everywhere\nPower: type G plugs, 230 V"))
                 s.addTask(site.hammerlimbo.zerobars.feature.assistant.LandingTask(kind = "email", to = "team",
                     text = "Hi all, I land at 9 and will join the call late. Start without me; I'll catch up from the notes."))
-                s.addTask(site.hammerlimbo.zerobars.feature.assistant.LandingTask(kind = "search", text = "Heathrow Express timetable from Terminal 5 tonight"))
+                s.addTask(site.hammerlimbo.zerobars.feature.assistant.LandingTask(kind = "search", text = "Train times from the airport into the city tonight"))
             }
         }
         c.prefs.homeTab = key
         try { shot(dir, name) { HomeScreen(c, {}, {}) } } finally { c.prefs.homeTab = "assistant" }
     }
 
-    // Phone, in listing order: Assistant first, then Trail's safety loop, then the other three modes (Paddy, 27 Nov).
+    // Phone, in listing order: Assistant first, then Trail's safety loop, then the other three modes.
     @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone1() = shot("phone", "1-assistant-chat") { chat() }
     @Test @Config(qualifiers = "w412dp-h824dp-xxhdpi") fun phone2() { val t = c.triageTree; shot("phone", "2-triage-result") {
         var p = TriagePath.start(t, t.situation("sprain")!!); listOf("Yes", "No", "Yes").forEach { l -> p = p.choose(t, p.current(t).options.first { it.label == l }) }

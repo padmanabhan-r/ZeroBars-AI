@@ -10,9 +10,6 @@ ZeroBars AI
 
 The AI you'll need when you have zero bars: it answers with no signal.
 
-(Not "The only AI…": Play warns that ranking words in the short description can keep an app from being promoted.
-Sent for review 27 Nov 2026, 17:04 IST.)
-
 ## Full description
 
 Most AI apps stop the moment you lose signal. ZeroBars AI keeps answering. Gemini runs on your phone, so it works on a trail, at a campsite, on a boat offshore, on a plane or when the network is down, and Gemini in the cloud takes over when you're back in range. Every answer says where it was made: "On this phone" or "Checked online".

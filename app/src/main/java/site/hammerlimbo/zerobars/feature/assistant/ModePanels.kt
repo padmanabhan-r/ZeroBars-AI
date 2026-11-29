@@ -98,7 +98,7 @@ fun FlightPanel(container: AppContainer) {
             Spacer(Modifier.height(4.dp))
             Stamp("Written online · used on this phone in the air")
         } else {
-            Text("Prepare a destination pack while you have signal. Gemini in the cloud writes it; the phone's model uses it mid-air.", style = MaterialTheme.typography.bodyMedium, color = p.ink)
+            Text("Prepare a destination pack while you have signal. It's written online; the phone uses it mid-air.", style = MaterialTheme.typography.bodyMedium, color = p.ink)
         }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {

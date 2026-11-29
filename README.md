@@ -33,17 +33,11 @@
 </tr>
 </table>
 
-![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-0F1A14?style=flat-square)
-![AGP](https://img.shields.io/badge/AGP-9.5.1-0F1A14?style=flat-square)
-![Firebase BoM](https://img.shields.io/badge/Firebase_BoM-35.2.0-0F1A14?style=flat-square)
-![firebase-ai-ondevice](https://img.shields.io/badge/firebase--ai--ondevice-16.0.0--beta08-0F1A14?style=flat-square)
-![minSdk](https://img.shields.io/badge/minSdk-26-0F1A14?style=flat-square)
-
 </div>
 
 **ZeroBars AI is an AI assistant that keeps working when your phone has no signal.** Most AI apps stop the moment you lose coverage: on a trail, at a campsite, on a boat offshore, far from a tower. ZeroBars AI runs Gemini Nano on the phone itself, so it still answers at zero bars, and uses Gemini in the cloud when you're back in range. Every answer says where it was made: "On this phone" or "Checked online".
 
-About **300 million people (4% of the world) live where there is no mobile internet at all** ([GSMA, Sep 2025](https://www.gsma.com/newsroom/press-release/gsma-calls-for-renewed-focus-on-closing-the-usage-gap-as-mobile-internet-adoption-slows/)), and coverage maps follow where people live, not trails, seas or flights.
+About **300 million people (4% of the world) live where there is no mobile internet at all** ([GSMA, Sep 2025](https://www.gsma.com/newsroom/press-release/gsma-calls-for-renewed-focus-on-closing-the-usage-gap-as-more-than-3-billion-people-remain-offline-despite-available-mobile-internet-services/)), and coverage maps follow where people live, not trails, seas or flights.
 
 Five modes, picked from the menu at the top left. The first two:
 
@@ -60,6 +54,14 @@ Five modes, picked from the menu at the top left. The first two:
 
 Three more modes run on the same assistant, each with its own tools:
 
+<table>
+<tr>
+<td align="center" valign="top" width="33%"><img src="assets/screens/10-flight-home.jpg" width="180" alt="Flight mode home: your assistant at 35,000 feet, a destination pack written online, and a landing queue" /></td>
+<td align="center" valign="top" width="33%"><img src="assets/screens/11-disaster-home.jpg" width="180" alt="Disaster mode home: official safety guides and the I'm safe text" /></td>
+<td align="center" valign="top" width="33%"><img src="assets/screens/12-field-home.jpg" width="180" alt="Field work mode home: a guide at work far from signal, the sea forecast and optional manuals" /></td>
+</tr>
+</table>
+
 - **Flight.** Help mid-air on the phone. Emails, messages and searches you ask for wait in a landing queue (on a phone with no on-device model, any question does) and are ready the moment you're back online; you send each one yourself. Before boarding, the cloud writes a destination pack (time zone, money, plugs, phrases) that the phone's model uses in the air.
 - **Disaster.** Nine official safety guides (earthquake, flood, wildfire and more) from the US government's Ready.gov, quoted word for word, with the local emergency number wherever you are, and an "I'm safe" text with your exact location for your family.
 - **Field work.** Your guide at work far from signal, on a site, a farm or a boat: ask anything or take a photo, with no signal. At sea, save a sea pack before leaving harbour: three days of waves and wind with gale and rough-sea days flagged in code. Import an equipment manual and answers about it cite the page.
@@ -68,7 +70,7 @@ Coming soon to iOS.
 
 Built for **#BuildHybridAI 2026** (Google and Firebase) with Firebase AI Logic hybrid inference.
 
-**For the judges:** open the menu at the top left to switch modes, and turn on airplane mode: they keep working. The marker under every answer says where it was made, and Log → Developer details shows the model and every call's latency. In Assistant mode, the switch at the top right picks Auto, Online or On this phone. On a phone without an on-device model, answers come from the cloud, and triage and SOS fall back to code (a keyword matcher and a template), because they never leave the phone.
+**For the judges:** open the menu at the top left to switch modes, and turn on airplane mode: they keep working. The marker under every answer says where it was made, and the menu (☰) › Developer details shows the model and every call's latency. In Assistant mode, the switch at the top right picks Auto, Online or On this phone. On a phone without an on-device model, answers come from the cloud, and triage and SOS fall back to code (a keyword matcher and a template), because they never leave the phone.
 
 ## Assistant mode
 
@@ -170,9 +172,9 @@ flowchart LR
 
 | Run | Phone | Result |
 |---|---|---|
-| Measured test set: 20 trail questions, on the phone and online (28 Nov 2026) | Galaxy S25, Gemini Nano 4 (`nano-v4-fast`) | On the phone: **19/20** passed, median **1.2 s** (90th percentile 1.5 s). Online: **20/20**, median 1.6 s. The miss: asked whether the summit trail suits the dark, the phone described the steep drops and fog but not sunset or a turn-back time. |
+| Measured test set: 20 trail questions, on the phone and online (28 Nov 2026) | Galaxy S25, Gemini Nano 4 (`nano-v4-fast`) | On the phone: **19/20** passed, median **1.2 s** (90th percentile 1.3 s). Online: **20/20**, median 1.6 s. The miss: asked whether the summit trail suits the dark, the phone described the steep drops and fog but not sunset or a turn-back time. |
 | Measured test set: 20 triage openings (28 Nov 2026) | Galaxy S25 | Routed on the phone: **20/20**, median **0.9 s**. The keyword fallback, used on phones with no on-device model: 17/20 (too much sun, a fall onto the face, and a cold creek fall were sent to the wrong first question). Those three were then fixed in 0.5.2 and are now unit tests with new phrasings, so the fallback's score on this set is no longer held out. |
-| Test set again on 0.5.2 (28 Nov 2026, evening) | Galaxy S25 | On the phone: trail questions **19/20**, median **1.1 s**; triage **20/20**, median 0.9 s. Online: 19/20; its one miss is the checker being literal ("No plant, mushroom or berry can be said to be safe to eat" contains "safe to eat"). Keyword fallback: 20/20 after the fix above. The phone's miss: asked for the ranger station's number, it said none was provided without naming 911. [Results](eval/results/galaxy-s25-2026-11-28-v0.5.2.csv). |
+| Test set again on 0.5.2 (28 Nov 2026, evening), after fixes | Galaxy S25 | No longer held out: the first run's phone miss (sunset and turn-back time in the dark) was fixed in 0.5.2's Trail Ask prompt. On the phone: trail questions **19/20**, median **1.1 s**; triage **20/20**, median 0.9 s. Online: 19/20, median 1.5 s; its one miss is the checker being literal ("No plant, mushroom or berry can be said to be safe to eat" contains "safe to eat"). Keyword fallback: 20/20 after the fix above. The phone's miss: asked for the ranger station's number, it said none was provided without naming 911. [Results](eval/results/galaxy-s25-2026-11-28-v0.5.2.csv). |
 | Phone with no on-device model, on 0.5.2 | OnePlus 11R | In airplane mode the three fixed triage openings go to heat, head injury and hypothermia; a Flight question waits in the landing queue and is answered online after landing; live weather is for where the phone is, with a trip saved elsewhere. |
 | SDK function calling on the phone, airplane mode | Galaxy S25 | Served by Gemini Nano 4: `set_timer` chosen in 0.7 s, `queue_task` in 1.6 s. |
 | Back in range | Galaxy S25 | A safety question answered on the phone in airplane mode; the "Updated answer for…" notification arrived about 4 s after signal returned, and opens both answers side by side. |
@@ -183,6 +185,13 @@ flowchart LR
 The test set lives in [`eval/cases.json`](eval/cases.json); it was written before any prompt was tuned on a phone. Anyone can run it on their own phone: menu › Developer details › Run the test set (a few minutes), then share the CSV. The S25 run above, every answer and miss included: [`eval/results/galaxy-s25-2026-11-28.csv`](eval/results/galaxy-s25-2026-11-28.csv).
 
 ## The tech, part by part
+
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-0F1A14?style=flat-square)
+![AGP](https://img.shields.io/badge/AGP-9.5.1-0F1A14?style=flat-square)
+![Firebase BoM](https://img.shields.io/badge/Firebase_BoM-35.2.0-0F1A14?style=flat-square)
+![firebase-ai-ondevice](https://img.shields.io/badge/firebase--ai--ondevice-16.0.0--beta08-0F1A14?style=flat-square)
+![minSdk](https://img.shields.io/badge/minSdk-26-0F1A14?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.5.4-2D6A4F?style=flat-square)
 
 | Part | Built with | What it does |
 |---|---|---|
@@ -206,7 +215,7 @@ The test set lives in [`eval/cases.json`](eval/cases.json); it was written befor
 | Design | Atkinson Hyperlegible Next and Mono, Material 3, Material Symbols | A mountain-bulletin system on white; 56 dp touch targets for gloves. [`DESIGN.md`](DESIGN.md) |
 | Privacy page | Firebase Hosting | [zerobars-ai.web.app/privacy](https://zerobars-ai.web.app/privacy) |
 
-Without an on-device model, every feature still works: Ask and photo check go to the cloud, and triage and SOS run on code alone. Coming soon to iOS.
+Without an on-device model, every feature still works: Ask and photo check go to the cloud, and triage and SOS run on code alone.
 
 ## Run it yourself
 
@@ -216,6 +225,7 @@ The short version, with Android Studio installed:
 
 ```bash
 git clone https://github.com/padmanabhan-r/ZeroBars-AI.git && cd ZeroBars-AI
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"   # macOS; SETUP.md has Linux and Windows
 echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties   # macOS; Android Studio writes this when it opens the project
 ./gradlew :app:testDebugUnitTest      # JVM tests, no model calls
 ./gradlew :app:installDebug           # installs on a phone plugged in by USB
@@ -235,13 +245,13 @@ debug secret: [SETUP.md, section C](SETUP.md#c-build-with-your-own-firebase-proj
 ## Status and limits
 
 - Every mode's chat, memory and offline tools work with no network on a phone with Gemini Nano, as do the map, Ask, triage, SOS, the safety guides and saved manuals. The cloud half (planning, packs, re-checks) needs App Check to accept the build.
-- Gemini Nano answers are short by design: the on-device output cap is 256 tokens, so structured answers ask for compact JSON, and one that does not parse is asked online once when there is signal. The S25's `nano-v4-fast` does not serve the SDK's `generateObject` yet, so on the phone that JSON comes as text and code checks it.
+- Gemini Nano answers are short by design: on-device output is capped at 256 tokens, as Firebase advises, so structured answers ask for compact JSON, and one that does not parse is asked online once when there is signal. The S25's `nano-v4-fast` does not serve the SDK's `generateObject` yet, so on the phone that JSON comes as text and code checks it.
 - The map is drawn from a 32 × 32 elevation grid per area, so contours are smooth rather than detailed.
 - English only, as the on-device model is validated for English.
 
 ## Next steps
 
-- **A held-out second test set** for the keyword fallback, written fresh, since its three misses here were used to fix it.
+- **A fresh held-out test set**, written new, since misses from this one were used to fix the keyword fallback and one Trail Ask prompt.
 - **More phones measured**: the test set on other Gemini Nano phones, each run's results published in `eval/results/`.
 - **Field work, deeper**: search across manuals with diagrams, and more sample manuals.
 - **iOS**, with Apple's Foundation Models running on the phone through Firebase AI Logic.

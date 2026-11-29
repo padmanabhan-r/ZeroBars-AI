@@ -1,4 +1,4 @@
-# Local working material: research, rules brief, strategy, submission drafts
+# Local working notes
 docs/
 
 # Secrets
@@ -14,7 +14,7 @@ service-account*.json
 firebase-debug.log
 *-debug.log
 
-# Local tooling
+# Editors and OS
 .DS_Store
 .idea/
 .vscode/
@@ -35,8 +35,3 @@ local.properties
 captures/
 .externalNativeBuild/
 .cxx/
-
-
-
-
-# Working notes and design drafts stay local

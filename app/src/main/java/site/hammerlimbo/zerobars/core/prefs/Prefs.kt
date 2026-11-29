@@ -56,7 +56,7 @@ class Prefs(context: Context) {
         get() = sp.getString("status_numbers", "").orEmpty()
         set(v) { sp.edit().putString("status_numbers", v).apply() }
 
-    /** The mode picked last; Assistant is the default (Paddy, 27 Nov). */
+    /** The mode picked last; Assistant is the default */
     var homeTab: String
         get() = sp.getString("home_tab", "assistant").orEmpty()
         set(v) { sp.edit().putString("home_tab", v).apply() }

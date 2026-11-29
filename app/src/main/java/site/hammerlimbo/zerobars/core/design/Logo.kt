@@ -106,7 +106,7 @@ fun LogoIntro(onDone: () -> Unit) {
     val fall = CubicBezierEasing(0.55f, 0f, 0.75f, 0.2f)
     LaunchedEffect(Unit) {
         if (!still) {
-            // Paced so each bar can be seen going (Paddy, 27 Nov: the first version was too fast to read).
+            // Paced so each bar can be seen going.
             delay(450)
             (3 downTo 0).map { i ->
                 async {

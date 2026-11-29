@@ -2,10 +2,11 @@
 
 - **Project:** ZeroBars AI, the only AI you'll need when you have zero bars
 - **Event:** #BuildHybridAI 2026 (Devpost, Google / Firebase)
-- **Team:** Padmanabhan (Representative), Sharmila
+- **Team:** Padmanabhan (lead developer), Sharmila (ideas, suggestions and testing)
 - **Platforms:** Android (coming soon to iOS)
-- **Firebase AI Logic features used:** hybrid inference (on-device Gemini Nano, cloud Gemini fallback), App Check
-- **On-device and cloud models:** Gemini Nano through AICore (STABLE by default, PREVIEW switchable); `gemini-3.5-flash-lite` in the cloud. To be confirmed on the phones
+- **Firebase AI Logic features used:** hybrid inference (`PREFER_ON_DEVICE`, `ONLY_ON_DEVICE`, `ONLY_IN_CLOUD`), on-device
+  function calling, `generateObject` with `JsonSchema`, streaming, App Check with Play Integrity (enforced)
+- **On-device and cloud models:** Gemini Nano 4 through AICore (`nano-v4-fast` on the Galaxy S25, STABLE option; PREVIEW switchable); `gemini-3.5-flash-lite` in the cloud
 
 ## 2026-11-26 — Setup
 
@@ -19,10 +20,10 @@
 ## 2026-11-26/27 — Design direction, then the whole offline loop in code
 
 - **Design:** Direction: every screen reads as a mountain hazard bulletin. White leads
-  and green follows (Paddy's call mid-build); amber and red mean urgency only, always with words and a filled-step
-  count. Faces: Atkinson Hyperlegible Next and Mono. Eight design issues were fixed before code (a missing escalation line, an
-  SOS line that over-promised, placeholder first-aid wording credited to the IFRC, touch targets under 56 dp,
-  amber contrast). `DESIGN.md` is committed.
+  and green follows; amber and red mean urgency only, always with words and a filled-step count. Faces: Atkinson
+  Hyperlegible Next and Mono. Safety wording was settled before code: every outcome keeps its escalation line, the
+  SOS never promises help, first-aid text is quoted only from the IFRC, touch targets are at least 56 dp, and amber
+  meets contrast. `DESIGN.md` is committed.
 - **Facts found while building:** British Columbia stays on daylight time from 1 Nov 2026, so sunset on Mount
   Seymour on 28 Nov is 17:17, not 16:19. The pack now stores the UTC offset from planning time, because a phone's
   zone data can be older than the rule. The map script had counted a routing penalty as distance; the real
@@ -56,29 +57,64 @@
 - **Measured test set:** 40 held-out cases with pass rules and a runner on the phone (debug builds). No results yet.
 - **Also:** onboarding, "Report this answer", store screenshots at Play's sizes, `phone.sh`, the README. CI is
   green on GitHub.
-- **Play:** the app's Create form is filled on the HammerLimbo account and waits for Paddy's two declarations.
+- **Play:** the app's Create form is filled on the HammerLimbo account, waiting for the two owner declarations.
 
 ## 2026-11-27 (morning, IST) — On Google Play; Assistant, Flight, Disaster and Field work
 
 - **Google Play:** the app is created on the HammerLimbo account. 0.1.0, 0.2.0, 0.3.0 and 0.3.1 went to internal
   testing; every App content declaration, the listing (icon, feature graphic, 8 phone and 3 + 3 tablet screenshots)
   and store settings are filled. The first review was sent through closed testing at 10:08 IST, so approval publishes
-  nothing; production waits for Paddy.
+  nothing; production comes next.
 - **App Check on the Play build:** Play Integrity returned "App attestation failed" (403) while the app has never
-  passed a review. With Paddy's OK, App Check for Firebase AI Logic is in monitor mode until the review passes; it
+  passed a review. App Check for Firebase AI Logic is in monitor mode until the review passes; it
   goes back to enforced then. Developer details now shows App Check's result in words, which is how this was found
   from a phone across the world.
 - **Assistant mode** (the default): a chat with memory. Auto answers online with signal and on the phone without;
   the person can fix it to Online or On this phone. The app runs its own tool loop on both paths (on-device function
-  calling in the SDK is new, depends on the phone's model and falls back to the cloud, so tools stay offline this way): 20 tools, from a calculator and unit conversion to a cooking timer, the flashlight, sunset and
+  calling in the SDK is new and depends on the phone's model, so tools stay offline this way): 20 tools, from a calculator and unit conversion to a cooking timer, the flashlight, sunset and
   the saved trail; online it adds live weather, Wikipedia and web search (Tavily). Answers stream.
-- **Flight, Disaster and Field work** on the same engine. Disaster's nine Ready.gov guides are 197 sentences checked
+- **Flight, Disaster and Field work** on the same engine. Disaster's nine safety guides from Ready.gov are 197 sentences checked
   word for word against the saved pages; the model only opens and summarises them. Field work reads manuals on the
   phone (pdfbox-android) and searches them with BM25 in code, citing pages.
 - **The two models hand work to each other:** online answers leave a memo the phone's model picks the chat up from
   if the signal drops; the cloud writes destination packs and manual digests the phone carries; the phone drafts the
   Flight landing queue and the cloud finishes it after landing.
-- **From Paddy's phone tests:** starter questions did nothing (an empty list covered them), the logo's bars looked
+- **From phone tests:** starter questions did nothing (an empty list covered them), the logo's bars looked
   full at header size (a fixed outline closed them up), the opening was too fast, and tabs became a side menu. All
   fixed in 0.3.0 and 0.3.1.
 - **Tests:** 72 JVM tests, 0 failures; screen renders for every mode. No measured phone runs yet: the S25 run is next.
+
+## 2026-11-27 (evening) and 2026-11-28 — Live in production; measured on a Galaxy S25
+
+- **Google Play:** the first production release (0.4.3) was approved and the app was live on Google Play by 28 Nov;
+  0.4.4 to 0.5.3 followed through internal testing, then production (0.5.1 was live about three hours after it was
+  sent).
+- **App Check:** every Play install was refused attestation (403) because Firebase did not yet have Play's
+  app-signing certificate. Registered on 28 Nov at 12:06 IST; tokens were issued at once, and App Check is enforced
+  for Firebase AI Logic. Developer details shows "Passed (Play Integrity)" on the S25.
+- **SDK features on the phone:** on-device function calling (new in `firebase-ai-ondevice` 16.0.0-beta08) is used for
+  the assistant's 20 tools where the phone's model serves it; on the S25 in airplane mode Gemini Nano 4 chose
+  `set_timer` in 0.7 s and `queue_task` in 1.6 s. `generateObject` with a `JsonSchema` serves Ask and triage routing
+  where it is available; the S25's `nano-v4-fast` does not serve it yet, so on the phone the same JSON comes as text
+  that code checks.
+- **Measured test set on the S25** (held out, written before tuning): trail questions 19/20 on the phone (median
+  1.2 s), 20/20 online (median 1.6 s); triage openings 20/20 on the phone (median 0.9 s); the keyword fallback 17/20.
+  The misses were fixed in 0.5.2 (the keyword matcher and one Trail Ask prompt) and re-run: phone 19/20 and 20/20,
+  keyword fallback 20/20, no longer held out. Every answer is in `eval/results/`.
+- **Back in range:** a safety answer made on the phone in airplane mode was re-checked online, and the "Updated
+  answer" notice arrived about 4 s after signal returned.
+- **No on-device model (OnePlus 11R):** online answers and tools, a trip pack for a new trail in under a minute, a
+  destination pack and a sea forecast; in airplane mode triage and SOS by the keyword matcher and template, and a
+  Flight question waits in the landing queue until landing.
+- **Fixes from phone tests:** weather and sun times use where you are; the map no longer acts as if you're on a trail
+  far away; on-device answers stream in full; re-checked answers open beside the phone's answer; Ask can be cleared;
+  the assistant knows today's date (0.5.3).
+
+## 2026-11-29 — 0.5.4
+
+- The app's own words no longer name models: "Made online" and "Made on this phone" (model names stay in Developer
+  details).
+- "Trails near me" sends a location rounded to two decimals (about 1 km), like every other online lookup.
+- The assistant's food-safety rule covers wild plants, mushrooms, berries, fish and shellfish.
+- 0.5.4 to internal testing and production review. Tests: 95 JVM tests, 0 failures.
+

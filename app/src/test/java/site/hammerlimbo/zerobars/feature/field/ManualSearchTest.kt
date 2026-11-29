@@ -12,7 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
 
-/** Retrieval on the real sample manual , the same PDF the website serves. */
+/** Retrieval on the real sample manual, the same PDF the website serves. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ManualSearchTest {

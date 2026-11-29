@@ -169,7 +169,7 @@ class Planner(private val ai: AiRouter, private val packsDir: File) {
 
     /** The place at a point (OpenStreetMap's Nominatim reverse lookup), for "Trails near me". */
     suspend fun reverse(at: LatLon): Area {
-        val url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=12&lat=%.3f&lon=%.3f".format(Locale.UK, at.lat, at.lon)
+        val url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=12&lat=%.2f&lon=%.2f".format(Locale.UK, at.lat, at.lon)
         val o = runCatching { json.parseToJsonElement(get(url)).jsonObject }.getOrNull()
         val addr = o?.get("address")?.jsonObject
         fun a(k: String) = addr?.get(k)?.jsonPrimitive?.contentOrNull

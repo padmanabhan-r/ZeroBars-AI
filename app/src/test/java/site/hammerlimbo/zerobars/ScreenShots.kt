@@ -145,7 +145,7 @@ class ScreenShots {
                     "Time zone: Europe/London (UTC+0)\nMoney: pound sterling; cards almost everywhere\nPower: type G plugs, 230 V"))
                 s.addTask(site.hammerlimbo.zerobars.feature.assistant.LandingTask(kind = "email", to = "team",
                     text = "Hi all, I land at 9 and will join the call late. Start without me; I'll catch up from the notes."))
-                s.addTask(site.hammerlimbo.zerobars.feature.assistant.LandingTask(kind = "search", text = "Heathrow Express timetable from Terminal 5 tonight"))
+                s.addTask(site.hammerlimbo.zerobars.feature.assistant.LandingTask(kind = "search", text = "Train times from the airport into the city tonight"))
             }
         }
         modeHome("flight", "20-flight-home")
