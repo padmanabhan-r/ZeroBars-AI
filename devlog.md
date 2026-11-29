@@ -116,5 +116,5 @@
   details).
 - "Trails near me" sends a location rounded to two decimals (about 1 km), like every other online lookup.
 - The assistant's food-safety rule covers wild plants, mushrooms, berries, fish and shellfish.
-- 0.5.4 to internal testing and production review. Tests: 95 JVM tests, 0 failures.
+- 0.5.4 (versionCode 28) is live in production on Google Play, 178 countries and regions. Tests: 95 JVM tests, 0 failures.
 
