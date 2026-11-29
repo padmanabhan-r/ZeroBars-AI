@@ -130,6 +130,7 @@
   `heldout2-….csv` to share. Each chat case reads the same facts on every phone: one moment, one country, the demo
   destination pack, one sea forecast and the sample manual.
 - Not measured yet: runs on the Galaxy S25 and the OnePlus 11R are next, published in `eval/results/` with every miss.
-- 0.5.5 (versionCode 29) is on Google Play internal testing; production stays on 0.5.4. Tests:
+- 0.5.5 (versionCode 29) went to Google Play internal testing at 18:59 IST and to production the same evening, live in
+  178 countries and regions by 20:01 IST. Tests:
   `./gradlew :app:testDebugUnitTest`, 97 JVM tests, 0 failures (16 skipped by default: store-screenshot renders and
   live-network checks).
