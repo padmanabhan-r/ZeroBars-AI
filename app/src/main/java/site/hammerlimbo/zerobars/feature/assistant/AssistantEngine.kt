@@ -127,7 +127,10 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
         store.append(chatId, ChatMessage(role = "assistant", text = res.answer.text, served = r.served.name, latencyMs = r.latencyMs, tools = tools), mode.key)
     }
 
-    /** The tool loop: at most two tool calls, then an answer in words. */
+    /**
+     * The tool loop: at most two tool calls, then an answer in words. The held-out test set passes its own fixed
+     * [memory], [pack], clock ([now]) and [runTool], so every phone reads the same context; the app leaves them as they are.
+     */
     suspend fun answer(
         history: List<ChatMessage>,
         text: String,
@@ -135,10 +138,12 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
         mode: ChatMode = ChatMode.Assistant,
         memo: String = "",
         onProgress: (Progress) -> Unit = {},
+        memory: List<String> = store.memory.value.map { it.text },
+        pack: String = packFor(mode),
+        now: java.time.ZonedDateTime? = null,
+        runTool: suspend (ToolCall, Boolean, ChatMode) -> ToolOutcome = { call, device, m -> runner.run(call, device, m) },
     ): Answer {
         val inference = if (onDevice) InferenceMode.ONLY_ON_DEVICE else InferenceMode.ONLY_IN_CLOUD
-        val memory = store.memory.value.map { it.text }
-        val pack = packFor(mode)
         val results = mutableListOf<String>()
         val cards = mutableListOf<ToolUse>()
         var latency = 0L
@@ -146,7 +151,7 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
         var forceFinal = false
         for (round in 0..MAX_TOOL_CALLS) {
             val last = round == MAX_TOOL_CALLS || forceFinal
-            val prompt = AssistantPrompt.build(history, text, memory, results, onDevice, finalRound = last, mode = mode, pack = pack, memo = memo)
+            val prompt = AssistantPrompt.build(history, text, memory, results, onDevice, finalRound = last, mode = mode, pack = pack, memo = memo, now = now ?: java.time.ZonedDateTime.now())
             onProgress(Progress.Thinking(onDevice))
             // On a phone whose on-device model serves the SDK's function calling, tool rounds use it; the CALL line
             // in the reply is still understood, and any failure falls back to the app's own loop for this round.
@@ -172,7 +177,7 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
             // different words (Gemini Nano set a "rice" and a "rice timer" timer for one request).
             if (call.tool in ONCE_PER_MESSAGE && !seen.add(call.tool.id)) { forceFinal = true; continue }
             onProgress(Progress.UsingTool(call.tool.label))
-            val o = runner.run(call, onDevice, mode)
+            val o = runTool(call, onDevice, mode)
             results += "${call.tool.id}: ${o.result}"
             cards += o.card
         }
@@ -209,13 +214,13 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
     }
 
     /** What was prepared online for this mode, for the phone to use offline. */
-    fun packFor(mode: ChatMode): String = buildString {
+    fun packFor(mode: ChatMode): String {
         // The number for where the person is now (never a model's guess), so answers never say 911 in Chennai.
         val e = c.emergency
-        append(if (site.hammerlimbo.zerobars.core.geo.Measure.imperial) "Units: the user uses miles, feet and °F.\n" else "Units: the user uses kilometres, metres and °C.\n")
-        append("Local emergency number: ").append(e.number).append(" (").append(e.countryName.ifBlank { e.countryIso }).append(").\n")
-        store.packs.value[mode.key]?.let { append(it.title).append(": ").append(it.text) }
-        if (mode == ChatMode.Field) c.manuals.digests().takeIf { it.isNotBlank() }?.let { if (isNotEmpty()) append("\n"); append(it) }
+        return packText(
+            site.hammerlimbo.zerobars.core.geo.Measure.imperial, e.number, e.countryName.ifBlank { e.countryIso },
+            store.packs.value[mode.key], if (mode == ChatMode.Field) c.manuals.digests() else "",
+        )
     }
 
     /**
@@ -311,6 +316,14 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
     }
 
     companion object {
+        /** The text of [packFor], from its parts: also used by the held-out test set with fixed parts. */
+        fun packText(imperial: Boolean, number: String, country: String, modePack: ModePack?, manualDigests: String): String = buildString {
+            append(if (imperial) "Units: the user uses miles, feet and °F.\n" else "Units: the user uses kilometres, metres and °C.\n")
+            append("Local emergency number: ").append(number).append(" (").append(country).append(").\n")
+            modePack?.let { append(it.title).append(": ").append(it.text) }
+            manualDigests.takeIf { it.isNotBlank() }?.let { if (isNotEmpty()) append("\n"); append(it) }
+        }
+
         const val MAX_TOOL_CALLS = 2
         val ONCE_PER_MESSAGE = setOf(Tool.Timer, Tool.Flashlight, Tool.Remember, Tool.QueueTask, Tool.StatusText)
     }

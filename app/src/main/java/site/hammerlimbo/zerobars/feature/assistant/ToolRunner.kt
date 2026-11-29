@@ -62,7 +62,13 @@ object Zones {
 data class ToolOutcome(val result: String, val card: ToolUse)
 
 /** Runs one tool on the phone. Exact coordinates are given only to the on-device model; online they are rounded. */
-class ToolRunner(private val context: Context, private val c: AppContainer, private val store: AssistantStore) {
+class ToolRunner(
+    private val context: Context,
+    private val c: AppContainer,
+    private val store: AssistantStore,
+    /** The manuals the manual tool searches: the person's own in the app, a fixed copy of the sample in the test set. */
+    private val manualStore: site.hammerlimbo.zerobars.feature.field.ManualStore? = null,
+) {
     companion object { const val SEARCHES_PER_DAY = 20 }
 
     private val hhmm = DateTimeFormatter.ofPattern("HH:mm", Locale.UK)
@@ -180,8 +186,9 @@ class ToolRunner(private val context: Context, private val c: AppContainer, priv
                 Tool.Manual -> {
                     val q = str(a, "query").orEmpty()
                     val also = runCatching { a["also"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull } }.getOrNull().orEmpty().take(6)
-                    val hits = c.manuals.search(q, also)
-                    if (hits.isEmpty()) out(t, if (c.manuals.manuals.value.isEmpty()) "No manuals imported yet." else "Nothing in the manuals matches \"$q\".", "Nothing found for \"$q\"")
+                    val ms = manualStore ?: c.manuals
+                    val hits = ms.search(q, also)
+                    if (hits.isEmpty()) out(t, if (ms.manuals.value.isEmpty()) "No manuals imported yet." else "Nothing in the manuals matches \"$q\".", "Nothing found for \"$q\"")
                     else ToolOutcome(
                         "Passages (cite pages):\n" + hits.joinToString("\n") { (m, p, _) ->
                             "[${m.title}, p. ${p.page}" + (if (p.heading.isNotBlank()) ", ${p.heading}" else "") + "] ${p.text.take(if (onDevice) 550 else 1_200)}"

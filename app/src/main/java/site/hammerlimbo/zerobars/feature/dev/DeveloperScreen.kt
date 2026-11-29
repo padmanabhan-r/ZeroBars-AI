@@ -180,30 +180,58 @@ private fun Playground(container: AppContainer) {
     Hairline()
 }
 
-/** The measured test set (eval/cases.json), on the phone and online, with a CSV to share. Every build has it. */
+/**
+ * The measured test set (eval/cases.json), on the phone and online, with a CSV to share. Every build has it. Held-out
+ * set 2 (eval/heldout2.json) runs from its own button and exports as heldout2-….csv.
+ */
 @Composable
 private fun TestSet(container: AppContainer) {
     val p = LocalZb.current
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    val view = androidx.compose.ui.platform.LocalView.current
     var status by remember { mutableStateOf<String?>(null) }
+    var running by remember { mutableStateOf("") }
     var summary by remember { mutableStateOf<String?>(null) }
     var file by remember { mutableStateOf<java.io.File?>(null) }
     val scope = rememberCoroutineScope()
+    val heldoutCount = remember {
+        runCatching {
+            kotlinx.serialization.json.Json.parseToJsonElement(ctx.assets.open(site.hammerlimbo.zerobars.core.eval.HeldoutContext.FILE).bufferedReader().readText())
+                .let { (it as kotlinx.serialization.json.JsonObject)["cases"]?.let { c -> (c as kotlinx.serialization.json.JsonArray).size } ?: 0 }
+        }.getOrDefault(0)
+    }
+    fun start(which: String) {
+        status = "Starting…"; running = which; summary = null; file = null
+        view.keepScreenOn = true // on-device answers need the app in the foreground for the whole run
+        scope.launch {
+            val runner = site.hammerlimbo.zerobars.core.eval.EvalRunner(ctx, container)
+            val rows = mutableListOf<site.hammerlimbo.zerobars.core.eval.EvalRow>()
+            val prefix = if (which == "heldout2") "heldout2-" else ""
+            try {
+                if (which == "heldout2") runner.runHeldout(rows) { status = it } else rows += runner.run { status = it }
+                summary = if (rows.isEmpty()) "No cases in ${site.hammerlimbo.zerobars.core.eval.HeldoutContext.FILE}." else runner.summary(rows)
+                if (rows.isNotEmpty()) file = runner.export(rows, prefix)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                if (rows.isNotEmpty()) runner.export(rows, prefix + "partial-")
+                throw e
+            } catch (e: Exception) {
+                summary = "Stopped: ${e.message}"
+                if (rows.isNotEmpty()) file = runner.export(rows, prefix + "partial-")
+            } finally { status = null; running = ""; view.keepScreenOn = false }
+        }
+    }
     Spacer(Modifier.height(16.dp))
     Text("Measured test set", style = MaterialTheme.typography.titleSmall, color = p.ink)
     Text("Run it yourself: 20 trail questions on the phone and online, 20 triage openings on the phone and by keywords. Keep the app open and the screen on; about 6 minutes. Online answers here do not count against the day's allowance.",
         style = MaterialTheme.typography.bodySmall, color = p.ink2)
     Spacer(Modifier.height(8.dp))
-    ZbButton(status ?: "Run the test set", enabled = status == null, onClick = {
-        status = "Starting…"; summary = null
-        scope.launch {
-            val runner = site.hammerlimbo.zerobars.core.eval.EvalRunner(ctx, container)
-            try {
-                val rows = runner.run { status = it }
-                summary = runner.summary(rows); file = runner.export(rows)
-            } catch (e: Exception) { summary = "Stopped: ${e.message}" } finally { status = null }
-        }
-    })
+    ZbButton(if (running == "main") status ?: "Run the test set" else "Run the test set", enabled = status == null, onClick = { start("main") })
+    Spacer(Modifier.height(8.dp))
+    Text("Held-out set 2: $heldoutCount cases written separately, across Assistant, Trail, Flight, Disaster, Field work and triage, on the phone and online. Keep the app open and the screen on.",
+        style = MaterialTheme.typography.bodySmall, color = p.ink2)
+    Spacer(Modifier.height(8.dp))
+    ZbButton(if (running == "heldout2") status ?: "Run held-out set 2" else "Run held-out set 2", enabled = status == null,
+        style = site.hammerlimbo.zerobars.core.design.ZbButtonStyle.Line, onClick = { start("heldout2") })
     summary?.let { Text(it, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium, color = p.ink) }
     file?.let { f ->
         Spacer(Modifier.height(8.dp))
@@ -211,6 +239,7 @@ private fun TestSet(container: AppContainer) {
             val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, f.readText())
             ctx.startActivity(android.content.Intent.createChooser(send, "Share test results"))
         })
+        Text(f.name, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = p.ink2)
     }
     Spacer(Modifier.height(16.dp))
     Hairline()

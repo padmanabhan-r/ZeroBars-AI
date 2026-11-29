@@ -42,8 +42,9 @@ data class Passage(val page: Int, val text: String, val heading: String = "")
  * Equipment manuals for Field work mode, imported once and searched on the phone with no signal. Text comes out of
  * the PDF on the phone; passages are found by BM25 keyword search, so answers can cite the page they came from.
  */
-class ManualStore(private val context: Context) {
-    private val dir = File(context.filesDir, "manuals").apply { mkdirs() }
+class ManualStore(private val context: Context, folder: String = "manuals") {
+    /** [folder] is "manuals" in the app; the held-out test set keeps its own copy of the sample apart from the person's. */
+    private val dir = File(context.filesDir, folder).apply { mkdirs() }
     private val json = Json { ignoreUnknownKeys = true }
     private val _manuals = MutableStateFlow<List<Manual>>(emptyList())
     val manuals: StateFlow<List<Manual>> = _manuals
