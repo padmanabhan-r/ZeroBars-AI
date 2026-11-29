@@ -4,6 +4,7 @@
 - **Event:** #BuildHybridAI 2026 (Devpost, Google / Firebase)
 - **Team:** Padmanabhan (lead developer), Sharmila (ideas, suggestions and testing)
 - **Platforms:** Android (coming soon to iOS)
+- **Demo:** https://www.youtube.com/watch?v=J83_ZLToNhY (2:47)
 - **Firebase AI Logic features used:** hybrid inference (`PREFER_ON_DEVICE`, `ONLY_ON_DEVICE`, `ONLY_IN_CLOUD`), on-device
   function calling, `generateObject` with `JsonSchema`, streaming, App Check with Play Integrity (enforced)
 - **On-device and cloud models:** Gemini Nano 4 through AICore (`nano-v4-fast` on the Galaxy S25, STABLE option; PREVIEW switchable); `gemini-3.5-flash-lite` in the cloud

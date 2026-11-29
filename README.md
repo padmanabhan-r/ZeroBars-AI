@@ -13,6 +13,7 @@
 </tr>
 </table>
 
+[![Watch the demo (2:47)](https://img.shields.io/badge/Watch_the_demo-2:47-c8281c?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=J83_ZLToNhY)
 [![Privacy](https://img.shields.io/badge/Privacy_policy-2D6A4F?style=for-the-badge)](https://zerobars-ai.web.app/privacy)
 [![Website](https://img.shields.io/badge/zerobars--ai.web.app-1B4332?style=for-the-badge)](https://zerobars-ai.web.app)
 [![Set up and run](https://img.shields.io/badge/Set_up_and_run-2D6A4F?style=for-the-badge)](SETUP.md)
@@ -88,6 +89,10 @@ Coming soon to iOS.
 Built for **#BuildHybridAI 2026** (Google and Firebase) with Firebase AI Logic hybrid inference.
 
 **For the judges:** open the menu at the top left to switch modes, and turn on airplane mode: they keep working. The marker under every answer says where it was made, and the menu (☰) › Developer details shows the model and every call's latency. In Assistant mode, the switch at the top right picks Auto, Online or On this phone. On a phone without an on-device model, answers come from the cloud, and triage and SOS fall back to code (a keyword matcher and a template), because they never leave the phone.
+
+## Watch it
+
+<a href="https://www.youtube.com/watch?v=J83_ZLToNhY"><img src="assets/watch-thumbnail.jpg" width="100%" alt="Watch the ZeroBars AI demo on YouTube (2:47)" /></a>
 
 ## Assistant mode
 
