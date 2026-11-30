@@ -58,7 +58,11 @@
     "sun",
     "too much sun",
     "sunburn",
-    "heat exhaustion"
+    "heat exhaustion",
+    "stopped sweating",
+    "not sweating",
+    "flushed",
+    "scorching"
    ],
    "start": "heat-q0"
   },
@@ -80,7 +84,10 @@
     "dazed",
     "confused",
     "nose",
-    "knocked out"
+    "knocked out",
+    "forehead",
+    "woozy",
+    "skull"
    ],
    "start": "head-injury-q0"
   },
@@ -95,7 +102,19 @@
     "rattle",
     "viper",
     "cobra",
-    "adder"
+    "adder",
+    "bit me",
+    "bit my",
+    "bit his",
+    "bit her",
+    "bit him",
+    "fangs",
+    "puncture",
+    "two holes",
+    "2 holes",
+    "tiny holes",
+    "slither",
+    "slid away"
    ],
    "start": "snakebite-q0"
   },

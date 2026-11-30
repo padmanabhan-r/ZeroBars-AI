@@ -41,7 +41,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -63,7 +65,9 @@ import site.hammerlimbo.zerobars.core.design.ZbButton
 import site.hammerlimbo.zerobars.core.design.ZbButtonStyle
 import site.hammerlimbo.zerobars.core.design.ZbTopBar
 import site.hammerlimbo.zerobars.core.journal.Entry
+import site.hammerlimbo.zerobars.core.triage.CallNow
 import site.hammerlimbo.zerobars.core.triage.Node
+import site.hammerlimbo.zerobars.core.triage.Route
 import site.hammerlimbo.zerobars.core.triage.TriagePath
 import site.hammerlimbo.zerobars.core.triage.TriageTree
 import java.time.Instant
@@ -130,14 +134,19 @@ private fun TriageStart(container: AppContainer, online: Boolean, dialEmergency:
     var words by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var miss by remember { mutableStateOf(false) }
+    var callNow by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     fun go() {
         if (words.isBlank() || busy) return
-        busy = true; miss = false
+        busy = true; miss = false; callNow = false
         scope.launch {
             val r = container.triageRouter.route(words)
             busy = false
-            if (r != null) start(r.situation.id, r.restated, r.byModel) else miss = true
+            when (r) {
+                is Route -> start(r.situation.id, r.restated, r.byModel)
+                CallNow -> callNow = true
+                null -> miss = true
+            }
         }
     }
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -156,7 +165,14 @@ private fun TriageStart(container: AppContainer, online: Boolean, dialEmergency:
             )
             Spacer(Modifier.size(10.dp))
             ZbButton(if (busy) "Reading on this phone…" else "Continue", { go() }, enabled = words.isNotBlank() && !busy)
-            if (miss) Text("Not sure which that is. Pick the closest below.", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = p.modInk)
+            if (miss) Text("Pick the one closest to what happened.", Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyMedium, color = p.modInk)
+            if (callNow) Column(Modifier.padding(top = 16.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Assertive }) {
+                Text("Call ${container.emergencyNumber} now.", style = MaterialTheme.typography.headlineSmall, color = p.high)
+                Spacer(Modifier.size(10.dp))
+                ZbButton("Call ${container.emergencyNumber}", dialEmergency, style = ZbButtonStyle.Alarm, icon = R.drawable.ic_call)
+                Text("Then pick a guide below if one fits.", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = p.ink2)
+            }
             Spacer(Modifier.size(18.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 tree.situations.forEach { s ->

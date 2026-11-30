@@ -30,8 +30,8 @@ android {
         applicationId = "site.hammerlimbo.zerobars"
         minSdk = 26
         targetSdk = 36
-        versionCode = 29
-        versionName = "0.5.5"
+        versionCode = 30
+        versionName = "0.5.6"
         // Builds made on a computer prove themselves to App Check with a debug token; the Play build uses Play Integrity.
         buildConfigField("boolean", "APP_CHECK_DEBUG", "true")
         buildConfigField("String", "TAVILY_KEY", "\"$tavilyKey\"")

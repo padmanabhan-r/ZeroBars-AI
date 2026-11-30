@@ -123,6 +123,51 @@ class TriageTreeTest {
         assertEquals("heat", id("I think he's dehydrated"))
     }
 
+    /**
+     * The keyword fallback on held-out set 2 (OnePlus 11R, 29 Nov 2026) opened a sprain guide for a spurting gash beside
+     * a twisted ankle and for a bite with two holes, and found nothing for a forehead knock or for heat without the word
+     * "hot". Fixed here with new phrasings of the same patterns, not the test-set sentences.
+     */
+    @Test fun keywordFallbackOpensTheMostUrgentGuide() {
+        fun id(w: String) = KeywordMatcher.match(tree, w)?.id
+        // Heavy bleeding opens the bleeding guide whatever else happened (its first question still checks breathing).
+        assertEquals("severe-bleeding", id("twisted his ankle and fell, now there's blood spurting from his knee"))
+        assertEquals("severe-bleeding", id("rolled my ankle and cut my leg, the bleeding won't stop"))
+        // A tie goes to the more urgent guide: a cut on an arm is bleeding first.
+        assertEquals("severe-bleeding", id("a cut on her arm"))
+        // A bite that leaves two holes is a snake bite, even when nobody saw the snake.
+        assertEquals("snakebite", id("something bit his ankle in the long grass, two holes and it really hurts"))
+        assertEquals("head-injury", id("smacked my forehead on a branch and feel woozy"))
+        assertEquals("heat", id("he's flushed and not sweating any more after the long climb"))
+        // Rain is not blood.
+        assertEquals("hypothermia", id("it's pouring with rain, we're soaked and she's shivering"))
+    }
+
+    /**
+     * Chest pain, burns, seizures, strokes, choking, allergic reactions, shocks and poisoning go straight to the
+     * emergency call; the person can still pick a guide after. Held-out set 2 opened the sprain guide for a scald and
+     * for chest pain down the left arm, because both mentioned an arm.
+     */
+    @Test fun keywordFallbackSendsOtherEmergenciesStraightToTheCall() {
+        fun call(w: String) = KeywordMatcher.callNow(tree, w)
+        assertTrue(call("crushing chest pain, he's sweaty and pale"))
+        assertTrue(call("burned her hand on the camp stove"))
+        assertTrue(call("he's having a seizure"))
+        assertTrue(call("her lips are swelling after a bee sting, she's allergic"))
+        assertTrue(call("he's choking on food"))
+        assertTrue(call("got an electric shock from the pump"))
+        assertTrue(call("she can’t breathe properly"))
+        assertTrue(call("I think she's having a stroke, her face is drooping"))
+        assertEquals(null, KeywordMatcher.match(tree, "scalded his arm with boiling water"))
+        // These keep their own guides: heat stroke and sunburn are heat, "not breathing" is the unresponsive guide.
+        assertFalse(call("I think it's heat stroke"))
+        assertFalse(call("bad sunburn on her shoulders"))
+        assertFalse(call("my brother is burning up after a day in the sun"))
+        assertFalse(call("collapsed clutching his chest, not breathing"))
+        assertEquals("unresponsive", KeywordMatcher.match(tree, "collapsed clutching his chest, not breathing")?.id)
+        assertEquals("heat", KeywordMatcher.match(tree, "I think it's heat stroke")?.id)
+    }
+
     @Test fun sourceIsNamed() {
         assertTrue(tree.source.short.startsWith("IFRC International First Aid"))
     }

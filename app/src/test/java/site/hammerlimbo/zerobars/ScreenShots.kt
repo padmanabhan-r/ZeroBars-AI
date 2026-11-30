@@ -2,7 +2,10 @@ package site.hammerlimbo.zerobars
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Before
@@ -77,6 +80,17 @@ class ScreenShots {
         shot("07-log") { TrailShell(container, TrailTab.Log, onExit = {}, dialEmergency = {}) }
     }
     @Test fun triage() = shot("05-triage") { TrailShell(container, TrailTab.Triage, onExit = {}, dialEmergency = {}) }
+    /** Words for chest pain go straight to the emergency call, decided in code before any model reads them. */
+    @Test fun triageCallNow() {
+        kotlinx.coroutines.runBlocking { container.trips.load() }
+        compose.setContent { ZeroBarsTheme(dark = false) { TrailShell(container, TrailTab.Triage, onExit = {}, dialEmergency = {}) } }
+        compose.waitForIdle()
+        compose.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("crushing pain in his chest, down his left arm")
+        compose.onNodeWithText("Continue").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Then pick a guide below if one fits.").assertExists()
+        compose.onRoot().captureRoboImage("build/shots/05b-triage-call-now.png")
+    }
     @Test fun triageQuestion() {
         val tree = container.triageTree
         val s = tree.situation("sprain")!!

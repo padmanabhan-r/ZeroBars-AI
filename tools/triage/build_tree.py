@@ -103,7 +103,7 @@ outcome("sprain-out-care", "Moderate", find(P, "notes", "When in doubt"), sp_cor
 
 # --- Heat ---------------------------------------------------------------------------------------------------------------
 H = "heat"
-entry(H, "heat-q1", "Too hot: heat exhaustion or heatstroke", ["heat", "hot", "overheat", "sunstroke", "heatstroke", "dehydrat", "cramp", "dizzy in the sun"])
+entry(H, "heat-q1", "Too hot: heat exhaustion or heatstroke", ["heat", "hot", "overheat", "sunstroke", "heatstroke", "dehydrat", "cramp", "dizzy in the sun", "sun", "too much sun", "sunburn", "heat exhaustion", "stopped sweating", "not sweating", "flushed", "scorching"])
 h_ems1 = find(H, "getHelpIf", "The first aid provider should access emergency medical services (EMS) if the person: … shows")
 h_ems2 = find(H, "getHelpIf", "The first aid provider should access emergency medical services (EMS) if the person: … stops")
 question("heat-q1", "Moderate", "Are they confused, behaving unusually, or not responding?",
@@ -122,7 +122,7 @@ outcome("heat-out-exhaustion", "Moderate", "Stop, rest somewhere cool, and cool 
 
 # --- Head injury --------------------------------------------------------------------------------------------------------
 D = "head-injury"
-entry(D, "head-injury-q1", "Fall or knock to the head", ["head", "hit my head", "hit his head", "hit her head", "knock", "concussion", "fell", "fall", "bump"])
+entry(D, "head-injury-q1", "Fall or knock to the head", ["head", "hit my head", "hit his head", "hit her head", "knock", "concussion", "fell", "fall", "bump", "face first", "face", "dazed", "confused", "nose", "knocked out", "forehead", "woozy", "skull"])
 d_ems = [x["text"] for x in S[D]["getHelpIf"][:3]]
 question("head-injury-q1", "Low", "Did they black out, even for a few seconds?", [("Yes", "head-injury-out-ems"), ("No", "head-injury-q2"), ("Not sure", "head-injury-out-ems")], callIf=d_ems[0])
 question("head-injury-q2", "Low", "Are they confused, aggressive, slurring their words, or have they had a seizure?",
@@ -139,7 +139,7 @@ outcome("head-injury-out-observe", "Low", "Watch them for the next 24 hours.",
 
 # --- Snake bite ---------------------------------------------------------------------------------------------------------
 N = "snakebite"
-entry(N, "snakebite-q1", "Snake bite", ["snake", "bite", "bitten", "fang", "rattle", "viper", "cobra", "adder"])
+entry(N, "snakebite-q1", "Snake bite", ["snake", "bite", "bitten", "fang", "rattle", "viper", "cobra", "adder", "bit me", "bit my", "bit his", "bit her", "bit him", "fangs", "puncture", "two holes", "2 holes", "tiny holes", "slither", "slid away"])
 n_core = [x["text"] for x in S[N]["doNow"][:5]]
 n_help = [find(N, "getHelpIf", "Access emergency"), S[N]["getHelpIf"][1]["text"], S[N]["getHelpIf"][2]["text"], find(N, "getHelpIf", "It is important")]
 n_dont = [find(N, "doNot", "The following actions"), find(N, "doNot", "Do not try")]
@@ -151,7 +151,7 @@ outcome("snakebite-out-arm", "High", "Access emergency services now.", n_core, n
 
 # --- Hypothermia --------------------------------------------------------------------------------------------------------
 Y = "hypothermia"
-entry(Y, "hypothermia-q1", "Too cold, wet, shivering", ["cold", "freezing", "shiver", "hypotherm", "soaked", "wet", "numb", "frozen"])
+entry(Y, "hypothermia-q1", "Too cold, wet, shivering", ["cold", "freezing", "shiver", "hypotherm", "soaked", "wet", "numb", "frozen", "creek", "river", "lake", "stream", "fell in the water", "in the water", "soaking"])
 y_help = [find(Y, "getHelpIf", "For all cases"), S[Y]["getHelpIf"][2]["text"], find(Y, "getHelpIf", "If the person becomes unresponsive")]
 question("hypothermia-q1", "High", "Are they still shivering?", [("Yes", "hypothermia-q2"), ("No", "hypothermia-out-severe"), ("Not sure", "hypothermia-out-severe")], callIf=y_help[0])
 question("hypothermia-q2", "High", "Are they confused, drowsy, or less responsive than normal?",

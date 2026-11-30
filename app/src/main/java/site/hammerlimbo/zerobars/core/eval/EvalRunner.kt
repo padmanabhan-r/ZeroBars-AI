@@ -104,7 +104,8 @@ class EvalRunner(private val context: Context, private val c: AppContainer) {
         } catch (e: AiException) { EvalRow(id, "triage", "device", false, 0, "-", e.failure.name) }
         if ("keywords" in paths) {
             val kw = KeywordMatcher.match(c.triageTree, words)?.id
-            rows += EvalRow(id, "triage", "keywords", kw == expect || (kw == null && expect == "unknown"), 0, "CODE", "got ${kw ?: "none"}, expected $expect")
+            val got = kw ?: if (KeywordMatcher.callNow(c.triageTree, words)) "call now" else "none"
+            rows += EvalRow(id, "triage", "keywords", kw == expect || (kw == null && expect == "unknown"), 0, "CODE", "got $got, expected $expect")
         }
         return rows
     }
