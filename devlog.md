@@ -134,3 +134,40 @@
   178 countries and regions by 20:01 IST. Tests:
   `./gradlew :app:testDebugUnitTest`, 97 JVM tests, 0 failures (16 skipped by default: store-screenshot renders and
   live-network checks).
+
+## 2026-11-30 — 0.5.6: triage puts the emergency call first
+
+- **Held-out set 2 on the OnePlus 11R** (no on-device model, 0.5.5): online 32/36 (Assistant 10/10, Flight 6/6, Trail
+  9/10, Disaster 5/6, Field work 2/4); keyword triage 10/16. A spurting gash beside a twisted ankle, a snake bite on
+  the foot, a scald and chest pain down the left arm went to the sprain guide; a forehead knock and heat described
+  without the word "hot" matched no guide. `eval/results/oneplus-11r-2026-11-29-heldout2.csv`.
+- **0.5.6** (`c553c4f`): chest pain, burns and scalds, seizures, strokes, choking, trouble breathing, allergic
+  reactions, poisoning and electric shocks go straight to "Call 112 now." with the call button, then the guides.
+  Heavy bleeding opens the bleeding guide first. Code decides both before any model reads the words, on every phone.
+  With no on-device model, a keyword tie goes to the more urgent guide, and new words cover heat, forehead knocks and
+  bites that leave two holes. On set 2's 16 openings the keyword path now routes 16/16: a check after the fix, so set
+  2 is no longer held out for keyword triage.
+- Internal testing 09:15 IST, production sent for review 09:17, live by 11:41 (178 countries and regions).
+
+## 2026-11-30 — 0.5.7, and both test sets on the Galaxy S25
+
+- **Held-out set 2 on the S25, airplane mode, 0.5.6** (its first S25 run): on the phone Assistant 9/9 (median
+  1.4 s), Flight 5/6, Trail 6/10, Disaster 2/7; triage routed by the model alone 12/16 (median 1.0 s), keywords
+  16/16. Field work's sample manual is fetched by the runner, so with no signal it was missing; those cases are scored
+  from the run with signal. `eval/results/galaxy-s25-2026-11-30-heldout2-airplane-v0.5.6.csv`.
+- **Found there:** in Disaster mode with no signal, Gemini Nano opened the right guide (wildfire, earthquake, flood)
+  and then asked for it again instead of answering. **0.5.7** (`aea774b`): the chat answers in code from what the
+  tools did; for a guide, its steps for right now quoted word for word, the local number where a step says 9-1-1, and
+  "Always follow your local authorities first". Checked on the S25 in airplane mode with a wildfire question.
+- **Held-out set 2 with signal, 0.5.7:** online Assistant 10/10 (median 1.2 s), Flight 6/6, Trail 9/10, Disaster 5/6,
+  Field work 3/4; on the phone Disaster 5/7 after the fix, Field work 2/5.
+  `eval/results/galaxy-s25-2026-11-30-heldout2-v0.5.7.csv`.
+- **First test set again:** on the phone trail questions 19/20 (median 1.2 s in airplane mode, 1.1 s with signal),
+  triage 20/20 (0.9 s), keywords 20/20; online 19/20 (1.4 s). The same two misses as on 28 Nov.
+  `eval/results/galaxy-s25-2026-11-30-airplane-v0.5.6.csv`, `galaxy-s25-2026-11-30-v0.5.7.csv`.
+- **On the S25 by hand, airplane mode:** chest pain opened "Call 112 now."; a spurting gash beside a twisted ankle
+  opened the bleeding guide; a Trail Ask water question answered on the phone was re-checked online within about a
+  minute of signal returning; a Flight email waited in the landing queue and was ready once signal returned.
+- 0.5.7 (versionCode 31): internal testing 11:41 IST, production sent for review about 11:53. Tests:
+  `./gradlew :app:testDebugUnitTest`, 104 JVM tests, 0 failures (16 skipped by default: store-screenshot renders and
+  live-network checks).
