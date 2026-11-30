@@ -129,7 +129,7 @@ Any Android phone with **Android 8.0 or newer** runs it: triage, SOS, the offlin
 
 ## Trail mode
 
-1. **Triage, on the phone.** Say what happened in your own words. Gemini Nano reads them and picks one of seven situations (not responding, injured limb, heat, head knock, snake bite, cold and wet, bleeding). From there it is a fixed tree: one question per screen, big answers, an urgency scale read by count and word. Every first-aid step is quoted word for word from the IFRC International First Aid, Resuscitation and Education Guidelines 2025. The model never writes medical instructions, never lowers urgency, and never sends triage online.
+1. **Triage, on the phone.** Say what happened in your own words. Gemini Nano reads them and picks one of seven situations (not responding, injured limb, heat, head knock, snake bite, cold and wet, bleeding). Code reads the words first: chest pain, burns, seizures, strokes, choking and allergic reactions go straight to the emergency call ("Call 911 now." in the US, the local number elsewhere), and heavy bleeding straight to the bleeding guide. From there it is a fixed tree: one question per screen, big answers, an urgency scale read by count and word. Every first-aid step is quoted word for word from the IFRC International First Aid, Resuscitation and Education Guidelines 2025. The model never writes medical instructions, never lowers urgency, and never sends triage online.
 
 | What happened? | One question at a time | What to do now |
 |:--:|:--:|:--:|
@@ -149,7 +149,7 @@ Any Android phone with **Android 8.0 or newer** runs it: triage, SOS, the offlin
 
 | Feature | Inference mode | Why |
 |---|---|---|
-| Triage (routing your words to the tree) | `ONLY_ON_DEVICE`, keyword matcher fallback | Injury details never leave the phone. The steps are quoted from the IFRC guidelines, never written by a model. |
+| Triage (routing your words to the tree) | `ONLY_ON_DEVICE`, keyword matcher fallback | Injury details never leave the phone. The steps are quoted from the IFRC guidelines, never written by a model. Code checks the words before any model: emergencies outside the seven situations go straight to the call, heavy bleeding to the bleeding guide, and a keyword tie to the more urgent guide. [`TriageRouter.kt`](app/src/main/java/site/hammerlimbo/zerobars/core/triage/TriageRouter.kt) |
 | SOS draft | `ONLY_ON_DEVICE`, code template fallback | Exact coordinates leave the phone only in the text you send yourself. |
 | Ask (trail questions) | `PREFER_ON_DEVICE` | Works with no signal; falls back to the cloud on phones without Gemini Nano. |
 | Photo questions ("What's this?"), in every chat and in Trail | On the phone with no signal, online with it (the photo travels with the question as an image) | Plants, fish and shellfish are never called safe to eat; a bite or wound photo offers triage. |
@@ -201,12 +201,13 @@ flowchart LR
 | SDK function calling on the phone, airplane mode | Galaxy S25 | Served by Gemini Nano 4: `set_timer` chosen in 0.7 s, `queue_task` in 1.6 s. |
 | Back in range | Galaxy S25 | A safety question answered on the phone in airplane mode; the "Updated answer for…" notification arrived about 4 s after signal returned, and opens both answers side by side. |
 | Every mode with no on-device model | OnePlus 11R | Online answers and tools (timer, live weather, manual pages cited), a trip pack for a new trail in under a minute, a flight destination pack, a sea forecast; in airplane mode, triage and SOS by the keyword matcher and template. |
+| Held-out set 2, first run, on 0.5.5 (29 Nov 2026) | OnePlus 11R, no on-device model | Online: **32/36** (Assistant 10/10, Flight 6/6, Trail 9/10, Disaster 5/6, Field work 2/4). The online misses: a turn-back question answered with the ice and fog but no turn-back call, a landslide question that opened the flood guide, and two manual questions without the detail the checker looked for. Keyword triage: **10/16**. A spurting gash beside a twisted ankle, a snake bite on the foot, a scald and chest pain down the left arm went to the sprain guide; a forehead knock and heat described without the word "hot" matched no guide. All six were fixed in 0.5.6, with new phrasings as unit tests; on these 16 cases the keyword path now routes 16/16, a check after the fix rather than a held-out score. [Results](eval/results/oneplus-11r-2026-11-29-heldout2.csv). |
 | Triage tree: every path walked | JVM unit tests | All paths end at an outcome in at most six questions; urgency never drops; "Not sure" never leads somewhere safer than "No" |
 | Trail facts against published figures | JVM unit tests | Route 4.0 km each way (8.2 km return published); sunset on 28 Nov within 3 minutes of the forecast service's 17:17 |
 
 The test set lives in [`eval/cases.json`](eval/cases.json); it was written before any prompt was tuned on a phone. Anyone can run it on their own phone: menu › Developer details › Run the test set (a few minutes), then share the CSV. The S25 run above, every answer and miss included: [`eval/results/galaxy-s25-2026-11-28.csv`](eval/results/galaxy-s25-2026-11-28.csv).
 
-A second held-out set, [`eval/heldout2.json`](eval/heldout2.json), has 55 cases across Assistant, Trail, Flight, Disaster, Field work and triage. It was written from the fixed context each mode's model is given, without sight of the app's prompts, its code or the first set, and committed before its first run; nothing is tuned on it. Version 0.5.5 and later run it on the phone and online: menu › Developer details › Run held-out set 2. Its first results are not measured yet; they will be published in `eval/results/`, misses included.
+A second held-out set, [`eval/heldout2.json`](eval/heldout2.json), has 55 cases across Assistant, Trail, Flight, Disaster, Field work and triage. It was written from the fixed context each mode's model is given, without sight of the app's prompts, its code or the first set, and committed before its first run. Version 0.5.5 and later run it on the phone and online: menu › Developer details › Run held-out set 2. Its first run, on the OnePlus 11R, is in the table above, misses included. The keyword-triage misses from that run were fixed in 0.5.6, so for keyword triage the set is no longer held out; nothing else is tuned on it.
 
 ## The tech, part by part
 
@@ -215,7 +216,7 @@ A second held-out set, [`eval/heldout2.json`](eval/heldout2.json), has 55 cases 
 ![Firebase BoM](https://img.shields.io/badge/Firebase_BoM-35.2.0-0F1A14?style=flat-square)
 ![firebase-ai-ondevice](https://img.shields.io/badge/firebase--ai--ondevice-16.0.0--beta08-0F1A14?style=flat-square)
 ![minSdk](https://img.shields.io/badge/minSdk-26-0F1A14?style=flat-square)
-![Version](https://img.shields.io/badge/version-0.5.5-2D6A4F?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.5.6-2D6A4F?style=flat-square)
 
 | Part | Built with | What it does |
 |---|---|---|
@@ -275,7 +276,7 @@ debug secret: [SETUP.md, section C](SETUP.md#c-build-with-your-own-firebase-proj
 
 ## Next steps
 
-- **Measure held-out set 2** on the Galaxy S25 and the OnePlus 11R and publish every answer, since misses from the first set were used to fix the keyword fallback and one Trail Ask prompt.
+- **Held-out set 2 on the Galaxy S25**, on the phone in airplane mode and online, every answer published in `eval/results/` as for the OnePlus 11R.
 - **More phones measured**: the test set on other Gemini Nano phones, each run's results published in `eval/results/`.
 - **Field work, deeper**: search across manuals with diagrams, and more sample manuals.
 - **iOS**, with Apple's Foundation Models running on the phone through Firebase AI Logic.
