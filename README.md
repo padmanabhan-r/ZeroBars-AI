@@ -6,6 +6,12 @@
 
 **The only AI you'll need when you have zero bars.**
 
+Your personal AI assistant that works online and offline, powered by Gemini Nano on your device and Gemini in the
+cloud. From everyday questions and travel to outdoor emergencies and remote fieldwork, ZeroBars AI keeps you connected
+to AI even when you're disconnected from the internet.
+
+*No signal. No limits. Just intelligence wherever you go.*
+
 <table align="center">
 <tr>
 <td align="center" valign="middle" width="260"><a href="https://play.google.com/store/apps/details?id=site.hammerlimbo.zerobars"><img src="assets/play/google-play-badge.png" width="230" alt="Get it on Google Play" /></a><br /><sub>Free on Google Play. Coming soon to the App Store for iPhone.</sub></td>
