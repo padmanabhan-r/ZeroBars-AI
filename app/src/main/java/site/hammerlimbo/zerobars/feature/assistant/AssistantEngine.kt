@@ -146,6 +146,7 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
         val inference = if (onDevice) InferenceMode.ONLY_ON_DEVICE else InferenceMode.ONLY_IN_CLOUD
         val results = mutableListOf<String>()
         val cards = mutableListOf<ToolUse>()
+        val outcomes = mutableListOf<ToolOutcome>()
         var latency = 0L
         val seen = mutableSetOf<String>()
         var forceFinal = false
@@ -168,7 +169,8 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
             val sdkCall = native?.second?.let { f -> Tool.byId(f.name)?.let { ToolCall(it, f.args) } }
             val call = if (last) null else sdkCall ?: ToolCalls.parse(r.text)
             if (call == null) {
-                val words = if (ToolCalls.parse(r.text) != null) "I couldn't finish that. Try asking another way." else AssistantPrompt.clean(r.text)
+                // Asked for yet another tool on the last round: the chat says in code what the tools already did.
+                val words = if (ToolCalls.parse(r.text) != null) doneWords(outcomes) else AssistantPrompt.clean(r.text)
                 return Answer(words, r.served, latency, cards, if (r.served == Served.CLOUD) AssistantPrompt.memo(r.text) else "")
             }
             // The same call twice (a model repeating itself) runs once; then it must answer in words.
@@ -180,6 +182,7 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
             val o = runTool(call, onDevice, mode)
             results += "${call.tool.id}: ${o.result}"
             cards += o.card
+            outcomes += o
         }
         error("unreachable")
     }
@@ -325,6 +328,10 @@ class AssistantEngine(private val context: Context, private val c: AppContainer,
         }
 
         const val MAX_TOOL_CALLS = 2
+
+        /** What the tools did, in words: each tool's own words, else its card. Gemini Nano sometimes asks again instead of answering. */
+        fun doneWords(outcomes: List<ToolOutcome>): String =
+            outcomes.map { it.said.ifBlank { it.card.summary } }.distinct().joinToString("\n").ifBlank { "Try asking that another way." }
         val ONCE_PER_MESSAGE = setOf(Tool.Timer, Tool.Flashlight, Tool.Remember, Tool.QueueTask, Tool.StatusText)
     }
 }

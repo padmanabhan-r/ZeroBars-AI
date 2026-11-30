@@ -59,7 +59,8 @@ object Zones {
 }
 
 /** What a tool returned: [result] goes back to the model, [card] is shown under the answer. */
-data class ToolOutcome(val result: String, val card: ToolUse)
+/** What a tool did: [result] for the model, [card] for the chat, and [said]: words the chat shows when the model gives none. */
+data class ToolOutcome(val result: String, val card: ToolUse, val said: String = "")
 
 /** Runs one tool on the phone. Exact coordinates are given only to the on-device model; online they are rounded. */
 class ToolRunner(
@@ -180,7 +181,8 @@ class ToolRunner(
                     val g = site.hammerlimbo.zerobars.feature.disaster.GuideLoader.match(c.guides, str(a, "hazard").orEmpty())
                         ?: return out(t, "No safety guide for that. Guides: ${c.guides.guides.joinToString { it.title }}.", "No guide for that")
                     val steps = g.phases.joinToString(" ") { ph -> ph.title + ": " + ph.steps.take(3).joinToString(" ") }
-                    ToolOutcome("The app is showing the official Ready.gov guide \"${g.title}\". It begins: ${steps.take(700)}", ToolUse(t.id, "Safety guide: ${g.title}", link = "guide:${g.id}"))
+                    ToolOutcome("The app is showing the official Ready.gov guide \"${g.title}\". It begins: ${steps.take(700)}", ToolUse(t.id, "Safety guide: ${g.title}", link = "guide:${g.id}"),
+                        said = site.hammerlimbo.zerobars.feature.disaster.GuideLoader.nowAnswer(g, c.emergencyNumber))
                 }
                 Tool.StatusText -> ToolOutcome("The app is showing the \"I'm safe\" text, ready to send.", ToolUse(t.id, "\"I'm safe\" text", link = "status"))
                 Tool.Manual -> {

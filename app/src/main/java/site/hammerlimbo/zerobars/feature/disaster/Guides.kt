@@ -23,6 +23,23 @@ object GuideLoader {
 
     fun parse(text: String): Guides = json.decodeFromString(text)
 
+    /**
+     * The guide's steps for right now, quoted word for word: the warning phase when it has one, else the "during"
+     * phase, else the first. Where a step says 9-1-1 and the phone is elsewhere, the local number is named.
+     */
+    fun nowAnswer(g: Guide, localNumber: String): String {
+        val phase = g.phases.firstOrNull { it.title.contains("warning", ignoreCase = true) }
+            ?: g.phases.firstOrNull { it.title.contains("during", ignoreCase = true) }
+            ?: g.phases.first()
+        val steps = phase.steps.take(3)
+        return buildString {
+            append("From the official Ready.gov guide \"").append(g.title).append("\", ").append(phase.title).append(":\n")
+            steps.forEach { append("- ").append(it).append('\n') }
+            if (localNumber != "911" && steps.any { "9-1-1" in it }) append("Where a step says 9-1-1 (the US number), call ").append(localNumber).append(" here.\n")
+            append("Always follow your local authorities first. Tap the guide for every step.")
+        }
+    }
+
     /** The guide a person's words or a model's hazard name point to: id, title, then keywords. */
     fun match(g: Guides, words: String): Guide? {
         val w = words.lowercase()
