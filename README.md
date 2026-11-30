@@ -279,10 +279,9 @@ debug secret: [SETUP.md, section C](SETUP.md#c-build-with-your-own-firebase-proj
 
 ## Next steps
 
-- **Triage takes the more urgent pick**: when the phone's model and the keywords disagree, open the more urgent guide (on the S25 the model sent a bite with two holes to the sprain guide; the keywords route it to snake bite).
-- **More phones measured**: the test set on other Gemini Nano phones, each run's results published in `eval/results/`.
-- **Field work, deeper**: search across manuals with diagrams, and more sample manuals.
-- **iOS**, with Apple's Foundation Models running on the phone through Firebase AI Logic.
+- **Refining every mode** with people who work and travel far from signal (hikers, fishing crews, field technicians), each change measured on more Gemini Nano phones and published in `eval/results/`.
+- **The iOS app**: ZeroBars AI on iPhone, with Apple's Foundation Models running on the phone through Firebase AI Logic. Coming soon to the App Store.
+- **A paid subscription for the online modes**, through Google Play; ZeroBars AI stays free to install.
 
 ## Repository
 
