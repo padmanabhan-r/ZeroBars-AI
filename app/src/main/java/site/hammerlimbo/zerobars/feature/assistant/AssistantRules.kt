@@ -50,10 +50,12 @@ object Routing {
         DeviceStatus.DOWNLOADING, DeviceStatus.DOWNLOADABLE -> "The on-device AI is still downloading. Use Online for now, or try again soon."
         DeviceStatus.CHECKING -> "Still checking the AI on this phone. Try again in a moment."
         DeviceStatus.NO_FIREBASE -> NO_AI
+        DeviceStatus.NOT_READY -> "On-device AI is still setting up on this phone. Use Online for now: it switches over by itself once it's ready."
+        DeviceStatus.AICORE_OFF -> "Turn on Android AICore in the phone's settings to answer on this phone. Use Online for now."
         else -> "This phone has no on-device AI. Use Online when you have signal."
     }
 
-    const val OFFLINE_NO_DEVICE = "No signal, and this phone has no on-device AI. Your message is kept: send it again when you have signal."
+    const val OFFLINE_NO_DEVICE = "No signal, and on-device AI isn't available on this phone right now. Your message is kept: send it again when you have signal."
     const val CLOUD_OFFLINE_SWITCH = "No signal for online answers. Switch to Auto or On this phone to get an answer now."
     const val QUOTA = "Today's online answers are used up. Switch to On this phone, or try again tomorrow."
     const val NO_AI = "AI isn't set up in this build."

@@ -26,6 +26,8 @@ fun statusWords(s: DeviceStatus, bytes: Long): String = when (s) {
     DeviceStatus.CHECKING -> "Checking the AI on this phone"
     DeviceStatus.DOWNLOADABLE -> "On-device AI can be downloaded"
     DeviceStatus.DOWNLOADING -> if (bytes > 0) "Downloading on-device AI · ${bytes / 1_000_000} MB" else "Downloading on-device AI"
+    DeviceStatus.NOT_READY -> "On-device AI is still setting up on this phone: answers come online for now"
+    DeviceStatus.AICORE_OFF -> "Turn on Android AICore for AI on this phone: answers come online for now"
     DeviceStatus.UNAVAILABLE -> "No on-device AI on this phone: answers come online"
     DeviceStatus.NO_FIREBASE -> "AI is not set up in this build"
 }
@@ -37,10 +39,16 @@ fun AiStatusLine(ai: AiRouter, trailing: String? = null, modifier: Modifier = Mo
     val bytes by ai.downloadedBytes.collectAsStateWithLifecycle()
     val ready = s == DeviceStatus.AVAILABLE
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    // No on-device model: the line opens the list of phones that have one.
-    val tap = if (s == DeviceStatus.UNAVAILABLE) Modifier.clickable {
-        runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://zerobars-ai.web.app/#phones"))) }
-    } else Modifier
+    // No model yet: the line says what to do next. Phones without AICore get the list of phones that have one;
+    // AICore turned off opens its settings page; AICore still setting up opens the website's note on what to expect.
+    val tap = when (s) {
+        DeviceStatus.UNAVAILABLE -> Modifier.clickable { open(ctx, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://zerobars-ai.web.app/#phones"))) }
+        DeviceStatus.NOT_READY -> Modifier.clickable { open(ctx, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://zerobars-ai.web.app/#setting-up"))) }
+        DeviceStatus.AICORE_OFF -> Modifier.clickable {
+            open(ctx, android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$AICORE_PACKAGE")))
+        }
+        else -> Modifier
+    }
     Row(modifier.fillMaxWidth().heightIn(min = 40.dp).then(tap).padding(horizontal = inset), verticalAlignment = Alignment.CenterVertically) {
         Sym(
             if (ready) R.drawable.ic_check_circle_fill else R.drawable.ic_schedule,
@@ -53,6 +61,18 @@ fun AiStatusLine(ai: AiRouter, trailing: String? = null, modifier: Modifier = Mo
             color = if (ready) p.moss else p.ink2,
         )
         if (trailing != null) Text(trailing, style = MaterialTheme.typography.bodySmall, color = p.ink2)
-        else if (s == DeviceStatus.UNAVAILABLE) Text("Which phones?", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight(700)), color = p.moss)
+        else statusLink(s)?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight(700)), color = p.moss) }
     }
+}
+
+/** The small link at the end of the status line, when there is something to do. */
+fun statusLink(s: DeviceStatus): String? = when (s) {
+    DeviceStatus.UNAVAILABLE -> "Which phones?"
+    DeviceStatus.NOT_READY -> "What now?"
+    DeviceStatus.AICORE_OFF -> "Turn on"
+    else -> null
+}
+
+private fun open(ctx: android.content.Context, intent: android.content.Intent) {
+    runCatching { ctx.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }

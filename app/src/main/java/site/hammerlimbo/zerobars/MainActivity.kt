@@ -15,10 +15,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as ZeroBarsApp).container
-        container.prepareAi()
         container.loadTrips()
         if (savedInstanceState == null) pendingOpen.value = intent?.getStringExtra(EXTRA_OPEN)
         setContent { ZeroBarsTheme { AppRoot(container, showIntro = savedInstanceState == null) } }
+    }
+
+    /** The on-device model is checked every time the app comes to the front, so a model AICore fetched since shows up. */
+    override fun onResume() {
+        super.onResume()
+        (application as ZeroBarsApp).container.prepareAi()
     }
 
     override fun onNewIntent(intent: Intent) {

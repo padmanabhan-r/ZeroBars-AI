@@ -55,12 +55,28 @@ enum class AiUse(val key: String, val mode: InferenceMode?, val cloudMax: Int, v
 
 enum class Served(val words: String) { ON_DEVICE("On this phone"), CLOUD("Checked online") }
 
-enum class DeviceStatus { NO_FIREBASE, CHECKING, AVAILABLE, DOWNLOADABLE, DOWNLOADING, UNAVAILABLE }
+/**
+ * The on-device model's state. The SDK says UNAVAILABLE both for a phone that can never run Gemini Nano and for one
+ * whose Android AICore hasn't fetched the model yet, so the app tells them apart by looking at AICore itself:
+ * [NOT_READY] when AICore is installed and on but has no model yet, [AICORE_OFF] when AICore is installed but turned
+ * off, [UNAVAILABLE] when the phone has no AICore at all.
+ */
+enum class DeviceStatus { NO_FIREBASE, CHECKING, AVAILABLE, DOWNLOADABLE, DOWNLOADING, NOT_READY, AICORE_OFF, UNAVAILABLE }
+
+/** Android AICore, the system service that runs Gemini Nano. */
+const val AICORE_PACKAGE = "com.google.android.aicore"
+
+/** What the phone's AICore install says when the SDK reports no model: pure, so tests can walk every case. */
+fun withoutModel(aicoreInstalled: Boolean, aicoreEnabled: Boolean): DeviceStatus = when {
+    !aicoreInstalled -> DeviceStatus.UNAVAILABLE
+    !aicoreEnabled -> DeviceStatus.AICORE_OFF
+    else -> DeviceStatus.NOT_READY
+}
 
 /** Why a call failed, so each failure gets its own plain sentence and never a stack trace. */
 enum class AiFailure(val words: String) {
-    OFFLINE("No signal, and this phone has no on-device model for this."),
-    NO_DEVICE_MODEL("This phone has no on-device AI, so this can't run here."),
+    OFFLINE("No signal, and on-device AI isn't available on this phone right now."),
+    NO_DEVICE_MODEL("On-device AI isn't available on this phone right now, so this can't run here."),
     QUOTA("Today's online answers are used up. Answers on this phone still work."),
     APP_CHECK("This copy of the app couldn't be verified for online answers."),
     TIMEOUT("The model took too long. Try once more."),
@@ -141,26 +157,46 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
         val ext = statusModel?.onDeviceExtension
         val s = when {
             !firebaseReady -> DeviceStatus.NO_FIREBASE
-            ext == null -> DeviceStatus.UNAVAILABLE
+            ext == null -> aicoreState()
             else -> try {
                 when (ext.checkStatus()) {
                     OnDeviceModelStatus.AVAILABLE -> DeviceStatus.AVAILABLE
                     OnDeviceModelStatus.DOWNLOADABLE -> DeviceStatus.DOWNLOADABLE
                     OnDeviceModelStatus.DOWNLOADING -> DeviceStatus.DOWNLOADING
-                    else -> DeviceStatus.UNAVAILABLE
+                    else -> aicoreState()
                 }
             } catch (e: Exception) {
                 Log.i(TAG, "on-device status: ${e.javaClass.simpleName}")
-                DeviceStatus.UNAVAILABLE
+                aicoreState()
             }
         }
+        if (s != _status.value) Log.i(TAG, "on-device status now $s")
         _status.value = s
         return s
     }
 
-    /** Downloads the model when the phone can have it, then warms it up. Progress shows only during a real download. */
+    /** No model from the SDK: is AICore missing, turned off, or there and still without its model? */
+    private fun aicoreState(): DeviceStatus {
+        val info = try {
+            context.packageManager.getApplicationInfo(AICORE_PACKAGE, 0)
+        } catch (_: Exception) { null }
+        return withoutModel(aicoreInstalled = info != null, aicoreEnabled = info?.enabled == true)
+    }
+
+    private val preparing = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * Checks the model and downloads it when the phone can have it, then warms it up. Runs each time the app comes to
+     * the front, because AICore fetches its model on its own schedule (often hours after a new phone is set up), and
+     * the app should switch to it without a restart. Progress shows only during a real download.
+     */
     suspend fun prepare() {
-        val ext = statusModel?.onDeviceExtension ?: return
+        if (!preparing.compareAndSet(false, true)) return
+        try { prepareOnce() } finally { preparing.set(false) }
+    }
+
+    private suspend fun prepareOnce() {
+        val ext = statusModel?.onDeviceExtension ?: run { refreshStatus(); return }
         if (refreshStatus() == DeviceStatus.DOWNLOADABLE) {
             _status.value = DeviceStatus.DOWNLOADING
             try {

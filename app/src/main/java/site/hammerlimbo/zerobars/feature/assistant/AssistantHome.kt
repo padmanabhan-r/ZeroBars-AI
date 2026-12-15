@@ -141,7 +141,7 @@ fun RouteBand(route: Route) {
         // Before anything is sent, so not the "your message is kept" wording used after a message.
         is Route.Unavailable -> Triple(
             R.drawable.ic_signal_cellular_off,
-            if (route.words == Routing.OFFLINE_NO_DEVICE) "No signal, and this phone has no on-device AI: chat answers come once there is signal." else route.words,
+            if (route.words == Routing.OFFLINE_NO_DEVICE) "No signal, and on-device AI isn't available on this phone right now: chat answers come once there is signal." else route.words,
             p.modTint,
         )
     }

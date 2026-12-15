@@ -66,7 +66,7 @@ class AppContainer(private val context: Context) {
         }
     }
 
-    /** Check for the on-device model at start, download it if the phone can have it, and warm it up. */
+    /** Check for the on-device model (each time the app comes to the front), download it if the phone can have it, and warm it up. */
     fun prepareAi() { scope.launch { ai.prepare() } }
 
     /** Which country the person is in now, and so which emergency number to show. Worked out each time it is read. */

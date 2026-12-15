@@ -20,8 +20,9 @@ Three ways to run it, quickest first. Each step says what you should see, so you
 ## A. Install from Google Play
 
 Open [ZeroBars AI on Google Play](https://play.google.com/store/apps/details?id=site.hammerlimbo.zerobars) on the
-phone and install it. On first launch the app checks for Gemini Nano and downloads it if the phone supports it
-(Wi-Fi, a few minutes). Then try [the checks below](#try-it).
+phone and install it. Each time it opens, the app checks for Gemini Nano and downloads it if the phone supports it
+(Wi-Fi, a few minutes). On a brand-new phone Android may still be fetching the model; the app then says the on-device
+AI is still setting up, and switches to it by itself once it's there. Then try [the checks below](#try-it).
 
 ## B. Build from source, no Firebase
 
@@ -114,4 +115,6 @@ Do B first (clone, Java and SDK). Then:
 | "AI is not set up in this build" | `app/google-services.json` is missing. Do section C. |
 | Menu › Developer details: **App Check: Refused … App attestation failed** | Debug build: add the phone's debug secret (step 6). Play build: install it from Google Play, and update the Play Store and Google Play services. |
 | "No on-device AI on this phone: answers come online" | The phone is not on Google's Gemini Nano list. Everything still works, online. |
+| "On-device AI is still setting up on this phone" | Android AICore is on the phone but hasn't fetched Gemini Nano yet (common on a new phone). Keep it on Wi-Fi and charging, update Android AICore from Google Play, restart once, then reopen the app. |
+| "Turn on Android AICore for AI on this phone" | AICore is installed but disabled. Tap **Turn on** on that line, then **Enable** in the settings page it opens. |
 | On-device model stuck downloading | Stay on Wi-Fi with the app open; AICore downloads the model in the background. |
