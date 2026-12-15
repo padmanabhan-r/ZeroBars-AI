@@ -211,6 +211,17 @@ fun ChatScreen(
     }
 }
 
+/** The manual switch with its state read from the app: for the home screen of every chat mode. */
+@Composable
+fun ModelSwitch(container: site.hammerlimbo.zerobars.AppContainer) {
+    val engine = container.assistant
+    val online by container.connectivity.online.collectAsStateWithLifecycle()
+    val device by container.ai.status.collectAsStateWithLifecycle()
+    val choice by container.prefs.assistantModel.collectAsStateWithLifecycle()
+    val route = remember(choice, online, device) { engine.route(choice) }
+    ModelPicker(choice, route, online, device, engine) { container.prefs.setAssistantModel(it) }
+}
+
 /** Where the next answer will come from, and the manual switch: Auto, Online or On this phone. */
 @Composable
 private fun ModelPicker(choice: ModelChoice, route: Route, online: Boolean, device: site.hammerlimbo.zerobars.core.ai.DeviceStatus, engine: AssistantEngine, pick: (ModelChoice) -> Unit) {

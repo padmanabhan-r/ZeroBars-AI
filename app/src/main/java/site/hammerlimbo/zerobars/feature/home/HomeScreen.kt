@@ -110,7 +110,10 @@ fun HomeScreen(
                 Wordmark()
                 Text(modeTitle(tab) + " mode", style = MaterialTheme.typography.labelMedium, color = p.ink2, maxLines = 1)
             }
-            SignalChip(online)
+            // Chat modes get the same Auto / Online / On this phone switch as their chats; Trail keeps the signal chip.
+            if (site.hammerlimbo.zerobars.feature.assistant.ChatMode.entries.any { it.key == tab }) {
+                site.hammerlimbo.zerobars.feature.assistant.ModelSwitch(container)
+            } else SignalChip(online)
         }
         HeavyRule()
         AiStatusLine(container.ai)
