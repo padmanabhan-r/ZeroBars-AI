@@ -219,12 +219,20 @@ fun ModelSwitch(container: site.hammerlimbo.zerobars.AppContainer) {
     val device by container.ai.status.collectAsStateWithLifecycle()
     val choice by container.prefs.assistantModel.collectAsStateWithLifecycle()
     val route = remember(choice, online, device) { engine.route(choice) }
-    ModelPicker(choice, route, online, device, engine) { container.prefs.setAssistantModel(it) }
+    ModelPicker(choice, route, online, device, engine, compact = true) { container.prefs.setAssistantModel(it) }
+}
+
+/** The switch's label: where the next answer comes from. [compact] is the home screen's short form, which never crowds the name. */
+fun switchLabel(choice: ModelChoice, route: Route, compact: Boolean): String {
+    val phone = if (compact) "On phone" else "On this phone"
+    return if (choice == ModelChoice.Auto && route !is Route.Unavailable) {
+        if (route == Route.Device) phone else "Online"
+    } else when (choice) { ModelChoice.Auto -> "Auto"; ModelChoice.Cloud -> "Online"; ModelChoice.Device -> phone }
 }
 
 /** Where the next answer will come from, and the manual switch: Auto, Online or On this phone. */
 @Composable
-private fun ModelPicker(choice: ModelChoice, route: Route, online: Boolean, device: site.hammerlimbo.zerobars.core.ai.DeviceStatus, engine: AssistantEngine, pick: (ModelChoice) -> Unit) {
+private fun ModelPicker(choice: ModelChoice, route: Route, online: Boolean, device: site.hammerlimbo.zerobars.core.ai.DeviceStatus, engine: AssistantEngine, compact: Boolean = false, pick: (ModelChoice) -> Unit) {
     val p = LocalZb.current
     var open by remember { mutableStateOf(false) }
     val where = when (route) { Route.Cloud -> "Online"; Route.Device -> "On this phone"; is Route.Unavailable -> "Unavailable" }
@@ -234,11 +242,11 @@ private fun ModelPicker(choice: ModelChoice, route: Route, online: Boolean, devi
             onClick = { open = true }, shape = RoundedCornerShape(10.dp), color = if (route == Route.Device) p.greenTint else p.paper2,
             modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Model: ${choice.name}, answering $where. Change" },
         ) {
-            Row(Modifier.padding(start = 10.dp, end = 6.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(start = if (compact) 8.dp else 10.dp, end = if (compact) 4.dp else 6.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Sym(icon, size = 18.dp, tint = if (route == Route.Device) p.forest else p.ink)
-                Spacer(Modifier.width(6.dp))
-                Text(if (choice == ModelChoice.Auto && route !is Route.Unavailable) where else when (choice) { ModelChoice.Auto -> "Auto"; ModelChoice.Cloud -> "Online"; ModelChoice.Device -> "On this phone" },
-                    style = MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1)
+                Spacer(Modifier.width(if (compact) 4.dp else 6.dp))
+                Text(switchLabel(choice, route, compact),
+                    style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1, softWrap = false)
                 Sym(R.drawable.ic_chevron_right, Modifier.rotate(90f), size = 18.dp, tint = p.ink2)
             }
         }

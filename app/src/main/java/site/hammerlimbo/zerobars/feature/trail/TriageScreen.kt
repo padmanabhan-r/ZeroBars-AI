@@ -80,7 +80,12 @@ const val DISCLAIMER = "Guidance only — not a diagnosis. Call emergency servic
 
 /** Triage: what happened → one question per screen → what to do now. Never leaves the phone. */
 @Composable
-fun TriageScreen(container: AppContainer, online: Boolean, openSos: () -> Unit, dialEmergency: () -> Unit) {
+fun TriageScreen(container: AppContainer, online: Boolean, openSos: () -> Unit, dialEmergency: () -> Unit) =
+    site.hammerlimbo.zerobars.core.design.LargeType { TriageFlow(container, online, openSos, dialEmergency) }
+
+/** Triage keeps the larger type: it is read in an emergency, maybe in sun or with gloves. */
+@Composable
+private fun TriageFlow(container: AppContainer, online: Boolean, openSos: () -> Unit, dialEmergency: () -> Unit) {
     val tree = container.triageTree
     var situationId by rememberSaveable { mutableStateOf<String?>(null) }
     var visited by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
@@ -199,6 +204,12 @@ private fun TriageStart(container: AppContainer, online: Boolean, dialEmergency:
 internal fun TriageQuestion(
     container: AppContainer, online: Boolean, tree: TriageTree, path: TriagePath, node: Node, said: String,
     routedOnPhone: Boolean, openSos: () -> Unit, choose: (site.hammerlimbo.zerobars.core.triage.Option) -> Unit,
+) = site.hammerlimbo.zerobars.core.design.LargeType { TriageQuestionBody(container, online, tree, path, node, said, routedOnPhone, openSos, choose) }
+
+@Composable
+private fun TriageQuestionBody(
+    container: AppContainer, online: Boolean, tree: TriageTree, path: TriagePath, node: Node, said: String,
+    routedOnPhone: Boolean, openSos: () -> Unit, choose: (site.hammerlimbo.zerobars.core.triage.Option) -> Unit,
 ) {
     val p = LocalZb.current
     Column(Modifier.fillMaxSize()) {
@@ -243,6 +254,12 @@ internal fun TriageQuestion(
 
 @Composable
 internal fun TriageResult(
+    container: AppContainer, online: Boolean, tree: TriageTree, path: TriagePath, node: Node, said: String,
+    openSos: () -> Unit, dialEmergency: () -> Unit, onRestart: () -> Unit,
+) = site.hammerlimbo.zerobars.core.design.LargeType { TriageResultBody(container, online, tree, path, node, said, openSos, dialEmergency, onRestart) }
+
+@Composable
+private fun TriageResultBody(
     container: AppContainer, online: Boolean, tree: TriageTree, path: TriagePath, node: Node, said: String,
     openSos: () -> Unit, dialEmergency: () -> Unit, onRestart: () -> Unit,
 ) {

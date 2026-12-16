@@ -84,7 +84,9 @@ fun ZbButton(
                 Sym(icon, size = 22.dp)
                 Spacer(Modifier.width(10.dp))
             }
-            Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = if (height > 56.dp) 19.sp else 17.sp))
+            // Tall buttons read two sp larger than the theme's button size (so triage and SOS stay large under LargeType).
+            val base = MaterialTheme.typography.labelLarge.fontSize.value
+            Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = (if (height > 56.dp) base + 2 else base).sp))
         }
     }
 }

@@ -94,8 +94,13 @@ fun HomeScreen(
         },
     ) {
     Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding()) {
+        // The brand bar follows the phone's font size up to 130%, then holds, so the name never clips or wraps.
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1.3f)),
+        ) {
         Row(
-            Modifier.fillMaxWidth().height(60.dp).padding(start = 4.dp, end = 12.dp),
+            Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
@@ -108,12 +113,15 @@ fun HomeScreen(
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Wordmark()
-                Text(modeTitle(tab) + " mode", style = MaterialTheme.typography.labelMedium, color = p.ink2, maxLines = 1)
+                Text(modeTitle(tab) + " mode", style = MaterialTheme.typography.labelMedium, color = p.ink2, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
             // Chat modes get the same Auto / Online / On this phone switch as their chats; Trail keeps the signal chip.
             if (site.hammerlimbo.zerobars.feature.assistant.ChatMode.entries.any { it.key == tab }) {
+                Spacer(Modifier.width(8.dp))
                 site.hammerlimbo.zerobars.feature.assistant.ModelSwitch(container)
             } else SignalChip(online)
+        }
         }
         HeavyRule()
         AiStatusLine(container.ai)
@@ -166,7 +174,7 @@ fun HomeScreen(
             // The person's own trip, never the bundled sample: the sample sits behind "View the sample trail".
             val current = trip?.takeIf { it.pack.tripId !in site.hammerlimbo.zerobars.feature.trail.SAMPLE_TRIPS } ?: mine.firstOrNull()
             Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(if (current != null) "Your trip" else "Your trips", style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), color = p.ink)
+                Text(if (current != null) "Your trip" else "Your trips", style = MaterialTheme.typography.titleLarge, color = p.ink)
                 Spacer(Modifier.weight(1f))
                 if (current?.offlineReady == true) Stamp("Offline ready")
             }

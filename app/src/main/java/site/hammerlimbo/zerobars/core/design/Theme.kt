@@ -90,20 +90,43 @@ private fun style(size: Int, weight: Int, line: Double, tracking: Double = 0.0) 
     fontFeatureSettings = TABULAR,
 )
 
+/** Everyday text, at standard Android sizes. Everything is in sp, so it still grows with the phone's font size. */
 val ZbTypography = Typography(
-    displaySmall = style(36, 800, 1.04, -0.025),   // the Home headline
-    headlineMedium = style(30, 800, 1.06, -0.025), // triage verdict
-    headlineSmall = style(28, 800, 1.12, -0.02),   // triage question
-    titleLarge = style(22, 800, 1.2, -0.015),      // trip name, section heads
-    titleMedium = style(20, 700, 1.15, -0.01),     // app bar title
+    displaySmall = style(32, 800, 1.05, -0.025),   // the Home headline
+    headlineMedium = style(28, 800, 1.08, -0.025),
+    headlineSmall = style(26, 800, 1.12, -0.02),
+    titleLarge = style(20, 800, 1.2, -0.015),      // trip name, section heads
+    titleMedium = style(18, 700, 1.15, -0.01),     // app bar title
     titleSmall = style(15, 800, 1.3),              // small bold heads
-    bodyLarge = style(17, 400, 1.45),              // answers, body
-    bodyMedium = style(15, 400, 1.4),
+    bodyLarge = style(16, 400, 1.45),              // answers, body
+    bodyMedium = style(14, 400, 1.4),
     bodySmall = style(13, 400, 1.35),
-    labelLarge = style(17, 700, 1.0),              // buttons
+    labelLarge = style(15, 700, 1.0),              // buttons
     labelMedium = style(14, 700, 1.2),             // chips
     labelSmall = style(12, 500, 1.2),              // nav labels
 )
+
+/** Triage and SOS: read in an emergency, maybe in sun or with gloves, so they keep the larger sizes. */
+val ZbTypographyLarge = Typography(
+    displaySmall = style(36, 800, 1.04, -0.025),
+    headlineMedium = style(30, 800, 1.06, -0.025), // triage verdict
+    headlineSmall = style(28, 800, 1.12, -0.02),   // triage question
+    titleLarge = style(22, 800, 1.2, -0.015),
+    titleMedium = style(20, 700, 1.15, -0.01),
+    titleSmall = style(15, 800, 1.3),
+    bodyLarge = style(17, 400, 1.45),
+    bodyMedium = style(15, 400, 1.4),
+    bodySmall = style(13, 400, 1.35),
+    labelLarge = style(17, 700, 1.0),
+    labelMedium = style(14, 700, 1.2),
+    labelSmall = style(12, 500, 1.2),
+)
+
+/** Wraps an emergency screen so it keeps the larger type. */
+@Composable
+fun LargeType(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = MaterialTheme.colorScheme, typography = ZbTypographyLarge, content = content)
+}
 
 /** Coordinates only: the one place the mono face appears. */
 val CoordStyle = TextStyle(fontFamily = AtkinsonMono, fontWeight = FontWeight(600), fontSize = 17.sp, letterSpacing = (-0.02).em)

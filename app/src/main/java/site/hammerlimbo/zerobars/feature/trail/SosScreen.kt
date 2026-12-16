@@ -73,7 +73,12 @@ private val CONDITIONS = listOf("Can't walk", "Awake", "Bleeding", "Very cold")
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SosScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, dialEmergency: () -> Unit) {
+fun SosScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, dialEmergency: () -> Unit) =
+    site.hammerlimbo.zerobars.core.design.LargeType { SosBody(container, online, onBack, dialEmergency) }
+
+/** The SOS draft keeps the larger type: it is read in an emergency. */
+@Composable
+private fun SosBody(container: AppContainer, online: Boolean, onBack: () -> Unit, dialEmergency: () -> Unit) {
     val p = LocalZb.current
     val ctx = LocalContext.current
     val trips by container.trips.trips.collectAsStateWithLifecycle()
