@@ -246,7 +246,7 @@ private fun ModelPicker(choice: ModelChoice, route: Route, online: Boolean, devi
                 Sym(icon, size = 18.dp, tint = if (route == Route.Device) p.forest else p.ink)
                 Spacer(Modifier.width(if (compact) 4.dp else 6.dp))
                 Text(switchLabel(choice, route, compact),
-                    style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1, softWrap = false)
+                    style = MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1, softWrap = false)
                 Sym(R.drawable.ic_chevron_right, Modifier.rotate(90f), size = 18.dp, tint = p.ink2)
             }
         }

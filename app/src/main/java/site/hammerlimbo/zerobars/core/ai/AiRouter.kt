@@ -423,7 +423,7 @@ class AiRouter(private val context: Context, private val budget: CloudBudget) {
             }
             if (sb.isEmpty()) {
                 val f = if (e is AiException) e.failure else classify(e, mode)
-                Log.w(TAG, "${use.key} stream failed: $f (${e.javaClass.simpleName}: ${e.message})")
+                Log.w(TAG, "${use.key} stream failed: $f (" + generateSequence<Throwable>(e) { it.cause }.joinToString(" <- ") { "${it.javaClass.simpleName}: ${it.message}" } + ")")
                 throw record(use, f, e)
             }
             // Text already arrived: keep what came, as a cut-off answer is better than none.

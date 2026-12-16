@@ -71,7 +71,7 @@ fun BarsMark(
 }
 
 @Composable
-fun Wordmark(size: TextUnit = 19.sp, modifier: Modifier = Modifier) {
+fun Wordmark(size: TextUnit = 22.sp, modifier: Modifier = Modifier) {
     val p = LocalZb.current
     Text(
         buildAnnotatedString {

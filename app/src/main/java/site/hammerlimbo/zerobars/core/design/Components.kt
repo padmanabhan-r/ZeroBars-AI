@@ -84,9 +84,7 @@ fun ZbButton(
                 Sym(icon, size = 22.dp)
                 Spacer(Modifier.width(10.dp))
             }
-            // Tall buttons read two sp larger than the theme's button size (so triage and SOS stay large under LargeType).
-            val base = MaterialTheme.typography.labelLarge.fontSize.value
-            Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = (if (height > 56.dp) base + 2 else base).sp))
+            Text(text, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -132,7 +130,7 @@ fun UrgencyScale(level: Urgency, trailing: String, modifier: Modifier = Modifier
         Row(verticalAlignment = Alignment.Bottom) {
             Text("Urgency", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight(700)), color = p.ink2)
             Spacer(Modifier.width(6.dp))
-            Text(level.label, style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
+            Text(level.label, style = MaterialTheme.typography.headlineSmall,
                 color = if (level == Urgency.High) p.high else p.ink)
             Spacer(Modifier.weight(1f))
             Text(trailing, style = MaterialTheme.typography.bodySmall, color = p.ink2)

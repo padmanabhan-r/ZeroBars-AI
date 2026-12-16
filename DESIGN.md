@@ -39,83 +39,77 @@ typography:
     fontFamily: "Atkinson Hyperlegible Next, sans-serif"
     fontSize: "36sp"
     fontWeight: 800
-    lineHeight: 1.04
+    lineHeight: "44sp"
     letterSpacing: "-0.025em"
     fontFeature: "tnum, lnum"
-  headlineLarge:
-    fontFamily: "Atkinson Hyperlegible Next, sans-serif"
-    fontSize: "30sp"
-    fontWeight: 800
-    lineHeight: 1.05
-    letterSpacing: "-0.025em"
   headlineMedium:
     fontFamily: "Atkinson Hyperlegible Next, sans-serif"
     fontSize: "28sp"
     fontWeight: 800
-    lineHeight: 1.12
-    letterSpacing: "-0.02em"
+    lineHeight: "36sp"
+    letterSpacing: "-0.025em"
   headlineSmall:
     fontFamily: "Atkinson Hyperlegible Next, sans-serif"
     fontSize: "24sp"
     fontWeight: 800
-    lineHeight: 1.15
-    letterSpacing: "-0.015em"
+    lineHeight: "32sp"
+    letterSpacing: "-0.02em"
   titleLarge:
     fontFamily: "Atkinson Hyperlegible Next, sans-serif"
     fontSize: "22sp"
     fontWeight: 800
-    lineHeight: 1.2
+    lineHeight: "28sp"
     letterSpacing: "-0.015em"
     fontFeature: "tnum, lnum"
   titleMedium:
     fontFamily: "Atkinson Hyperlegible Next, sans-serif"
-    fontSize: "20sp"
+    fontSize: "16sp"
     fontWeight: 700
-    lineHeight: 1.15
+    lineHeight: "24sp"
     letterSpacing: "-0.01em"
   titleSmall:
     fontFamily: "Atkinson Hyperlegible Next, sans-serif"
-    fontSize: "19sp"
-    fontWeight: 700
-    lineHeight: 1.2
+    fontSize: "14sp"
+    fontWeight: 800
+    lineHeight: "20sp"
   bodyLarge:
     fontFamily: "Atkinson Hyperlegible Next, sans-serif"
-    fontSize: "17sp"
+    fontSize: "16sp"
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: "24sp"
     fontFeature: "tnum, lnum"
   bodyMedium:
     fontFamily: "Atkinson Hyperlegible Next, sans-serif"
-    fontSize: "15sp"
+    fontSize: "14sp"
     fontWeight: 400
-    lineHeight: 1.4
+    lineHeight: "20sp"
   bodySmall:
     fontFamily: "Atkinson Hyperlegible Next, sans-serif"
-    fontSize: "13sp"
+    fontSize: "12sp"
     fontWeight: 400
-    lineHeight: 1.35
+    lineHeight: "16sp"
     fontFeature: "tnum, lnum"
   labelLarge:
     fontFamily: "Atkinson Hyperlegible Next, sans-serif"
-    fontSize: "17sp"
+    fontSize: "14sp"
     fontWeight: 700
-    lineHeight: 1
+    lineHeight: "20sp"
   labelMedium:
     fontFamily: "Atkinson Hyperlegible Next, sans-serif"
-    fontSize: "15sp"
+    fontSize: "12sp"
     fontWeight: 700
-    lineHeight: 1.2
+    lineHeight: "16sp"
   labelSmall:
     fontFamily: "Atkinson Hyperlegible Next, sans-serif"
-    fontSize: "13sp"
-    fontWeight: 700
-    lineHeight: 1.3
+    fontSize: "11sp"
+    fontWeight: 500
+    lineHeight: "16sp"
     fontFeature: "tnum, lnum"
   coordinate:
     fontFamily: "Atkinson Hyperlegible Mono, monospace"
-    fontSize: "17sp"
+    fontSize: "16sp"
     fontWeight: 600
-    lineHeight: 1.35
+    lineHeight: "24sp"
     letterSpacing: "-0.02em"
     fontFeature: "tnum"
 rounded:
@@ -254,7 +248,7 @@ Values below are given in CSS px, which map 1:1 to dp in the Jetpack Compose + M
 
 Every screen reads like a mountain hazard bulletin: one plain judgement in big type, a three-step urgency scale you can read by count as well as colour, short imperatives, and a stamp saying where and when the answer was made ("On this phone · 15:10"). It is printed matter on white paper. Green-black ink carries the words. Forest and moss green are the issuing authority: the trail ahead, the trusted action, the "On this phone" stamp. Amber and red are reserved for urgency and hazards and never appear without words and a filled-step count.
 
-Structure comes from rules, not boxes. A 2dp ink rule opens every section (the home band, the urgency block, "Trail mode", "Do this now"), and 1dp hairlines divide fields, facts and list rows. Surfaces are flat. Shadows appear only on things that float over the map. Type is large and heavy for judgements (800 weight), plain at 17sp for reading, and every number uses tabular figures so times and distances line up.
+Structure comes from rules, not boxes. A 2dp ink rule opens every section (the home band, the urgency block, "Trail mode", "Do this now"), and 1dp hairlines divide fields, facts and list rows. Surfaces are flat. Shadows appear only on things that float over the map. Type is heavy for judgements (800 weight) and plain at the standard 16sp for reading, and every number uses tabular figures so times and distances line up.
 
 The world rejects the outdoor-app default: a photo hero, rounded green cards and badges. There is no photography or illustration on any screen. Density is "next step, not the whole manual": one question per triage screen, one answer per Ask turn, and controls sized for a gloved thumb.
 
@@ -330,21 +324,23 @@ Urgency and stamp colours that M3 has no role for (`urgencyLow`, `urgencyModerat
 **Character:** Both faces come from the Braille Institute and are built for low vision, glare and stress. Heavy weights (800) with tight tracking give the bulletin its stamped judgement; the same face at 400 reads plainly at arm's length.
 
 ### Hierarchy
-All sizes in sp; never fixed. The scale must survive the S25's large font scale.
-- **Display Small** (800, 36sp, 1.04, -0.025em): the Home question "Something wrong out here?", and the big measures on the map sheet ("2.2 km", at -0.03em, line-height 1, unit at 18sp).
-- **Headline Large** (800, 30sp, 1.05): the triage verdict ("Get help to get Ana down.").
-- **Headline Medium** (800, 28sp, 1.12): the one triage question per screen. Balanced wrap.
-- **Headline Small** (800, 24sp): the urgency level word beside "Urgency" (15sp/700 Ink 2).
-- **Title Large** (800, 22sp, -0.015em): trip name on the trip card; the trip fact numerals (8.0 km, 1,449 m, 17:17).
-- **Title Medium** (700, 20sp, 1.15): top app bar title; section headers ("Trail mode") take it at 800.
-- **Title Small** (700, 19sp, 1.2): triage answer options and the 64dp alarm button label.
-- **Body Large** (400, 17sp, 1.45): Ask answers (max about 36ch), "Do this now" steps (1.35), hero supporting line. The SOS message text sits at 18sp/500.
-- **Body Medium** (400, 15sp, 1.4): secondary prose: trip location, "You said", escalation line, SOS intro. The triage disclaimer is 14sp.
-- **Body Small** (400, 13sp, 1.35): meta lines, fact captions, scale labels (500), the safety-loop descriptions.
-- **Label Large** (700, 17sp): button labels.
-- **Label Medium** (700, 15sp): quick-ask chips, condition tags.
-- **Label Small** (700, 13sp): provenance stamps, the offline-ready tag. Navigation bar labels are 12sp/500, active 12sp/700.
-- **Coordinate** (Mono 600, 17sp, -0.02em, tabular): latitude/longitude, always five decimals. The build also sets the "Do this now" step ordinals in Mono 600 Moss.
+Every size and line height is the standard Material 3 type scale, in sp, so text follows the phone's own font size
+setting and the app looks the size every other Android app does. The typeface, weights and tight tracking are ours;
+the sizes never are. Larger text comes from the phone's font size setting, never from a custom size. The home top bar
+follows the font size up to 130% and then holds, so the name never clips.
+- **Display Small** (800, 36sp/44): the mode homes' opening question ("Ask anything, even at zero bars.", "Something wrong out here?") and the big measures on the map sheet.
+- **Headline Medium** (800, 28sp/36): the triage verdict.
+- **Headline Small** (800, 24sp/32): the one triage question per screen; the urgency level word beside "Urgency".
+- **Title Large** (800, 22sp/28): the wordmark, trip name, section heads, trip fact numerals.
+- **Title Medium** (700, 16sp/24): top app bar titles; triage answer options.
+- **Title Small** (800, 14sp/20): small bold heads.
+- **Body Large** (400, 16sp/24): answers, "Do this now" steps, the SOS message text, hero supporting lines.
+- **Body Medium** (400, 14sp/20): secondary prose: trip location, "You said", escalation line, SOS intro.
+- **Body Small** (400, 12sp/16): meta lines, fact captions, scale labels.
+- **Label Large** (700, 14sp/20): button labels and the Auto / Online / On this phone switch.
+- **Label Medium** (700, 12sp/16): the mode name under the wordmark, chips, condition tags.
+- **Label Small** (500, 11sp/16): navigation labels, map labels.
+- **Coordinate** (Mono 600, 16sp, -0.02em, tabular): latitude/longitude, always five decimals.
 
 In Compose, apply `fontFeatureSettings = "tnum, lnum"` to the styles that carry figures (display, title large, body, labels); it only changes digits.
 

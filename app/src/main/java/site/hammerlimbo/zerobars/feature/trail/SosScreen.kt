@@ -73,12 +73,7 @@ private val CONDITIONS = listOf("Can't walk", "Awake", "Bleeding", "Very cold")
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SosScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, dialEmergency: () -> Unit) =
-    site.hammerlimbo.zerobars.core.design.LargeType { SosBody(container, online, onBack, dialEmergency) }
-
-/** The SOS draft keeps the larger type: it is read in an emergency. */
-@Composable
-private fun SosBody(container: AppContainer, online: Boolean, onBack: () -> Unit, dialEmergency: () -> Unit) {
+fun SosScreen(container: AppContainer, online: Boolean, onBack: () -> Unit, dialEmergency: () -> Unit) {
     val p = LocalZb.current
     val ctx = LocalContext.current
     val trips by container.trips.trips.collectAsStateWithLifecycle()
@@ -135,7 +130,7 @@ private fun SosBody(container: AppContainer, online: Boolean, onBack: () -> Unit
             Column(Modifier.padding(horizontal = 20.dp).border(2.dp, p.ink, RoundedCornerShape(14.dp)).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)) {
                 BasicTextField(
                     value = text, onValueChange = { text = it; edited = true },
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, color = p.ink),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = p.ink),
                     cursorBrush = SolidColor(p.moss), modifier = Modifier.fillMaxWidth().semantics { contentDescription = "SOS message" },
                 )
                 Spacer(Modifier.size(10.dp))

@@ -80,12 +80,7 @@ const val DISCLAIMER = "Guidance only — not a diagnosis. Call emergency servic
 
 /** Triage: what happened → one question per screen → what to do now. Never leaves the phone. */
 @Composable
-fun TriageScreen(container: AppContainer, online: Boolean, openSos: () -> Unit, dialEmergency: () -> Unit) =
-    site.hammerlimbo.zerobars.core.design.LargeType { TriageFlow(container, online, openSos, dialEmergency) }
-
-/** Triage keeps the larger type: it is read in an emergency, maybe in sun or with gloves. */
-@Composable
-private fun TriageFlow(container: AppContainer, online: Boolean, openSos: () -> Unit, dialEmergency: () -> Unit) {
+fun TriageScreen(container: AppContainer, online: Boolean, openSos: () -> Unit, dialEmergency: () -> Unit) {
     val tree = container.triageTree
     var situationId by rememberSaveable { mutableStateOf<String?>(null) }
     var visited by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
@@ -204,12 +199,6 @@ private fun TriageStart(container: AppContainer, online: Boolean, dialEmergency:
 internal fun TriageQuestion(
     container: AppContainer, online: Boolean, tree: TriageTree, path: TriagePath, node: Node, said: String,
     routedOnPhone: Boolean, openSos: () -> Unit, choose: (site.hammerlimbo.zerobars.core.triage.Option) -> Unit,
-) = site.hammerlimbo.zerobars.core.design.LargeType { TriageQuestionBody(container, online, tree, path, node, said, routedOnPhone, openSos, choose) }
-
-@Composable
-private fun TriageQuestionBody(
-    container: AppContainer, online: Boolean, tree: TriageTree, path: TriagePath, node: Node, said: String,
-    routedOnPhone: Boolean, openSos: () -> Unit, choose: (site.hammerlimbo.zerobars.core.triage.Option) -> Unit,
 ) {
     val p = LocalZb.current
     Column(Modifier.fillMaxSize()) {
@@ -239,7 +228,7 @@ private fun TriageQuestionBody(
                     Surface(onClick = { choose(o) }, shape = RoundedCornerShape(14.dp), color = p.paper, border = BorderStroke(1.5.dp, p.ink),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp)) {
                         Row(Modifier.padding(start = 18.dp, end = 14.dp).heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(o.label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(fontSize = MaterialTheme.typography.labelLarge.fontSize * 1.12f), color = p.ink)
+                            Text(o.label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = p.ink)
                             Sym(R.drawable.ic_chevron_right, tint = p.ink2)
                         }
                     }
@@ -254,12 +243,6 @@ private fun TriageQuestionBody(
 
 @Composable
 internal fun TriageResult(
-    container: AppContainer, online: Boolean, tree: TriageTree, path: TriagePath, node: Node, said: String,
-    openSos: () -> Unit, dialEmergency: () -> Unit, onRestart: () -> Unit,
-) = site.hammerlimbo.zerobars.core.design.LargeType { TriageResultBody(container, online, tree, path, node, said, openSos, dialEmergency, onRestart) }
-
-@Composable
-private fun TriageResultBody(
     container: AppContainer, online: Boolean, tree: TriageTree, path: TriagePath, node: Node, said: String,
     openSos: () -> Unit, dialEmergency: () -> Unit, onRestart: () -> Unit,
 ) {

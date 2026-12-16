@@ -81,55 +81,34 @@ val AtkinsonMono = FontFamily(
 /** Tabular figures, so distances and times do not jitter as they change. */
 const val TABULAR = "tnum, lnum"
 
-private fun style(size: Int, weight: Int, line: Double, tracking: Double = 0.0) = TextStyle(
+/** Material 3's standard size and line height for each role; only the typeface, weight and spacing are ours. */
+private val Standard = Typography()
+
+private fun TextStyle.zb(weight: Int, tracking: Double = 0.0) = copy(
     fontFamily = AtkinsonNext,
     fontWeight = FontWeight(weight),
-    fontSize = size.sp,
-    lineHeight = (size * line).sp,
     letterSpacing = tracking.em,
     fontFeatureSettings = TABULAR,
 )
 
-/** Everyday text, at standard Android sizes. Everything is in sp, so it still grows with the phone's font size. */
+/** Standard Android type sizes, all in sp, so text grows with the phone's own font size setting and nothing else. */
 val ZbTypography = Typography(
-    displaySmall = style(32, 800, 1.05, -0.025),   // the Home headline
-    headlineMedium = style(28, 800, 1.08, -0.025),
-    headlineSmall = style(26, 800, 1.12, -0.02),
-    titleLarge = style(20, 800, 1.2, -0.015),      // trip name, section heads
-    titleMedium = style(18, 700, 1.15, -0.01),     // app bar title
-    titleSmall = style(15, 800, 1.3),              // small bold heads
-    bodyLarge = style(16, 400, 1.45),              // answers, body
-    bodyMedium = style(14, 400, 1.4),
-    bodySmall = style(13, 400, 1.35),
-    labelLarge = style(15, 700, 1.0),              // buttons
-    labelMedium = style(14, 700, 1.2),             // chips
-    labelSmall = style(12, 500, 1.2),              // nav labels
+    displaySmall = Standard.displaySmall.zb(800, -0.025),   // the Home headline
+    headlineMedium = Standard.headlineMedium.zb(800, -0.025), // triage verdict
+    headlineSmall = Standard.headlineSmall.zb(800, -0.02),   // triage question, urgency level
+    titleLarge = Standard.titleLarge.zb(800, -0.015),        // trip name, section heads
+    titleMedium = Standard.titleMedium.zb(700, -0.01),       // app bar title
+    titleSmall = Standard.titleSmall.zb(800),                // small bold heads
+    bodyLarge = Standard.bodyLarge.zb(400),                  // answers, body
+    bodyMedium = Standard.bodyMedium.zb(400),
+    bodySmall = Standard.bodySmall.zb(400),
+    labelLarge = Standard.labelLarge.zb(700),                // buttons, chips
+    labelMedium = Standard.labelMedium.zb(700),
+    labelSmall = Standard.labelSmall.zb(500),                // nav labels
 )
-
-/** Triage and SOS: read in an emergency, maybe in sun or with gloves, so they keep the larger sizes. */
-val ZbTypographyLarge = Typography(
-    displaySmall = style(36, 800, 1.04, -0.025),
-    headlineMedium = style(30, 800, 1.06, -0.025), // triage verdict
-    headlineSmall = style(28, 800, 1.12, -0.02),   // triage question
-    titleLarge = style(22, 800, 1.2, -0.015),
-    titleMedium = style(20, 700, 1.15, -0.01),
-    titleSmall = style(15, 800, 1.3),
-    bodyLarge = style(17, 400, 1.45),
-    bodyMedium = style(15, 400, 1.4),
-    bodySmall = style(13, 400, 1.35),
-    labelLarge = style(17, 700, 1.0),
-    labelMedium = style(14, 700, 1.2),
-    labelSmall = style(12, 500, 1.2),
-)
-
-/** Wraps an emergency screen so it keeps the larger type. */
-@Composable
-fun LargeType(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = MaterialTheme.colorScheme, typography = ZbTypographyLarge, content = content)
-}
 
 /** Coordinates only: the one place the mono face appears. */
-val CoordStyle = TextStyle(fontFamily = AtkinsonMono, fontWeight = FontWeight(600), fontSize = 17.sp, letterSpacing = (-0.02).em)
+val CoordStyle = TextStyle(fontFamily = AtkinsonMono, fontWeight = FontWeight(600), fontSize = 16.sp, letterSpacing = (-0.02).em)
 
 @Composable
 fun ZeroBarsTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
