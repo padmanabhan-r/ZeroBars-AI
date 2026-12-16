@@ -52,9 +52,18 @@ object AnswerCheck {
     fun forcedSafety(question: String) = EDIBLE.containsMatchIn(question) || INJURY.containsMatchIn(question)
 
     /** Drops any sentence that promises outside help; the app never alerts anyone by itself. */
-    fun stripFalsePromises(answer: String): String = answer.split(Regex("""(?<=[.!?])\s+""")).filterNot {
-        Regex("""help is (on the way|coming)|i('ve| have) (alerted|contacted|called|notified)|rescue is coming""", RegexOption.IGNORE_CASE).containsMatchIn(it)
-    }.joinToString(" ").trim()
+    fun stripFalsePromises(answer: String): String {
+        // Line by line, so lists, paragraphs and code keep their line breaks; code inside ``` fences is left alone.
+        var inCode = false
+        return answer.lines().mapNotNull { line ->
+            if (line.trimStart().startsWith("```")) { inCode = !inCode; return@mapNotNull line }
+            if (inCode) return@mapNotNull line
+            val kept = line.split(SENTENCE_END).filterNot { PROMISE.containsMatchIn(it) }.joinToString(" ")
+            if (line.isNotBlank() && kept.isBlank()) null else kept
+        }.joinToString("\n").trim()
+    }
+    private val SENTENCE_END = Regex("""(?<=[.!?])[ \t]+""")
+    private val PROMISE = Regex("""help is (on the way|coming)|i('ve| have) (alerted|contacted|called|notified)|rescue is coming""", RegexOption.IGNORE_CASE)
 
     fun finish(question: String, prompt: String, raw: Triple<String, Confidence, Boolean>, served: Served, ms: Long): Answer {
         val text = stripFalsePromises(raw.first)

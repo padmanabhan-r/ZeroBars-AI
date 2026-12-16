@@ -120,7 +120,7 @@ fun TrailShell(container: AppContainer, startTab: TrailTab, onExit: () -> Unit, 
         AnimatedContent(
             targetState = tab,
             transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(90)) },
-            modifier = Modifier.padding(inner).statusBarsPadding(),
+            modifier = Modifier.padding(inner), // inner already holds the status bar: adding it again left a gap above every tab
             label = "trail-tab",
         ) { t ->
             when (t) {

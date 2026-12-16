@@ -1,5 +1,7 @@
 package site.hammerlimbo.zerobars
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -128,6 +130,21 @@ class ScreenShots {
         kotlinx.coroutines.runBlocking { seedChat() }
         shot("11-assistant-chat") {
             site.hammerlimbo.zerobars.feature.assistant.ChatScreen(container, "camp", onBack = {}, openTriage = {}, openSos = {}, dialEmergency = {}, openMemory = {})
+        }
+    }
+
+    /** An answer with code in it: the code reads as a code block, never as bullets. */
+    @Test fun codeAnswer() = shot("14-code-answer") {
+        val answer = "Here is a Rust program that checks if a string is a palindrome:\n\n```rust\n" +
+            "fn is_palindrome(s: &str) -> bool {\n    let cleaned: String = s.chars()\n        .filter(|c| c.is_alphanumeric())\n" +
+            "        .flat_map(|c| c.to_lowercase())\n        .collect();\n    cleaned == cleaned.chars().rev().collect::<String>()\n}\n\n" +
+            "fn main() {\n    let word = \"Racecar\";\n    println!(\"'{}' is a palindrome: {}\", word, is_palindrome(word));\n}\n```\n\n" +
+            "This function keeps only letters and numbers, makes them lowercase, and compares the result with its reverse."
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(20.dp)) {
+            site.hammerlimbo.zerobars.feature.assistant.RichTextView(
+                site.hammerlimbo.zerobars.feature.assistant.AssistantPrompt.clean(answer),
+                site.hammerlimbo.zerobars.core.design.LocalZb.current.ink,
+            )
         }
     }
 

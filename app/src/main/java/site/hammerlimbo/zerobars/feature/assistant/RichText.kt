@@ -3,6 +3,9 @@ package site.hammerlimbo.zerobars.feature.assistant
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,11 +20,13 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import site.hammerlimbo.zerobars.core.design.AtkinsonMono
 
-/** The little formatting the model uses: paragraphs, "- " bullets, numbered steps, **bold** and `code`. */
+/** The little formatting the model uses: paragraphs, "- " bullets, numbered steps, **bold**, `code` and ``` code blocks. */
 object RichText {
     sealed interface Block {
         data class Para(val text: String) : Block
         data class Bullet(val marker: String, val text: String) : Block
+        /** Code from a ``` fence, line breaks and indents kept. An unclosed fence (a stream still arriving) still counts. */
+        data class Code(val text: String) : Block
     }
 
     private val BULLET = Regex("""^\s*([-*•])\s+(.*)$""")
@@ -31,7 +36,14 @@ object RichText {
         val out = mutableListOf<Block>()
         val para = StringBuilder()
         fun flush() { if (para.isNotBlank()) out += Block.Para(para.toString().trim()); para.clear() }
+        var code: StringBuilder? = null
         for (raw in text.lines()) {
+            if (raw.trimStart().startsWith("```")) {
+                if (code == null) { flush(); code = StringBuilder() }
+                else { out += Block.Code(code.toString().trimEnd('\n')); code = null }
+                continue
+            }
+            code?.let { it.append(raw.trimEnd()).append('\n'); continue }
             val line = raw.trimEnd().replace(Regex("^#{1,6}\\s+"), "")
             BULLET.find(line)?.let { m ->
                 flush()
@@ -43,6 +55,7 @@ object RichText {
             } ?: if (line.isBlank()) flush() else { if (para.isNotEmpty()) para.append(' '); para.append(line.trim()) }
         }
         flush()
+        code?.takeIf { it.isNotBlank() }?.let { out += Block.Code(it.toString().trimEnd('\n')) }
         return out
     }
 
@@ -72,6 +85,21 @@ fun RichTextView(text: String, color: Color, modifier: Modifier = Modifier) {
                 is RichText.Block.Bullet -> Row {
                     Text(b.marker, Modifier.width(if (b.marker == "•") 16.dp else 26.dp), style = style.copy(fontWeight = FontWeight(700)), color = color)
                     Text(RichText.inline(b.text, color), Modifier.weight(1f), style = style, color = color)
+                }
+                // Code reads as code: monospace, its own lines and indents, scrolled sideways rather than wrapped.
+                is RichText.Block.Code -> androidx.compose.material3.Surface(
+                    color = site.hammerlimbo.zerobars.core.design.LocalZb.current.paper2,
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    androidx.compose.foundation.text.selection.SelectionContainer {
+                        Text(
+                            b.text,
+                            Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = AtkinsonMono),
+                            color = color, softWrap = false,
+                        )
+                    }
                 }
             }
         }

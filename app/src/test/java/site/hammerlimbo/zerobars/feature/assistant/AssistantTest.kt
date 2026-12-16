@@ -105,6 +105,21 @@ class AssistantTest {
         assertEquals(RichText.Block.Bullet("2.", "Simmer"), b[4])
     }
 
+    @Test fun codeBlocksKeepTheirLines() {
+        val answer = "Here is a Rust program:\n\n```rust\nfn main() {\n    println!(\"hi\");\n}\n```\n\nIt prints hi."
+        val b = RichText.blocks(AssistantPrompt.clean(answer))
+        assertEquals(3, b.size)
+        assertEquals(RichText.Block.Code("fn main() {\n    println!(\"hi\");\n}"), b[1])
+        // A block still streaming in, its fence not closed yet, is already code.
+        assertEquals(RichText.Block.Code("let x = 1;"), RichText.blocks("```\nlet x = 1;").single())
+    }
+
+    @Test fun lineBreaksSurviveThePromiseFilter() {
+        assertEquals("Rinse the rice.\n- Boil it.\n- Cover it.", AnswerCheckAlias.strip("Rinse the rice.\n- Boil it.\n- Cover it."))
+        assertEquals("Stay warm.\nDrink water.", AnswerCheckAlias.strip("Stay warm. Help is on the way.\nDrink water."))
+        assertEquals("```\nhelp is coming\n```", AnswerCheckAlias.strip("```\nhelp is coming\n```"))
+    }
+
     @Test fun chatTitlesAreShort() {
         assertEquals("How do I cook rice on a camp stove?", AssistantStore.titleFrom("How do I cook rice on a camp stove?"))
         assertTrue(AssistantStore.titleFrom("a ".repeat(60)).length <= 40)
@@ -124,3 +139,5 @@ class AssistantTest {
         assertEquals(Tool.entries.size, decls.size)
     }
 }
+
+private object AnswerCheckAlias { fun strip(s: String) = site.hammerlimbo.zerobars.core.ai.AnswerCheck.stripFalsePromises(s) }
