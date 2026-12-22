@@ -225,7 +225,7 @@ A second held-out set, [`eval/heldout2.json`](eval/heldout2.json), has 55 cases 
 ![Firebase BoM](https://img.shields.io/badge/Firebase_BoM-35.2.0-0F1A14?style=flat-square)
 ![firebase-ai-ondevice](https://img.shields.io/badge/firebase--ai--ondevice-16.0.0--beta08-0F1A14?style=flat-square)
 ![minSdk](https://img.shields.io/badge/minSdk-26-0F1A14?style=flat-square)
-![Version](https://img.shields.io/badge/version-0.5.7-2D6A4F?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.5.11-2D6A4F?style=flat-square)
 
 | Part | Built with | What it does |
 |---|---|---|

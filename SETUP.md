@@ -51,7 +51,7 @@ Without this, the first command stops with `SDK location not found`.
 **Build, test and install** (phone plugged in and unlocked; tap Allow on the USB debugging prompt):
 
 ```bash
-./gradlew :app:testDebugUnitTest   # 95 JVM tests, no model calls: BUILD SUCCESSFUL (store-screenshot renders and live-network tests are skipped unless asked for)
+./gradlew :app:testDebugUnitTest   # 115 JVM tests, no model calls: BUILD SUCCESSFUL (store-screenshot renders and live-network tests are skipped unless asked for)
 ./gradlew :app:installDebug        # builds and installs ZeroBars AI on the phone
 ```
 
